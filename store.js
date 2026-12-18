@@ -1,7 +1,7 @@
 // Capa de datos de MOSS: usa Firebase si está configurado, si no un modo demo local.
 (function () {
   const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-  const load = src => new Promise((ok, err) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = err; document.head.appendChild(s); });
+  const load = src => new Promise((ok, err) => { const s = document.createElement("script"); s.crossOrigin = "anonymous"; s.src = src; s.onload = ok; s.onerror = err; document.head.appendChild(s); });
   const now = () => Date.now();
   const rid = () => Math.random().toString(36).slice(2, 10) + now().toString(36);
 

@@ -7,6 +7,11 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3319'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-size='34' fill='%23c8e04a' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <title>MOSS · Panel del local</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"></noscript>
@@ -40,6 +45,7 @@ input.f,select.f,textarea.f{border:1px solid var(--line);background:var(--card);
 #login .lg{font:800 40px Poppins,sans-serif;letter-spacing:-.02em}
 #login .err{color:var(--red);min-height:20px;font-size:14px}
 </style>
+<div id="boot" style="min-height:100vh;display:grid;place-items:center;background:var(--moss);color:#fff;font:800 40px Poppins,system-ui,sans-serif">MOSS<span style="display:block;font:500 15px system-ui;color:#cfe0c3;text-align:center">Cargando el panel…</span></div>
 <section id="login" hidden>
   <form id="lf">
     <div><span class="lg">MOSS</span><p class="mut" style="margin:2px 0 0">Panel del local</p></div>
@@ -173,9 +179,9 @@ nav.tabs .ct:empty{display:none}
 <div id="print"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js"></script>
-<script src="menu.js"></script>
-<script src="store.js"></script>
+<script src="config.js?v=5"></script>
+<script src="menu.js?v=5"></script>
+<script src="store.js?v=5"></script>
 <script>
 {
 const S = window.mossStore, $ = i => document.getElementById(i), esc = mossEsc, $$ = mossMoney;
@@ -193,7 +199,7 @@ let over = {}, M = mossBuildMenu({}), orders = [], loaded = false, netErr = "", 
 if (S.mode === "demo") { const d = document.createElement("div"); d.className = "demo"; d.textContent = "Modo demo: los datos quedan en este navegador. Configurá Firebase en config.js para usarlo de verdad."; document.body.prepend(d); $("ldemo").textContent = "Modo demo: entrás con cualquier email y contraseña."; }
 
 // ---------- login
-S.onAuth(u => { $("login").hidden = !!u; $("app").hidden = !u; if (u) start(); });
+S.onAuth(u => { $("boot").hidden = true; $("login").hidden = !!u; $("app").hidden = !u; if (u) start(); });
 $("lf").onsubmit = async e => { e.preventDefault(); $("lerr").textContent = ""; try { await S.login($("le").value.trim(), $("lp").value); } catch (err) { const c = String(err && err.code || ""); $("lerr").textContent = /too-many/.test(c) ? "Demasiados intentos. Esperá unos minutos y probá de nuevo." : /network/.test(c) ? "Sin conexión a internet." : "No pudimos entrar: revisá el email y la contraseña."; } };
 $("fg").onclick = async () => { const em = $("le").value.trim(); if (!em) { $("lerr").textContent = "Escribí tu email arriba y tocá de nuevo «Olvidé mi contraseña»."; return; } try { await S.resetPassword(em); $("lerr").textContent = ""; $("ldemo").textContent = "Si ese email es del local, te llegó un correo para crear una contraseña nueva."; } catch (e) { $("lerr").textContent = "No se pudo enviar el correo. Revisá el email."; } };
 $("out").onclick = () => S.logout();
