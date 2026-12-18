@@ -7,7 +7,8 @@
 <meta name="robots" content="noindex">
 <title>MOSS · Panel del local</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"></noscript>
 <style>
 :root{--moss:#1f3319;--moss2:#2f4a26;--leaf:#4d7a3a;--lime:#c8e04a;--bg:#eef0ea;--card:#fff;--ink:#141912;--mute:#646d5f;--line:#dfe2d8;--red:#c0392b;--amber:#d98e04;--blue:#1f6f8b}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0f0a;--card:#151b13;--ink:#eef1ea;--mute:#a1ab9a;--line:#263022}}
@@ -162,6 +163,7 @@ nav.tabs .ct:empty{display:none}
 .toast{position:fixed;bottom:18px;left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:80;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 .demo{background:#ffe7a3;color:#5a4300;font-size:13px;text-align:center;padding:6px 12px}
+.warn{background:color-mix(in srgb,var(--amber) 18%,var(--card));border:1px solid var(--amber);border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
 <div class="mod" id="mod" hidden><div class="mbox" id="mb"></div></div>
 <div class="toast" id="toast"></div>
@@ -183,7 +185,7 @@ const toast = t => { $("toast").textContent = t; $("toast").classList.add("on");
 const TABLES = [...Array.from({ length: window.MOSS_TABLES }, (_, i) => String(i + 1)), "barra", "llevar"];
 const PAYS = ["Efectivo", "Transferencia / QR", "Tarjeta de débito", "Tarjeta de crédito"];
 
-let over = {}, M = mossBuildMenu({}), orders = [], calls = [], tab = LS.get("moss_tab", "pedidos"), range = "hoy", known = null, sound = LS.get("moss_sound", false);
+let over = {}, M = mossBuildMenu({}), orders = [], loaded = false, netErr = "", calls = [], tab = LS.get("moss_tab", "pedidos"), range = "hoy", known = null, sound = LS.get("moss_sound", false);
 
 if (S.mode === "demo") { const d = document.createElement("div"); d.className = "demo"; d.textContent = "Modo demo: los datos quedan en este navegador. Configurá Firebase en config.js para usarlo de verdad."; document.body.prepend(d); $("ldemo").textContent = "Modo demo: entrás con cualquier email y contraseña."; }
 
@@ -197,14 +199,17 @@ function start() {
   if (started) return; started = true;
   $("mode").textContent = S.mode === "demo" ? "Demo" : "En vivo";
   S.onMenu(o => { over = o || {}; M = mossBuildMenu(over); if (tab === "carta") render(); });
+  const slow = setTimeout(() => { if (!loaded) { netErr = "Está tardando en conectar con el servidor. Revisá la conexión a internet."; render(); } }, 10000);
+  const fail = e => { netErr = /permission/i.test(e && (e.code || e.message) || "") ? "El servidor rechazó la conexión: cerrá sesión y volvé a entrar con el usuario del local." : "Se perdió la conexión con el servidor. Se reconecta sola cuando vuelve internet."; render(); };
   S.onOrders(sod() - 31 * DAY, list => {
+    clearTimeout(slow); loaded = true; netErr = "";
     orders = list;
     const nuevos = list.filter(o => o.status === "nuevo").map(o => o.id);
     if (known) { const fresh = nuevos.filter(id => !known.has(id)); if (fresh.length) { ding(); notify(fresh.length + " pedido(s) nuevo(s)"); } }
     known = new Set(list.map(o => o.id));
-    render();
-  });
-  S.onCalls(list => { const prev = calls.length; calls = list; if (list.length > prev) { ding(2); notify(list[list.length - 1].tipo === "cuenta" ? "Piden la cuenta" : "Llaman al mozo"); } drawCalls(); if (tab === "mesas") render(); });
+    if (tab !== "carta" && tab !== "qr") render(); else drawTabs();
+  }, fail);
+  S.onCalls(list => { const prev = calls.length; calls = list; if (list.length > prev) { ding(2); notify(list[list.length - 1].tipo === "cuenta" ? "Piden la cuenta" : "Llaman al mozo"); } drawCalls(); if (tab === "mesas") render(); }, fail);
   setInterval(() => { if (tab === "pedidos" || tab === "mesas") render(); }, 30000);
   drawTabs(); render();
 }
@@ -235,7 +240,9 @@ function drawTabs() {
 }
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; LS.set("moss_tab", tab); render(); };
 
-function render() { drawTabs(); ({ pedidos: vPedidos, mesas: vMesas, carta: vCarta, stats: vStats, caja: vCaja, qr: vQR }[tab] || vPedidos)(); }
+function render() {
+  const a = document.activeElement; if (a && $("view").contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { render.later = true; return; }
+  drawTabs(); ({ pedidos: vPedidos, mesas: vMesas, carta: vCarta, stats: vStats, caja: vCaja, qr: vQR }[tab] || vPedidos)(); }
 const today = () => orders.filter(o => o.createdAt >= sod());
 const valid = o => o.status !== "cancelado";
 
@@ -255,10 +262,18 @@ function vPedidos() {
   const T = today(), by = s => T.filter(o => o.status === s);
   const col = (s, t) => { const L = by(s); return `<div class="col"><h2>${t}<span>${L.length}</span></h2>${L.length ? L.map(ticket).join("") : `<div class="empty">Nada por acá</div>`}</div>`; };
   const ent = by("entregado").slice(-12).reverse();
-  $("view").innerHTML = `<div class="bar2"><h1>Pedidos de hoy</h1><button class="btn l" id="newO">+ Cargar pedido</button></div>
+  const banner = (netErr ? `<div class="warn">⚠️ ${esc(netErr)}</div>` : "") + (S.mode === "demo" ? `<div class="warn">Modo demo: acá solo aparecen los pedidos hechos <b>en esta misma compu</b>. Cuando se conecte el servidor, llegan los de todos los celulares. <button class="btn sm" id="sim">Simular pedido de prueba</button></div>` : "") + (!loaded && !netErr ? `<div class="empty">Conectando con el servidor…</div>` : "");
+  $("view").innerHTML = banner + `<div class="bar2"><h1>Pedidos de hoy</h1><button class="btn l" id="newO">+ Cargar pedido</button></div>
   <div class="board">${col("nuevo", "🟠 Nuevos")}${col("preparando", "🟢 En preparación")}${col("listo", "🔵 Listos para entregar")}</div>
   <h2 style="font-size:17px;margin:22px 0 10px">Últimos entregados</h2>${ent.length ? `<div class="tables">${ent.map(o => `<div class="tb"><span class="bd">${esc(o.code || "")}</span><b>${esc(mesaTx(o.mesa))}</b><span class="mut">${hm(o.createdAt)} · ${o.items.reduce((s, i) => s + i.qty, 0)} ítems</span><span class="tt">${$$(o.total)}</span></div>`).join("")}</div>` : `<div class="empty">Todavía no hay entregados hoy</div>`}`;
   $("newO").onclick = () => manual();
+  $("sim") && ($("sim").onclick = simulate);
+}
+async function simulate() {
+  const pool = Object.values(M.byId).filter(i => i.stock), pick = () => pool[Math.floor(Math.random() * pool.length)];
+  const items = Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => { const i = pick(); return { id: i.id, name: i.name, price: i.price, qty: 1 + Math.floor(Math.random() * 2), note: "", cat: i.cat }; });
+  await S.createOrder({ mesa: String(1 + Math.floor(Math.random() * window.MOSS_TABLES)), code: "T" + Math.floor(10 + Math.random() * 90), name: "Prueba", note: "", status: "nuevo", paid: false, source: "qr", items, total: items.reduce((s, i) => s + i.qty * i.price, 0) });
+  toast("Pedido de prueba enviado");
 }
 $("view").addEventListener("click", e => {
   const g = e.target.closest("[data-go]"), x = e.target.closest("[data-x]"), p = e.target.closest("[data-pr]");
@@ -334,6 +349,7 @@ function vCarta() {
 }
 const items = () => ({ ...(over.items || {}) });
 async function patchItem(id, p) { const it = items(); it[id] = { ...(it[id] || {}), ...p }; await S.saveMenu({ items: it, featured: over.featured || window.MOSS_FEATURED }); }
+$("view").addEventListener("focusout", () => setTimeout(() => { if (render.later && !$("view").contains(document.activeElement)) { render.later = false; render(); } }, 50));
 $("view").addEventListener("change", e => { const i = e.target.closest("[data-price]"); if (i) { const v = Math.max(0, Math.round(+i.value || 0)); patchItem(i.dataset.price, { price: v }).then(() => toast("Precio actualizado")); } });
 $("view").addEventListener("click", e => {
   const s = e.target.closest("[data-stock]"), f = e.target.closest("[data-feat]"), d = e.target.closest("[data-del]");

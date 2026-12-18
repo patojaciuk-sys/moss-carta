@@ -7,7 +7,8 @@
 <title>MOSS Café & Bar · Carta</title>
 <meta name="description" content="Carta digital de MOSS Café & Bar. Pedí desde tu mesa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"></noscript>
 <style>
 :root{--moss:#1f3319;--moss2:#2f4a26;--leaf:#4d7a3a;--lime:#c8e04a;--bg:#f4f3ee;--card:#fff;--ink:#141912;--mute:#646d5f;--line:#e4e4dc;--r:18px}
 @media (prefers-color-scheme:dark){:root{--bg:#0d120c;--card:#161d14;--ink:#eef1ea;--mute:#a1ab9a;--line:#253022}}
@@ -135,18 +136,19 @@ main{max-width:820px;margin:auto;padding:0 16px}
 .sh h2{font-size:24px}
 .sh small{display:block;color:var(--mute);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
-.it{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;transition:transform .15s,box-shadow .2s;opacity:0;transform:translateY(14px)}
-.it.in{opacity:1;transform:none;transition:opacity .5s,transform .5s}
+.it{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;transition:transform .15s,box-shadow .2s;width:100%}
+#menu.first .it{animation:rise .45s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .it:active{transform:scale(.98)}
 .it .th{width:64px;height:64px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff}
 .it .th svg{width:34px;height:34px}
 .it .tx{flex:1}
-.it h3{font:700 16px "DM Sans",sans-serif;line-height:1.25}
-.it p{margin:2px 0 0;font-size:13.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.it .pr{font-weight:700;margin-top:4px}
+.it .nm{display:block;font:700 16px "DM Sans",sans-serif;line-height:1.25}
+.it .ds{display:-webkit-box;margin:2px 0 0;font-size:13.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it .pr{display:block;font-weight:700;margin-top:4px}
 .it .plus{width:40px;height:40px;border-radius:50%;background:var(--moss2);color:#fff;display:grid;place-items:center;font-size:24px;flex:none}
 .it .qn{position:absolute}
-.it.off{opacity:.5!important}
+.it.off{opacity:.5}
 .it.off .plus{background:var(--line);color:var(--mute);font-size:11px;width:auto;padding:0 8px;border-radius:99px;height:26px}
 .badge{display:inline-block;background:var(--lime);color:#1b2a12;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .none{text-align:center;color:var(--mute);padding:50px 0;display:none}
@@ -245,7 +247,9 @@ textarea,select,.inp{width:100%;font:inherit;font-size:16px;border:1px solid var
 <script>
 {
 const S = window.mossStore, $ = i => document.getElementById(i), esc = mossEsc, $$ = mossMoney;
-setTimeout(() => $("splash").classList.add("out"), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 1300);
+{ const sp = $("splash"), seen = sessionStorage.getItem("moss_intro"), hide = () => sp.classList.add("out");
+  try { sessionStorage.setItem("moss_intro", "1"); } catch (e) {}
+  if (seen || matchMedia("(prefers-reduced-motion:reduce)").matches) { sp.style.transition = "none"; hide(); } else { setTimeout(hide, 900); sp.onclick = hide; } }
 const ICONS = {
  cup:'<path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c-1 1.2 1 2 0 3.5M11.5 3c-1 1.2 1 2 0 3.5"/>',
  choco:'<path d="M6 8h12l-1.5 11a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-2-1.8z"/><path d="M6 8c1.5-2 3-2 4.5 0s3 2 4.5 0 2.2-1.6 3 0"/>',
@@ -268,8 +272,10 @@ const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 
 // ---- estado
 let M = mossBuildMenu({}), cart = LS.get("moss_cart", []), q = "";
-let mesa = (() => { const u = new URLSearchParams(location.search).get("mesa"); const h = location.hash.match(/^#mesa-(\d+)$/); const v = u || (h && h[1]) || LS.get("moss_mesa", ""); return v ? String(v) : ""; })();
-if (mesa) LS.set("moss_mesa", mesa);
+const okMesa = v => /^([1-9]\d?|barra|llevar)$/.test(String(v || ""));
+let mesa = (() => { const u = new URLSearchParams(location.search).get("mesa"); const h = location.hash.match(/^#mesa-(\d+)$/); const st = LS.get("moss_mesa2", null); const v = u || (h && h[1]) || (st && Date.now() - st.t < 4 * 3600e3 ? st.v : ""); return okMesa(v) ? String(v) : ""; })();
+const saveMesa = () => LS.set("moss_mesa2", { v: mesa, t: Date.now() });
+if (mesa) saveMesa();
 const catOf = id => M.cats.find(c => c.id === id);
 
 // ---- saludo
@@ -286,7 +292,7 @@ function drawCats() {
 }
 function card(it) {
   const c = catOf(it.cat);
-  return `<button class="it${it.stock ? "" : " off"}" data-id="${it.id}"><span class="th" style="background:${grad(c.hue)}">${ico(c.icon)}</span><span class="tx"><h3>${esc(it.name)}${M.featured.includes(it.id) ? '<span class="badge">TOP</span>' : ""}</h3>${it.desc ? `<p>${esc(it.desc)}</p>` : ""}<div class="pr">${$$(it.price)}</div></span><span class="plus">${it.stock ? "+" : "Sin stock"}</span></button>`;
+  return `<button class="it${it.stock ? "" : " off"}" data-id="${it.id}"><span class="th" style="background:${grad(c.hue)}">${ico(c.icon)}</span><span class="tx"><span class="h3 nm">${esc(it.name)}${M.featured.includes(it.id) ? '<span class="badge">TOP</span>' : ""}</span>${it.desc ? `<span class="ds">${esc(it.desc)}</span>` : ""}<span class="pr">${$$(it.price)}</span></span><span class="plus">${it.stock ? "+" : "Sin stock"}</span></button>`;
 }
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function drawMenu() {
@@ -298,18 +304,18 @@ function drawMenu() {
   }).join("");
   $("none").style.display = hits ? "none" : "block";
   $("featWrap").style.display = n ? "none" : "";
-  reveal(); spy();
+  spy();
 }
 function drawFeat() {
   $("feat").innerHTML = M.featured.map(id => M.byId[id]).filter(Boolean).map(it => { const c = catOf(it.cat); return `<button class="fc" data-id="${it.id}" style="background:${grad(c.hue)}"><span class="art">${ico(c.icon)}</span><span class="tag">${esc(c.name)}</span><h3>${esc(it.name)}</h3>${it.desc ? `<p>${esc(it.desc)}</p>` : "<p>Un clásico de la casa</p>"}<span class="pp"><b>${$$(it.price)}</b><span class="add">+</span></span></button>`; }).join("");
 }
-let ro;
-function reveal() { ro && ro.disconnect(); ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" }); document.querySelectorAll(".it").forEach(el => ro.observe(el)); }
+
 let so;
-function spy() { so && so.disconnect(); so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll(".cats a").forEach(a => { const on = a.dataset.id === e.target.id.slice(2); a.classList.toggle("on", on); if (on) a.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }); }), { rootMargin: "-140px 0px -60% 0px" }); document.querySelectorAll(".sec").forEach(s => so.observe(s)); }
+function spy() { so && so.disconnect(); so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll(".cats a").forEach(a => { const on = a.dataset.id === e.target.id.slice(2); a.classList.toggle("on", on); if (on) { const c = $("cats"); c.scrollTo({ left: a.offsetLeft - c.clientWidth / 2 + a.clientWidth / 2, behavior: "smooth" }); } }); }), { rootMargin: "-140px 0px -60% 0px" }); document.querySelectorAll(".sec").forEach(s => so.observe(s)); }
 function all() { drawCats(); drawFeat(); drawMenu(); paintCart(); }
-queueMicrotask(all);
-S.onMenu(over => { M = mossBuildMenu(over); cart = cart.filter(l => M.byId[l.id]); all(); });
+$("menu").classList.add("first"); all(); setTimeout(() => $("menu").classList.remove("first"), 1200);
+let lastOver = JSON.stringify({});
+S.onMenu(over => { const k = JSON.stringify(over || {}); if (k === lastOver) return; lastOver = k; M = mossBuildMenu(over); cart = cart.filter(l => M.byId[l.id]); LS.set("moss_cart", cart); all(); });
 
 // ---- hojas
 function open(html) { $("sb").innerHTML = html; $("ov").classList.add("on"); $("sheet").classList.add("on"); $("sheet").scrollTop = 0; document.body.style.overflow = "hidden"; }
@@ -374,7 +380,7 @@ function pickMesa(then) {
   const T = window.MOSS_TABLES;
   open(`<h2>¿En qué mesa estás?</h2><p class="d">El número está en el QR de tu mesa.</p><div class="mesas" id="ms">${Array.from({ length: T }, (_, i) => `<button data-m="${i + 1}" class="${sel == i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}<button class="wide ${sel === "barra" ? "on" : ""}" data-m="barra">Barra</button><button class="wide ${sel === "llevar" ? "on" : ""}" data-m="llevar">Para llevar</button></div><button class="big c" id="okm" ${sel ? "" : "disabled"}>Listo</button>`);
   $("ms").onclick = e => { const b = e.target.closest("button"); if (!b) return; sel = b.dataset.m; document.querySelectorAll("#ms button").forEach(x => x.classList.toggle("on", x === b)); $("okm").disabled = false; vib(8); };
-  $("okm").onclick = () => { mesa = sel; LS.set("moss_mesa", mesa); paintMesa(); then ? then() : (close(), toast(mesa === "llevar" ? "Pedido para llevar" : "Listo, " + (mesa === "barra" ? "en la barra" : "mesa " + mesa))); };
+  $("okm").onclick = () => { mesa = sel; saveMesa(); paintMesa(); then ? then() : (close(), toast(mesa === "llevar" ? "Pedido para llevar" : "Listo, " + (mesa === "barra" ? "en la barra" : "mesa " + mesa))); };
 }
 $("mesaChip").onclick = () => pickMesa(null);
 

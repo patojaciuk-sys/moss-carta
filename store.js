@@ -15,20 +15,21 @@
     const fire = () => subs.forEach(f => f());
     addEventListener("storage", e => { if (e.key === KEY) fire(); });
     setInterval(fire, 2000);
-    const sub = f => { subs.add(f); f(); return () => subs.delete(f); };
+    // avisa solo cuando el dato realmente cambió (evita redibujar la página sin motivo)
+    const sub = (get, cb) => { let last; const f = () => { const v = get(); const k = JSON.stringify(v ?? null); if (k !== last) { last = k; cb(v); } }; subs.add(f); f(); return () => subs.delete(f); };
     let user = null; const authSubs = new Set();
     try { user = JSON.parse(sessionStorage.getItem("moss_demo_user")); } catch (e) { }
     return {
       mode: "demo",
       ready: Promise.resolve(),
-      onMenu: cb => sub(() => cb(db().menu)),
+      onMenu: cb => sub(() => db().menu, cb),
       saveMenu: async patch => { const d = db(); d.menu = { ...d.menu, ...patch }; write(d); },
       createOrder: async o => { const d = db(); const id = rid(); d.orders[id] = { ...o, id, createdAt: now(), updatedAt: now() }; write(d); return id; },
-      onOrder: (id, cb) => sub(() => cb(db().orders[id] || null)),
-      onOrders: (since, cb) => sub(() => cb(Object.values(db().orders).filter(o => o.createdAt >= since).sort((a, b) => a.createdAt - b.createdAt))),
+      onOrder: (id, cb) => sub(() => db().orders[id] || null, cb),
+      onOrders: (since, cb) => sub(() => Object.values(db().orders).filter(o => o.createdAt >= since).sort((a, b) => a.createdAt - b.createdAt), cb),
       updateOrder: async (id, patch) => { const d = db(); if (d.orders[id]) { d.orders[id] = { ...d.orders[id], ...patch, updatedAt: now() }; write(d); } },
       createCall: async c => { const d = db(); const id = rid(); d.calls[id] = { ...c, id, createdAt: now(), done: false }; write(d); return id; },
-      onCalls: cb => sub(() => cb(Object.values(db().calls).filter(c => !c.done).sort((a, b) => a.createdAt - b.createdAt))),
+      onCalls: cb => sub(() => Object.values(db().calls).filter(c => !c.done).sort((a, b) => a.createdAt - b.createdAt), cb),
       updateCall: async (id, patch) => { const d = db(); if (d.calls[id]) { d.calls[id] = { ...d.calls[id], ...patch }; write(d); } },
       onAuth: cb => { authSubs.add(cb); cb(user); },
       login: async (email, pass) => { if (!email || !pass) throw new Error("Completá email y contraseña"); user = { email }; sessionStorage.setItem("moss_demo_user", JSON.stringify(user)); authSubs.forEach(f => f(user)); },
@@ -55,10 +56,10 @@
       saveMenu: async patch => { await ready; await fs.doc("config/menu").set(patch, { merge: true }); },
       createOrder: async o => { await ready; const ref = fs.collection("orders").doc(); await ref.set({ ...o, createdAt: now(), updatedAt: now() }); return ref.id; },
       onOrder: wrap((id, cb) => fs.doc("orders/" + id).onSnapshot(s => cb(s.exists ? { id: s.id, ...s.data() } : null), () => cb(null))),
-      onOrders: wrap((since, cb) => fs.collection("orders").where("createdAt", ">=", since).orderBy("createdAt").onSnapshot(s => cb(docs(s)), e => console.error(e))),
+      onOrders: wrap((since, cb, err) => fs.collection("orders").where("createdAt", ">=", since).orderBy("createdAt").onSnapshot(s => cb(docs(s)), e => { console.error(e); err && err(e); })),
       updateOrder: async (id, patch) => { await ready; await fs.doc("orders/" + id).update({ ...patch, updatedAt: now() }); },
       createCall: async c => { await ready; const ref = fs.collection("calls").doc(); await ref.set({ ...c, createdAt: now(), done: false }); return ref.id; },
-      onCalls: wrap(cb => fs.collection("calls").where("done", "==", false).onSnapshot(s => cb(docs(s).sort((a, b) => a.createdAt - b.createdAt)), e => console.error(e))),
+      onCalls: wrap((cb, err) => fs.collection("calls").where("done", "==", false).onSnapshot(s => cb(docs(s).sort((a, b) => a.createdAt - b.createdAt)), e => { console.error(e); err && err(e); })),
       updateCall: async (id, patch) => { await ready; await fs.doc("calls/" + id).update(patch); },
       onAuth: cb => { ready.then(() => auth.onAuthStateChanged(u => cb(u ? { email: u.email } : null))); },
       login: async (email, pass) => { await ready; await auth.signInWithEmailAndPassword(email, pass); },
