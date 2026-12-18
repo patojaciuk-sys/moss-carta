@@ -51,33 +51,79 @@ window.MOSS_CATS = [
 
 // Destacados por defecto (se cambian desde el panel)
 window.MOSS_FEATURED = ["moss-completo", "submarino", "fernet-c-coca", "pizza-especial-imperial-grande-o-2-gaseosas", "licuado-de-frutilla", "moss-tostado"];
-
 window.MOSS_TABLES = 9;
+// Dónde se prepara cada categoría (se puede cambiar desde el panel)
+window.MOSS_STATIONS = { cafe: "barra", chocolate: "barra", infusiones: "barra", "sin-alcohol": "barra", limonadas: "barra", tragos: "barra", vinos: "barra", birras: "barra", licuados: "barra", desayunos: "cocina", "para-dos": "cocina", snacks: "cocina", sandwiches: "cocina" };
+// Sugerencias "combina bien con" por categoría
+window.MOSS_PAIRS = { cafe: ["mafaldas", "sandwich-de-miga-jamon-y-queso"], chocolate: ["mafaldas", "sandwich-de-miga-jamon-y-queso"], infusiones: ["mafaldas", "sandwich-de-miga-jamon-y-queso"], desayunos: ["jugo-de-naranja-mediano", "agua"], tragos: ["papas-de-copetin-acanaladas", "platito-de-mani-salado"], birras: ["papas-de-copetin-acanaladas", "platito-de-aceitunas-verdes"], vinos: ["platito-de-aceitunas-negras", "papas-de-copetin-acanaladas"], "para-dos": ["imperial-golden-1-l", "coca-cola-pet-2-25-l"], snacks: ["fernet-c-coca", "imperial-rubia-lata-473-ml"], sandwiches: ["cafe-jarrito", "coca-cola-500-ml"], licuados: ["mafaldas", "tostado-jamon-y-queso"], "sin-alcohol": ["tostado-jamon-y-queso", "papas-de-copetin-acanaladas"], limonadas: ["tostado-jamon-y-queso", "mafaldas"] };
+// Etiquetas que se pueden poner a un producto
+window.MOSS_TAGS = { nuevo: ["Nuevo", "New"], recomendado: ["Recomendado", "Recommended"], picante: ["Picante", "Spicy"], "sin-tacc": ["Sin TACC", "Gluten free"], vegano: ["Vegano", "Vegan"], vegetariano: ["Vegetariano", "Vegetarian"] };
+window.MOSS_DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
 window.mossSlug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// minutos desde la medianoche de una hora "HH:MM"
+const toMin = h => { const m = /^(\d{1,2}):(\d{2})$/.exec(h || ""); return m ? +m[1] * 60 + +m[2] : null; };
+// ¿el momento t cae dentro de [desde, hasta) en el día d? (soporta pasar la medianoche, ej. 18:00 a 00:30)
+function inRange(days, from, to, t) {
+  const d = new Date(t), mins = d.getHours() * 60 + d.getMinutes(), a = toMin(from), b = toMin(to), day = d.getDay(), prev = (day + 6) % 7;
+  if (a == null || b == null) return false;
+  if (a < b) return days.includes(day) && mins >= a && mins < b;
+  return (days.includes(day) && mins >= a) || (days.includes(prev) && mins < b);
+}
+window.mossInRange = inRange;
+
+// Promo activa para un producto en el momento t (la de mayor descuento)
+window.mossPromo = function (it, over, t) {
+  let best = null;
+  (over.promos || []).forEach(p => {
+    if (!p.on || !p.pct) return;
+    const hits = (p.cats || []).includes(it.cat) || (p.items || []).includes(it.id);
+    if (hits && inRange(p.days || [0, 1, 2, 3, 4, 5, 6], p.from || "00:00", p.to || "23:59", t) && (!best || p.pct > best.pct)) best = p;
+  });
+  return best;
+};
+const priceWith = (base, pct) => pct ? Math.round(base * (1 - pct / 100) / 50) * 50 : base;
+window.mossPriceAt = (it, over, t) => { const p = window.mossPromo(it, over, t); return priceWith(it.price, p ? p.pct : 0); };
+
+// Horarios de un día como lista de [desde, hasta] (se guardan como {a, b} porque el servidor no acepta listas dentro de listas)
+window.mossRanges = (H, d) => ((H && H[d]) || []).map(r => Array.isArray(r) ? r : [r && r.a, r && r.b]).filter(r => r[0] && r[1]);
+// ¿Está abierto? Devuelve { open, label }
+window.mossOpen = function (info, t = Date.now()) {
+  info = info || {};
+  if (info.closed) return { open: false, label: info.closedMsg || "Cerrado por el momento" };
+  const H = info.hours; if (!H) return { open: true, label: "" };
+  const d = new Date(t), day = d.getDay();
+  const ranges = dd => window.mossRanges(H, dd);
+  for (const dd of [day, (day + 6) % 7]) for (const [a, b] of ranges(dd)) if (inRange([dd], a, b, t)) return { open: true, label: "Abierto · cierra " + b };
+  for (let k = 0; k < 7; k++) { const dd = (day + k) % 7, mins = d.getHours() * 60 + d.getMinutes(); const next = ranges(dd).map(r => r[0]).filter(a => k > 0 || toMin(a) > mins).sort((x, y) => toMin(x) - toMin(y))[0]; if (next) return { open: false, label: "Cerrado · abre " + (k === 0 ? "hoy " : k === 1 ? "mañana " : window.MOSS_DAYS[dd].toLowerCase() + " ") + next }; }
+  return { open: false, label: "Cerrado" };
+};
+
 // Construye la carta final mezclando la base con los cambios guardados en el servidor
-window.mossBuildMenu = function (over) {
+window.mossBuildMenu = function (over, t = Date.now()) {
   over = over || {};
   const ov = over.items || {};
   const featured = over.featured || window.MOSS_FEATURED;
-  const cats = window.MOSS_CATS.map(c => ({ ...c, items: [] }));
+  const stations = { ...window.MOSS_STATIONS, ...(over.stations || {}) };
+  const cats = window.MOSS_CATS.map(c => ({ ...c, station: stations[c.id] || "barra", items: [] }));
   const byId = {};
+  const mk = (id, c, o, name, price, desc) => {
+    const it = { id, name: o.name || name, base: o.price ?? price, price: o.price ?? price, desc: o.desc ?? desc ?? "", cat: c.id, tags: o.tags || [], qty: o.qty ?? null, stock: o.stock !== false && !(o.qty != null && o.qty <= 0) };
+    const p = window.mossPromo(it, over, t); if (p) { it.promo = p.name || "Promo"; it.pct = p.pct; it.price = priceWith(it.base, p.pct); }
+    return it;
+  };
   window.MOSS_CATS.forEach((c, ci) => c.items.forEach(([name, price, desc]) => {
-    const id = window.mossSlug(name);
-    const o = ov[id] || {};
+    const id = window.mossSlug(name), o = ov[id] || {};
     if (o.deleted) return;
-    const it = { id, name: o.name || name, price: o.price ?? price, desc: o.desc ?? desc ?? "", cat: c.id, stock: o.stock !== false };
-    cats[ci].items.push(it); byId[id] = it;
+    const it = mk(id, c, o, name, price, desc); cats[ci].items.push(it); byId[id] = it;
   }));
-  // productos agregados desde el panel
   Object.entries(ov).forEach(([id, o]) => {
     if (byId[id] || o.deleted || !o.added) return;
     const c = cats.find(x => x.id === o.cat) || cats[0];
-    const it = { id, name: o.name, price: o.price, desc: o.desc || "", cat: c.id, stock: o.stock !== false };
-    c.items.push(it); byId[id] = it;
+    const it = mk(id, c, o, o.name, o.price, o.desc); c.items.push(it); byId[id] = it;
   });
-  return { cats, byId, featured: featured.filter(id => byId[id]) };
+  return { cats, byId, featured: featured.filter(id => byId[id]), info: over.info || {}, promos: (over.promos || []).filter(p => p.on), wait: over.wait || null };
 };
 
 window.mossMoney = n => "$\u00a0" + Math.round(n || 0).toLocaleString("es-AR");

@@ -1,43 +1,71 @@
 rules_version = '2';
 // Reglas de seguridad de MOSS.
-// - Cualquier cliente puede CREAR un pedido o un llamado (sin cuenta), pero no puede ver la lista ni modificar nada.
+// - Cualquier cliente puede CREAR un pedido, un llamado o una calificación (sin cuenta), pero no puede ver la lista ni modificar nada.
 // - Un cliente puede leer SOLO su propio pedido (por su id secreto) para seguir el estado.
-// - El personal del local (con usuario y contraseña de Firebase) ve y maneja todo.
+// - El personal (usuarios agregados por el dueño en "Equipo") maneja pedidos, mesas y stock.
+// - Solo el dueño ve costos, calificaciones y maneja el equipo.
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && request.auth.uid == 'TX2nxwY3fobN1AvbeQh0Rh2lO7d2'; }
+    function isStaff() {
+      return isOwner() || (signedIn() && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.token.email)));
+    }
+    function d() { return request.resource.data; }
+
     match /config/menu {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isStaff();
+    }
+
+    match /config/private {
+      allow read, write: if isOwner();
+    }
+
+    match /staff/{email} {
+      allow get: if isOwner() || (signedIn() && request.auth.token.email == email);
+      allow list, write: if isOwner();
     }
 
     match /orders/{id} {
       allow get: if true;
-      allow list, update, delete: if request.auth != null;
-      allow create: if request.auth != null || (
-        request.resource.data.status == 'nuevo'
-        && request.resource.data.paid == false
-        && request.resource.data.items is list
-        && request.resource.data.items.size() > 0
-        && request.resource.data.items.size() <= 60
-        && request.resource.data.mesa is string
-        && request.resource.data.mesa.size() <= 10
-        && request.resource.data.total is number
-        && request.resource.data.total >= 0
-        && request.resource.data.get('note', '').size() <= 300
-        && request.resource.data.get('name', '').size() <= 40
-        && request.resource.data.keys().hasOnly(['mesa','code','name','note','status','paid','source','items','total','createdAt','updatedAt'])
+      allow list, update, delete: if isStaff();
+      allow create: if isStaff() || (
+        d().status == 'nuevo'
+        && d().paid == false
+        && d().items is list
+        && d().items.size() > 0
+        && d().items.size() <= 60
+        && d().mesa is string
+        && d().mesa.size() <= 10
+        && d().total is number
+        && d().total >= 0
+        && d().get('note', '').size() <= 300
+        && d().get('name', '').size() <= 40
+        && d().get('pickup', '').size() <= 10
+        && d().get('lang', 'es') in ['es', 'en']
+        && d().keys().hasOnly(['mesa', 'code', 'name', 'note', 'status', 'paid', 'source', 'items', 'total', 'createdAt', 'updatedAt', 'pickup', 'lang'])
       );
     }
 
     match /calls/{id} {
-      allow create: if request.resource.data.done == false
-        && request.resource.data.tipo in ['mozo', 'cuenta']
-        && request.resource.data.mesa is string
-        && request.resource.data.mesa.size() <= 10
-        && request.resource.data.get('pay', '').size() <= 40
-        && request.resource.data.keys().hasOnly(['mesa', 'tipo', 'pay', 'createdAt', 'done']);
-      allow read, update, delete: if request.auth != null;
+      allow create: if d().done == false
+        && d().tipo in ['mozo', 'cuenta']
+        && d().mesa is string
+        && d().mesa.size() <= 10
+        && d().get('pay', '').size() <= 40
+        && d().keys().hasOnly(['mesa', 'tipo', 'pay', 'amount', 'tip', 'split', 'createdAt', 'done']);
+      allow read, update, delete: if isStaff();
+    }
+
+    match /ratings/{id} {
+      allow create: if d().stars is int
+        && d().stars >= 1 && d().stars <= 5
+        && d().get('comment', '').size() <= 300
+        && d().keys().hasOnly(['orderId', 'stars', 'comment', 'mesa', 'createdAt']);
+      allow read, delete: if isOwner();
     }
   }
 }
