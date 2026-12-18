@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f3319">
 <meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3319'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-size='34' fill='%23c8e04a' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <title>MOSS · Panel del local</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -46,6 +47,7 @@ input.f,select.f,textarea.f{border:1px solid var(--line);background:var(--card);
     <input class="f" id="lp" type="password" placeholder="Contraseña" autocomplete="current-password" required>
     <button class="btn p" style="min-height:48px">Entrar</button>
     <div class="err" id="lerr"></div>
+    <button type="button" class="mut" id="fg" style="text-decoration:underline;font-size:14px;justify-self:start">Olvidé mi contraseña</button>
     <p class="mut" id="ldemo" style="font-size:13px;margin:0"></p>
   </form>
 </section>
@@ -191,13 +193,15 @@ if (S.mode === "demo") { const d = document.createElement("div"); d.className = 
 
 // ---------- login
 S.onAuth(u => { $("login").hidden = !!u; $("app").hidden = !u; if (u) start(); });
-$("lf").onsubmit = async e => { e.preventDefault(); $("lerr").textContent = ""; try { await S.login($("le").value.trim(), $("lp").value); } catch (err) { $("lerr").textContent = "No pudimos entrar: revisá el email y la contraseña."; } };
+$("lf").onsubmit = async e => { e.preventDefault(); $("lerr").textContent = ""; try { await S.login($("le").value.trim(), $("lp").value); } catch (err) { const c = String(err && err.code || ""); $("lerr").textContent = /too-many/.test(c) ? "Demasiados intentos. Esperá unos minutos y probá de nuevo." : /network/.test(c) ? "Sin conexión a internet." : "No pudimos entrar: revisá el email y la contraseña."; } };
+$("fg").onclick = async () => { const em = $("le").value.trim(); if (!em) { $("lerr").textContent = "Escribí tu email arriba y tocá de nuevo «Olvidé mi contraseña»."; return; } try { await S.resetPassword(em); $("lerr").textContent = ""; $("ldemo").textContent = "Si ese email es del local, te llegó un correo para crear una contraseña nueva."; } catch (e) { $("lerr").textContent = "No se pudo enviar el correo. Revisá el email."; } };
 $("out").onclick = () => S.logout();
 
 let started = false;
 function start() {
   if (started) return; started = true;
-  $("mode").textContent = S.mode === "demo" ? "Demo" : "En vivo";
+  $("mode").textContent = S.mode === "demo" ? "Demo" : "En vivo"; keepAwake();
+  if (sound) toast("Tocá cualquier parte de la pantalla para que suenen los avisos");
   S.onMenu(o => { over = o || {}; M = mossBuildMenu(over); if (tab === "carta") render(); });
   const slow = setTimeout(() => { if (!loaded) { netErr = "Está tardando en conectar con el servidor. Revisá la conexión a internet."; render(); } }, 10000);
   const fail = e => { netErr = /permission/i.test(e && (e.code || e.message) || "") ? "El servidor rechazó la conexión: cerrá sesión y volvé a entrar con el usuario del local." : "Se perdió la conexión con el servidor. Se reconecta sola cuando vuelve internet."; render(); };
@@ -225,6 +229,11 @@ let ft; function flashTitle(t) { clearInterval(ft); let i = 0; ft = setInterval(
 function paintSnd() { $("snd").textContent = sound ? "🔔 Sonido activado" : "🔇 Activar sonido"; $("snd").classList.toggle("on", sound); }
 $("snd").onclick = () => { sound = !sound; LS.set("moss_sound", sound); paintSnd(); if (sound) { ding(); try { Notification.requestPermission(); } catch (e) {} } };
 paintSnd();
+// el navegador solo deja sonar después de un toque: lo habilitamos con el primer clic en la página
+addEventListener("pointerdown", () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }, { once: true, capture: true });
+// mantener la pantalla encendida mientras el panel está abierto
+let wl = null; async function keepAwake() { try { if (document.visibilityState === "visible" && "wakeLock" in navigator && !wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => wl = null); } } catch (e) {} }
+document.addEventListener("visibilitychange", keepAwake);
 
 // ---------- llamados
 function drawCalls() {
@@ -244,6 +253,10 @@ function render() {
   const a = document.activeElement; if (a && $("view").contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { render.later = true; return; }
   drawTabs(); ({ pedidos: vPedidos, mesas: vMesas, carta: vCarta, stats: vStats, caja: vCaja, qr: vQR }[tab] || vPedidos)(); }
 const today = () => orders.filter(o => o.createdAt >= sod());
+const recent = () => orders.filter(o => o.createdAt >= Date.now() - 18 * 3600e3); // abarca la noche aunque pase la medianoche
+// total recalculado con los precios reales de la carta (el que manda el celular no se toma como cierto)
+const real = o => o.source === "manual" ? o.total : o.items.reduce((s, i) => s + i.qty * (M.byId[i.id] ? M.byId[i.id].price : i.price), 0);
+const tampered = o => o.source !== "manual" && Math.abs(real(o) - o.total) > 1;
 const valid = o => o.status !== "cancelado";
 
 // ---------- PEDIDOS
@@ -255,17 +268,18 @@ function ticket(o) {
   <div class="meta">${hm(o.createdAt)} · hace ${ago(o.createdAt)}${o.name ? " · " + esc(o.name) : ""}${o.source === "manual" ? " · cargado en barra" : ""}</div>
   <ul>${o.items.map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}${i.note ? `<q>${esc(i.note)}</q>` : ""}</li>`).join("")}</ul>
   ${o.note ? `<div class="nt">📝 ${esc(o.note)}</div>` : ""}
-  <div class="fl" style="justify-content:space-between;margin-bottom:8px"><b>${$$(o.total)}</b>${o.paid ? '<span class="mut">Cobrado</span>' : ""}</div>
+  ${tampered(o) ? `<div class="nt" style="background:color-mix(in srgb,var(--red) 16%,transparent)">⚠️ El celular mandó ${$$(o.total)}; con los precios de la carta da ${$$(real(o))}. Se cobra el valor real.</div>` : ""}
+  <div class="fl" style="justify-content:space-between;margin-bottom:8px"><b>${$$(real(o))}</b>${o.paid ? '<span class="mut">Cobrado</span>' : ""}</div>
   <div class="ac">${n ? `<button class="btn p" data-go="${esc(o.id)}">${n[1]}</button>` : ""}<button class="btn sm" data-pr="${esc(o.id)}" title="Imprimir comanda">🖨</button>${o.status !== "entregado" ? `<button class="btn sm r" data-x="${esc(o.id)}" title="Cancelar">✕</button>` : ""}</div></div>`;
 }
 function vPedidos() {
-  const T = today(), by = s => T.filter(o => o.status === s);
+  const T = recent(), by = s => T.filter(o => o.status === s);
   const col = (s, t) => { const L = by(s); return `<div class="col"><h2>${t}<span>${L.length}</span></h2>${L.length ? L.map(ticket).join("") : `<div class="empty">Nada por acá</div>`}</div>`; };
-  const ent = by("entregado").slice(-12).reverse();
-  const banner = (netErr ? `<div class="warn">⚠️ ${esc(netErr)}</div>` : "") + (S.mode === "demo" ? `<div class="warn">Modo demo: acá solo aparecen los pedidos hechos <b>en esta misma compu</b>. Cuando se conecte el servidor, llegan los de todos los celulares. <button class="btn sm" id="sim">Simular pedido de prueba</button></div>` : "") + (!loaded && !netErr ? `<div class="empty">Conectando con el servidor…</div>` : "");
+  const ent = today().filter(o => o.status === "entregado").slice(-12).reverse();
+  const banner = (netErr ? `<div class="warn">⚠️ ${esc(netErr)}</div>` : "") + (S.mode === "demo" ? `<div class="warn"><span>Modo demo: acá solo aparecen los pedidos hechos <b>en esta misma compu</b>. Cuando se conecte el servidor, llegan los de todos los celulares.</span> <button class="btn sm" id="sim">Simular pedido de prueba</button></div>` : "") + (!loaded && !netErr ? `<div class="empty">Conectando con el servidor…</div>` : "");
   $("view").innerHTML = banner + `<div class="bar2"><h1>Pedidos de hoy</h1><button class="btn l" id="newO">+ Cargar pedido</button></div>
   <div class="board">${col("nuevo", "🟠 Nuevos")}${col("preparando", "🟢 En preparación")}${col("listo", "🔵 Listos para entregar")}</div>
-  <h2 style="font-size:17px;margin:22px 0 10px">Últimos entregados</h2>${ent.length ? `<div class="tables">${ent.map(o => `<div class="tb"><span class="bd">${esc(o.code || "")}</span><b>${esc(mesaTx(o.mesa))}</b><span class="mut">${hm(o.createdAt)} · ${o.items.reduce((s, i) => s + i.qty, 0)} ítems</span><span class="tt">${$$(o.total)}</span></div>`).join("")}</div>` : `<div class="empty">Todavía no hay entregados hoy</div>`}`;
+  <h2 style="font-size:17px;margin:22px 0 10px">Últimos entregados</h2>${ent.length ? `<div class="tables">${ent.map(o => `<div class="tb"><span class="bd">${esc(o.code || "")}</span><b>${esc(mesaTx(o.mesa))}</b><span class="mut">${hm(o.createdAt)} · ${o.items.reduce((s, i) => s + i.qty, 0)} ítems</span><span class="tt">${$$(real(o))}</span></div>`).join("")}</div>` : `<div class="empty">Todavía no hay entregados hoy</div>`}`;
   $("newO").onclick = () => manual();
   $("sim") && ($("sim").onclick = simulate);
 }
@@ -313,8 +327,8 @@ function manual(m0) {
 
 // ---------- MESAS
 function tableInfo(t) {
-  const L = today().filter(o => o.mesa === t && valid(o) && !o.paid);
-  return { L, total: L.reduce((s, o) => s + o.total, 0), since: L.length ? Math.min(...L.map(o => o.createdAt)) : 0, call: calls.find(c => c.mesa === t) };
+  const L = recent().filter(o => o.mesa === t && valid(o) && !o.paid);
+  return { L, total: L.reduce((s, o) => s + real(o), 0), since: L.length ? Math.min(...L.map(o => o.createdAt)) : 0, call: calls.find(c => c.mesa === t) };
 }
 function vMesas() {
   const busy = TABLES.filter(t => tableInfo(t).L.length).length;
@@ -324,7 +338,7 @@ function vMesas() {
 }
 function mesaDetail(t) {
   const I = tableInfo(t); let pay = I.call?.pay && PAYS.includes(I.call.pay) ? I.call.pay : PAYS[0], disc = 0;
-  const agg = {}; I.L.forEach(o => o.items.forEach(i => { const k = i.name + "|" + i.price; agg[k] ||= { ...i, qty: 0 }; agg[k].qty += i.qty; }));
+  const agg = {}; I.L.forEach(o => o.items.forEach(i => { const pr = o.source === "manual" || !M.byId[i.id] ? i.price : M.byId[i.id].price, k = i.name + "|" + pr; agg[k] ||= { ...i, price: pr, qty: 0 }; agg[k].qty += i.qty; }));
   const draw = () => { const tot = Math.round(I.total * (1 - disc / 100));
     modal(`<h2>${esc(mesaTx(t))}</h2>${I.L.length ? `<p class="mut">${I.L.length} pedido(s) · desde las ${hm(I.since)}</p>${Object.values(agg).map(i => `<div class="li"><span>${i.qty}× ${esc(i.name)}</span><b>${$$(i.qty * i.price)}</b></div>`).join("")}
     <div class="fl" style="margin-top:14px"><label>Descuento <select class="f" id="dc" style="width:auto">${[0, 5, 10, 15, 20, 25, 50, 100].map(d => `<option ${d === disc ? "selected" : ""} value="${d}">${d}%</option>`).join("")}</select></label>
@@ -335,7 +349,7 @@ function mesaDetail(t) {
     $("dc").onchange = e => { disc = +e.target.value; draw(); };
     $("py").onchange = e => pay = e.target.value;
     $("tp").onclick = () => printBill(t, Object.values(agg), I.total, disc, pay);
-    $("tc").onclick = async () => { const now = Date.now(); for (const o of I.L) await S.updateOrder(o.id, { paid: true, paidAt: now, pay, discount: disc, paidTotal: Math.round(o.total * (1 - disc / 100)), status: o.status === "entregado" ? "entregado" : "entregado", deliveredAt: o.deliveredAt || now }); calls.filter(c => c.mesa === t).forEach(c => S.updateCall(c.id, { done: true, doneAt: now })); closeM(); toast(mesaTx(t) + " cobrada: " + $$(tot)); };
+    $("tc").onclick = async () => { const now = Date.now(); for (const o of I.L) await S.updateOrder(o.id, { paid: true, paidAt: now, pay, discount: disc, paidTotal: Math.round(real(o) * (1 - disc / 100)) }); calls.filter(c => c.mesa === t).forEach(c => S.updateCall(c.id, { done: true, doneAt: now })); closeM(); toast(mesaTx(t) + " cobrada: " + $$(tot)); };
   };
   draw();
 }
@@ -365,7 +379,7 @@ function newProduct() {
 
 // ---------- ESTADISTICAS
 function rangeOf(r) { const t0 = sod(); return { hoy: [t0, Date.now(), t0 - DAY, t0], ayer: [t0 - DAY, t0, t0 - 2 * DAY, t0 - DAY], "7d": [t0 - 6 * DAY, Date.now(), t0 - 13 * DAY, t0 - 6 * DAY], "30d": [t0 - 29 * DAY, Date.now(), t0 - 30 * DAY, t0 - 29 * DAY] }[r]; }
-const amt = o => o.paid && o.paidTotal != null ? o.paidTotal : o.total;
+const amt = o => o.paid && o.paidTotal != null ? o.paidTotal : real(o);
 function bars(rows, fmt = $$) { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.length ? rows.map(([k, v, x]) => `<div class="hb"><span>${esc(k)}</span><span class="t"><i style="width:${(v / mx * 100).toFixed(1)}%"></i></span><b>${fmt(v)}${x ? ` <small class="mut">${x}</small>` : ""}</b></div>`).join("") : '<p class="mut">Sin datos en este período.</p>'; }
 function delta(a, b) { if (!b) return a ? '<span class="up">nuevo</span>' : '<span class="mut">—</span>'; const p = (a - b) / b * 100; return `<span class="${p >= 0 ? "up" : "dn"}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p).toFixed(0)}% vs período anterior</span>`; }
 function vStats() {
@@ -404,9 +418,9 @@ function vStats() {
 function vCaja() {
   const T = today(), paid = T.filter(o => o.paid && valid(o)), open = T.filter(o => !o.paid && valid(o)), canc = T.filter(o => o.status === "cancelado");
   const by = {}; paid.forEach(o => by[o.pay || "Sin dato"] = (by[o.pay || "Sin dato"] || 0) + amt(o));
-  const tot = paid.reduce((s, o) => s + amt(o), 0), disc = paid.reduce((s, o) => s + (o.total - amt(o)), 0);
+  const tot = paid.reduce((s, o) => s + amt(o), 0), disc = paid.reduce((s, o) => s + Math.max(0, real(o) - amt(o)), 0);
   $("view").innerHTML = `<div class="bar2"><h1>Caja del día</h1><span class="mut">${new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" })}</span><button class="btn p" id="pc">🖨 Imprimir cierre</button></div>
-  <div class="kp"><div class="k"><small>Cobrado</small><b>${$$(tot)}</b><span class="mut" style="font-size:13px">${paid.length} pedidos</span></div><div class="k"><small>Pendiente de cobro</small><b>${$$(open.reduce((s, o) => s + o.total, 0))}</b><span class="mut" style="font-size:13px">${open.length} pedidos abiertos</span></div><div class="k"><small>Descuentos</small><b>${$$(disc)}</b></div><div class="k"><small>Cancelados</small><b>${canc.length}</b><span class="mut" style="font-size:13px">${$$(canc.reduce((s, o) => s + o.total, 0))}</span></div></div>
+  <div class="kp"><div class="k"><small>Cobrado</small><b>${$$(tot)}</b><span class="mut" style="font-size:13px">${paid.length} pedidos</span></div><div class="k"><small>Pendiente de cobro</small><b>${$$(open.reduce((s, o) => s + real(o), 0))}</b><span class="mut" style="font-size:13px">${open.length} pedidos abiertos</span></div><div class="k"><small>Descuentos</small><b>${$$(disc)}</b></div><div class="k"><small>Cancelados</small><b>${canc.length}</b><span class="mut" style="font-size:13px">${$$(canc.reduce((s, o) => s + o.total, 0))}</span></div></div>
   <div class="panels"><div class="pn"><h3>Por medio de pago</h3>${PAYS.concat(Object.keys(by).filter(k => !PAYS.includes(k))).map(p => `<div class="li"><span>${esc(p)}</span><b>${$$(by[p] || 0)}</b></div>`).join("")}<div class="li" style="border:0"><b>Total</b><b>${$$(tot)}</b></div></div>
   <div class="pn"><h3>Mesas con cuenta abierta</h3>${TABLES.map(t => tableInfo(t)).map((I, k) => I.L.length ? `<div class="li"><span>${esc(mesaTx(TABLES[k]))}</span><b>${$$(I.total)}</b></div>` : "").join("") || '<p class="mut">No hay cuentas abiertas.</p>'}</div></div>`;
   $("pc").onclick = () => { $("print").innerHTML = `<div style="font:14px monospace;width:300px;padding:10px"><h2 style="font:800 22px sans-serif">MOSS · Cierre de caja</h2><p>${new Date().toLocaleString("es-AR")}</p>${Object.entries(by).map(([k, x]) => `<div style="display:flex;justify-content:space-between"><span>${esc(k)}</span><span>${$$(x)}</span></div>`).join("")}<hr><div style="display:flex;justify-content:space-between"><b>TOTAL</b><b>${$$(tot)}</b></div><p>Pedidos cobrados: ${paid.length}<br>Descuentos: ${$$(disc)}<br>Cancelados: ${canc.length}<br>Abiertos: ${open.length}</p></div>`; print(); };

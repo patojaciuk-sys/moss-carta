@@ -23,6 +23,9 @@ service cloud.firestore {
         && request.resource.data.mesa is string
         && request.resource.data.mesa.size() <= 10
         && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.get('note', '').size() <= 300
+        && request.resource.data.get('name', '').size() <= 40
         && request.resource.data.keys().hasOnly(['mesa','code','name','note','status','paid','source','items','total','createdAt','updatedAt'])
       );
     }
@@ -31,7 +34,9 @@ service cloud.firestore {
       allow create: if request.resource.data.done == false
         && request.resource.data.tipo in ['mozo', 'cuenta']
         && request.resource.data.mesa is string
-        && request.resource.data.mesa.size() <= 10;
+        && request.resource.data.mesa.size() <= 10
+        && request.resource.data.get('pay', '').size() <= 40
+        && request.resource.data.keys().hasOnly(['mesa', 'tipo', 'pay', 'createdAt', 'done']);
       allow read, update, delete: if request.auth != null;
     }
   }

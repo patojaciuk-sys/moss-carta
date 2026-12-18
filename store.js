@@ -34,6 +34,7 @@
       onAuth: cb => { authSubs.add(cb); cb(user); },
       login: async (email, pass) => { if (!email || !pass) throw new Error("Completá email y contraseña"); user = { email }; sessionStorage.setItem("moss_demo_user", JSON.stringify(user)); authSubs.forEach(f => f(user)); },
       logout: async () => { user = null; sessionStorage.removeItem("moss_demo_user"); authSubs.forEach(f => f(null)); },
+      resetPassword: async () => {},
       resetDemo: () => { localStorage.removeItem(KEY); fire(); }
     };
   }
@@ -63,6 +64,7 @@
       updateCall: async (id, patch) => { await ready; await fs.doc("calls/" + id).update(patch); },
       onAuth: cb => { ready.then(() => auth.onAuthStateChanged(u => cb(u ? { email: u.email } : null))); },
       login: async (email, pass) => { await ready; await auth.signInWithEmailAndPassword(email, pass); },
+      resetPassword: async email => { await ready; auth.languageCode = "es"; await auth.sendPasswordResetEmail(email); },
       logout: async () => { await ready; await auth.signOut(); }
     };
   }

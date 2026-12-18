@@ -80,5 +80,5 @@ window.mossBuildMenu = function (over) {
   return { cats, byId, featured: featured.filter(id => byId[id]) };
 };
 
-window.mossMoney = n => "$ " + Math.round(n || 0).toLocaleString("es-AR");
+window.mossMoney = n => "$\u00a0" + Math.round(n || 0).toLocaleString("es-AR");
 window.mossEsc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
