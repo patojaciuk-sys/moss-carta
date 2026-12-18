@@ -111,6 +111,7 @@ nav.tabs .ct:empty{display:none}
 .tk .nt{background:color-mix(in srgb,var(--amber) 16%,transparent);border-radius:9px;padding:6px 9px;font-size:13px;margin-bottom:8px}
 .tk .ac{display:flex;gap:6px;flex-wrap:wrap}
 .tk .ac .btn{flex:1}
+.tk details.sep{margin-top:10px;font-size:14px}.tk details.sep summary{cursor:pointer;color:var(--mute);font-weight:700;padding:4px 0}.tk details.sep .btn{flex:none}
 .empty{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--mute)}
 .bar2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .bar2 h1{font-size:24px;flex:1}
@@ -261,20 +262,28 @@ const valid = o => o.status !== "cancelado";
 
 // ---------- PEDIDOS
 const NEXT = { nuevo: ["preparando", "Aceptar y preparar", "acceptedAt"], preparando: ["listo", "Marcar listo", "readyAt"], listo: ["entregado", "Entregado", "deliveredAt"] };
-function ticket(o) {
-  const late = (o.status === "nuevo" && Date.now() - o.createdAt > 5 * 6e4) || (o.status === "preparando" && Date.now() - (o.acceptedAt || o.createdAt) > 15 * 6e4);
-  const n = NEXT[o.status];
-  return `<div class="tk ${o.status}${late ? " late" : ""}"><div class="h"><b>${esc(o.code || "—")}</b><span class="m">${esc(mesaTx(o.mesa))}</span></div>
-  <div class="meta">${hm(o.createdAt)} · hace ${ago(o.createdAt)}${o.name ? " · " + esc(o.name) : ""}${o.source === "manual" ? " · cargado en barra" : ""}</div>
-  <ul>${o.items.map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}${i.note ? `<q>${esc(i.note)}</q>` : ""}</li>`).join("")}</ul>
-  ${o.note ? `<div class="nt">📝 ${esc(o.note)}</div>` : ""}
-  ${tampered(o) ? `<div class="nt" style="background:color-mix(in srgb,var(--red) 16%,transparent)">⚠️ El celular mandó ${$$(o.total)}; con los precios de la carta da ${$$(real(o))}. Se cobra el valor real.</div>` : ""}
-  <div class="fl" style="justify-content:space-between;margin-bottom:8px"><b>${$$(real(o))}</b>${o.paid ? '<span class="mut">Cobrado</span>' : ""}</div>
-  <div class="ac">${n ? `<button class="btn p" data-go="${esc(o.id)}">${n[1]}</button>` : ""}<button class="btn sm" data-pr="${esc(o.id)}" title="Imprimir comanda">🖨</button>${o.status !== "entregado" ? `<button class="btn sm r" data-x="${esc(o.id)}" title="Cancelar">✕</button>` : ""}</div></div>`;
+const openSep = new Set();
+$("view").addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.sep")) d.open ? openSep.add(d.dataset.k) : openSep.delete(d.dataset.k); }, true);
+const isLate = o => (o.status === "nuevo" && Date.now() - o.createdAt > 5 * 6e4) || (o.status === "preparando" && Date.now() - (o.acceptedAt || o.createdAt) > 15 * 6e4);
+// junta los productos de varios pedidos (mismo producto y misma nota se suman)
+function mergeItems(G) { const m = {}; G.forEach(o => o.items.forEach(i => { const k = (i.id || i.name) + "|" + (i.note || ""); m[k] ||= { ...i, qty: 0 }; m[k].qty += i.qty; })); return Object.values(m); }
+// agrupa por mesa los pedidos de una misma etapa (barra y para llevar quedan separados: son personas distintas)
+function groupByTable(L) { const g = new Map(); L.forEach(o => { const k = /^\d+$/.test(o.mesa) ? "m" + o.mesa : "o" + o.id; g.has(k) ? g.get(k).push(o) : g.set(k, [o]); }); return [...g.values()]; }
+function ticket(G) {
+  const o0 = G[0], n = NEXT[o0.status], many = G.length > 1, ids = esc(G.map(o => o.id).join(","));
+  const first = Math.min(...G.map(o => o.createdAt)), names = [...new Set(G.map(o => o.name).filter(Boolean))];
+  return `<div class="tk ${o0.status}${G.some(isLate) ? " late" : ""}"><div class="h"><b>${esc(mesaTx(o0.mesa))}</b><span class="m">${many ? G.length + " pedidos" : esc(o0.code || "—")}</span></div>
+  <div class="meta">${many ? G.map(o => esc(o.code || "—")).join(" + ") + " · " : ""}desde las ${hm(first)} · hace ${ago(first)}${names.length ? " · " + names.map(esc).join(", ") : ""}${G.every(o => o.source === "manual") ? " · cargado en barra" : ""}</div>
+  <ul>${mergeItems(G).map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}${i.note ? `<q>${esc(i.note)}</q>` : ""}</li>`).join("")}</ul>
+  ${G.filter(o => o.note).map(o => `<div class="nt">📝 ${many ? `<b>${esc(o.code || "")}:</b> ` : ""}${esc(o.note)}</div>`).join("")}
+  ${G.filter(tampered).map(o => `<div class="nt" style="background:color-mix(in srgb,var(--red) 16%,transparent)">⚠️ ${esc(o.code || "")}: el celular mandó ${$$(o.total)}; con los precios de la carta da ${$$(real(o))}. Se cobra el valor real.</div>`).join("")}
+  <div class="fl" style="justify-content:space-between;margin-bottom:8px"><b>${$$(G.reduce((s, o) => s + real(o), 0))}</b>${G.every(o => o.paid) ? '<span class="mut">Cobrado</span>' : ""}</div>
+  <div class="ac">${n ? `<button class="btn p" data-go="${ids}">${n[1]}${many ? " (todo)" : ""}</button>` : ""}<button class="btn sm" data-pr="${ids}" title="Imprimir comanda">🖨</button>${!many ? `<button class="btn sm r" data-x="${ids}" title="Cancelar">✕</button>` : ""}</div>
+  ${many ? `<details class="sep" data-k="${ids}" ${openSep.has(G.map(o => o.id).join(",")) ? "open" : ""}><summary>Ver cada pedido por separado</summary>${G.map(o => `<div class="li"><span><b>${esc(o.code || "—")}</b> · ${hm(o.createdAt)} · ${o.items.map(i => i.qty + "× " + esc(i.name)).join(", ")}</span><span class="fl">${n ? `<button class="btn sm" data-go="${esc(o.id)}" title="${n[1]} solo este">→</button>` : ""}<button class="btn sm r" data-x="${esc(o.id)}" title="Cancelar este pedido">✕</button></span></div>`).join("")}</details>` : ""}</div>`;
 }
 function vPedidos() {
   const T = recent(), by = s => T.filter(o => o.status === s);
-  const col = (s, t) => { const L = by(s); return `<div class="col"><h2>${t}<span>${L.length}</span></h2>${L.length ? L.map(ticket).join("") : `<div class="empty">Nada por acá</div>`}</div>`; };
+  const col = (s, t) => { const L = by(s); return `<div class="col"><h2>${t}<span>${L.length}</span></h2>${L.length ? groupByTable(L).map(ticket).join("") : `<div class="empty">Nada por acá</div>`}</div>`; };
   const ent = today().filter(o => o.status === "entregado").slice(-12).reverse();
   const banner = (netErr ? `<div class="warn">⚠️ ${esc(netErr)}</div>` : "") + (S.mode === "demo" ? `<div class="warn"><span>Modo demo: acá solo aparecen los pedidos hechos <b>en esta misma compu</b>. Cuando se conecte el servidor, llegan los de todos los celulares.</span> <button class="btn sm" id="sim">Simular pedido de prueba</button></div>` : "") + (!loaded && !netErr ? `<div class="empty">Conectando con el servidor…</div>` : "");
   $("view").innerHTML = banner + `<div class="bar2"><h1>Pedidos de hoy</h1><button class="btn l" id="newO">+ Cargar pedido</button></div>
@@ -291,9 +300,9 @@ async function simulate() {
 }
 $("view").addEventListener("click", e => {
   const g = e.target.closest("[data-go]"), x = e.target.closest("[data-x]"), p = e.target.closest("[data-pr]");
-  if (g) { const o = orders.find(z => z.id === g.dataset.go), n = NEXT[o.status]; S.updateOrder(o.id, { status: n[0], [n[2]]: Date.now() }); }
+  if (g) { const now = Date.now(); g.dataset.go.split(",").forEach(id => { const o = orders.find(z => z.id === id), n = o && NEXT[o.status]; if (n) S.updateOrder(o.id, { status: n[0], [n[2]]: now }); }); }
   if (x && confirmBox("¿Cancelar este pedido?", () => S.updateOrder(x.dataset.x, { status: "cancelado", cancelledAt: Date.now() }))) {}
-  if (p) printOrder(orders.find(z => z.id === p.dataset.pr));
+  if (p) printOrder(p.dataset.pr.split(",").map(id => orders.find(z => z.id === id)).filter(Boolean));
 });
 
 // ---------- modal
@@ -440,8 +449,9 @@ function vQR() {
 }
 
 // ---------- impresión
-function printOrder(o) {
-  $("print").innerHTML = `<div style="font:15px monospace;width:280px;padding:8px"><div style="font:800 26px sans-serif">${esc(o.code)} · ${esc(mesaTx(o.mesa))}</div><p>${new Date(o.createdAt).toLocaleString("es-AR")}</p><hr>${o.items.map(i => `<div><b>${i.qty}x</b> ${esc(i.name)}${i.note ? `<br>&nbsp;&nbsp;» ${esc(i.note)}` : ""}</div>`).join("")}${o.note ? `<hr>Nota: ${esc(o.note)}` : ""}<hr><b>Total ${$$(o.total)}</b></div>`;
+function printOrder(G) {
+  if (!G.length) return;
+  $("print").innerHTML = `<div style="font:15px monospace;width:280px;padding:8px"><div style="font:800 26px sans-serif">${esc(mesaTx(G[0].mesa))}</div><p>${G.map(o => esc(o.code || "")).join(" + ")} · ${new Date(Math.min(...G.map(o => o.createdAt))).toLocaleString("es-AR")}</p><hr>${mergeItems(G).map(i => `<div><b>${i.qty}x</b> ${esc(i.name)}${i.note ? `<br>&nbsp;&nbsp;» ${esc(i.note)}` : ""}</div>`).join("")}${G.filter(o => o.note).map(o => `<hr>Nota ${esc(o.code || "")}: ${esc(o.note)}`).join("")}<hr><b>Total ${$$(G.reduce((s, o) => s + real(o), 0))}</b></div>`;
   print();
 }
 function printBill(t, agg, total, disc, pay) {
