@@ -187,9 +187,9 @@ label{font-size:14px}
 <div id="print"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=6"></script>
-<script src="menu.js?v=6"></script>
-<script src="store.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="menu.js?v=7"></script>
+<script src="store.js?v=7"></script>
 <script>
 {
 const S = window.mossStore, $ = i => document.getElementById(i), esc = mossEsc, $$ = mossMoney;
@@ -548,6 +548,9 @@ function vLocal() {
   <div class="panels">
   <div class="pn"><h3>¿Se pueden hacer pedidos ahora?</h3><p style="margin:0 0 10px"><b>${esc(mossOpen(I).label || "Abierto")}</b></p><label class="fl" style="gap:8px;font-weight:700"><input type="checkbox" id="cl" ${I.closed ? "checked" : ""}> Cerrar pedidos ahora (aunque sea horario de atención)</label><input class="f" id="clm" style="margin-top:8px" maxlength="80" placeholder="Mensaje (ej: Volvemos a las 18 h)" value="${esc(I.closedMsg || "")}"><button class="btn p" id="svC" style="margin-top:10px">Guardar</button></div>
   <div class="pn"><h3>Datos que ve el cliente</h3><div style="display:grid;gap:8px">
+    <label>Razón social (obligatorio por Defensa del Consumidor)<input class="f" id="iLn" maxlength="80" value="${esc(I.legalName || "")}"></label>
+    <label>CUIT<input class="f" id="iCu" maxlength="15" placeholder="30-12345678-9" value="${esc(I.cuit || "")}"></label>
+    <label>Email de atención al cliente<input class="f" id="iEm" type="email" maxlength="80" value="${esc(I.email || "")}"></label>
     <label>Dirección<input class="f" id="iAd" maxlength="80" value="${esc(I.address || "")}"></label>
     <label>Instagram (sin @)<input class="f" id="iIg" maxlength="40" value="${esc(I.instagram || "")}"></label>
     <label>WhatsApp (con código de área)<input class="f" id="iWa" maxlength="20" value="${esc(I.whatsapp || "")}"></label>
@@ -561,7 +564,7 @@ function vLocal() {
   <div class="pn"><h3>Copia de seguridad</h3><p class="mut" style="margin-top:0">Descarga en tu compu todos los pedidos del último mes, la carta y la configuración.</p><button class="btn" id="bk">⬇ Descargar copia</button></div>
   </div>`;
   $("svC").onclick = () => S.saveMenu({ info: { closed: $("cl").checked, closedMsg: $("clm").value.trim() } }).then(() => toast($("cl").checked ? "Pedidos cerrados" : "Pedidos abiertos"));
-  $("svI").onclick = () => { const rv = $("iRv").value.trim(); if (rv && !/^https:\/\//i.test(rv)) return toast("El link de reseñas tiene que empezar con https://"); S.saveMenu({ info: { address: $("iAd").value.trim(), instagram: $("iIg").value.trim().replace(/^@/, ""), whatsapp: $("iWa").value.trim(), alias: $("iAl").value.trim(), holder: $("iHo").value.trim(), reviewUrl: rv } }).then(() => toast("Datos guardados")); };
+  $("svI").onclick = () => { const rv = $("iRv").value.trim(); if (rv && !/^https:\/\//i.test(rv)) return toast("El link de reseñas tiene que empezar con https://"); S.saveMenu({ info: { legalName: $("iLn").value.trim(), cuit: $("iCu").value.trim(), email: $("iEm").value.trim(), address: $("iAd").value.trim(), instagram: $("iIg").value.trim().replace(/^@/, ""), whatsapp: $("iWa").value.trim(), alias: $("iAl").value.trim(), holder: $("iHo").value.trim(), reviewUrl: rv } }).then(() => toast("Datos guardados")); };
   $("svH").onclick = () => { const h = {}; for (let d = 0; d < 7; d++) h[d] = [0, 1].map(k => ({ a: document.querySelector(`[data-h="${d}-${k}-0"]`).value, b: document.querySelector(`[data-h="${d}-${k}-1"]`).value })).filter(r => r.a && r.b); const any = Object.values(h).some(r => r.length); S.saveDoc("config/menu", { info: { ...(over.info || {}), hours: any ? h : null } }, true).then(() => toast("Horarios guardados")); };
   $("addPr").onclick = () => { const list = readPromos(); list.push({ on: true, name: "Happy hour", pct: 20, cats: ["tragos"], days: [1, 2, 3, 4, 5, 6, 0], from: "20:00", to: "22:00" }); $("prs").innerHTML = list.map((p, k) => promoRow(p, k)).join(""); };
   $("prs").onclick = e => { const b = e.target.closest("[data-rmp]"); if (!b) return; const list = readPromos(); list.splice(+b.dataset.rmp, 1); $("prs").innerHTML = list.map((p, k) => promoRow(p, k)).join("") || '<p class="mut">Todavía no hay promos.</p>'; };
