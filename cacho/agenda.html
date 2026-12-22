@@ -334,7 +334,7 @@ async function historia(k, foto) {
   x.fillStyle = "#fff"; x.font = "600 42px Poppins"; x.fillText("Reservá en " + location.host.replace(/^www\./, ""), 540, yb + 62);
   return c;
 }
-const HSRC = f => f.startsWith("c-") ? (S.fotos && S.fotos[f] ? "/api/foto/" + S.fotos[f] : `img/${f.replace("c-", "r-")}.webp`) : `img/${f === "trono" ? "trono-v" : f}.webp`;
+const HSRC = f => f.startsWith("c-") ? (S.fotos && S.fotos[f] ? "/api/foto/" + S.fotos[f] : `img/${f.replace("c-", "r-")}.webp?v=2`) : `img/${f === "trono" ? "trono-v" : f}.webp`;
 let hk = null, hfoto = "cacho", hurl = null, hfile = null, hvez = 0;
 const HFOTOS = { cacho: "Vos", perfil: "Trabajando", trono: "En tu sillón", ...Object.fromEntries(Object.entries(C.CORTES).map(([k, n]) => ["c-" + k, n])) };
 function pintarHistoria() {
@@ -446,12 +446,12 @@ function hojaProd(id) {
 
 /* ---------- fotos de la web ---------- */
 function pintarFotos() {
-  const f = S.fotos || {}, uno = (d, n, q, dib) => `<button data-foto="${d}"><span class="${f[d] ? "con" : dib ? "dibu" : ""}">${f[d] ? `<img src="/api/foto/${f[d]}" alt="">` : dib ? `<img src="img/${d.replace("c-", "r-")}-m.webp" alt="">` : ico("foto")}</span><b>${n}<small>${f[d] ? "Cambiar o sacar" : q}</small></b></button>`;
+  const f = S.fotos || {}, uno = (d, n, q, dib) => `<button data-foto="${d}"><span class="${f[d] ? "con" : dib ? "dibu" : ""}">${f[d] ? `<img src="/api/foto/${f[d]}" alt="">` : dib ? `<img src="img/${d.replace("c-", "r-")}.webp?v=2" loading="lazy" alt="">` : ico("foto")}</span><b>${n}<small>${f[d] ? "Cambiar o sacar" : q}</small></b></button>`;
   $("#p-fotos").innerHTML = `<p class="nota" style="margin:0 0 14px">Son los que se ven en la web. Tocá uno para poner una foto mejor.</p><div class="fot">${Object.entries(C.CORTES).map(([k, n]) => uno("c-" + k, n, "Cambiar la foto", 1)).join("")}</div>`;
 }
 function hojaFoto(d) {
   const fam = d.startsWith("f-"), n = fam ? C.FAMOSOS.find(x => "f-" + x.id === d).n : C.CORTES[d.slice(2)], hay = (S.fotos || {})[d]; let foto = null;
-  abrir(`${cab(n)}<form class="ops" id="ffo" novalidate style="gap:14px"><label class="subir"><span id="fv">${hay ? `<img src="/api/foto/${hay}" alt="">` : ico("foto")}</span><b id="ft">${hay ? "Elegir otra foto" : "Elegir la foto"}</b><input type="file" accept="image/*" name="foto" class="oculto"></label><p class="chico">${fam ? "Una donde se los vea bien a los dos, parados o en el sillón." : "De costado, a la altura de la cabeza y con luz de frente."}</p><label class="ck"><input type="checkbox" name="ok"><span>Quien sale en la foto me dio permiso para ponerla en la web${fam ? "" : " (si es menor, su mamá o su papá)"}.</span></label><p class="er" hidden></p><button class="bt lleno">Subir a la web</button>${hay ? `<button type="button" class="ln" style="justify-self:center" id="sf">Sacarla de la web</button>` : ""}</form>`);
+  abrir(`${cab(n)}<form class="ops" id="ffo" novalidate style="gap:14px"><label class="subir"><span id="fv">${hay ? `<img src="/api/foto/${hay}" alt="">` : ico("foto")}</span><b id="ft">${hay ? "Elegir otra foto" : "Elegir la foto"}</b><input type="file" accept="image/*" name="foto" class="oculto"></label><p class="chico">${fam ? "Una donde se los vea bien a los dos, parados o en el sillón." : "De costado, con la cara y el corte completos y luz de frente."}</p><label class="ck"><input type="checkbox" name="ok"><span>Quien sale en la foto me dio permiso para ponerla en la web${fam ? "" : " (si es menor, su mamá o su papá)"}.</span></label><p class="er" hidden></p><button class="bt lleno">Subir a la web</button>${hay ? `<button type="button" class="ln" style="justify-self:center" id="sf">Sacarla de la web</button>` : ""}</form>`);
   const f = $("#ffo"), er = t => { const e = $(".er", f); e.textContent = t; e.hidden = !t; };
   f.foto.onchange = async () => { const a = f.foto.files[0]; if (!a) return; try { foto = await achicar(a, 960, 1200); $("#fv").innerHTML = `<img src="${foto}" alt="">`; er(""); } catch (e) { er("Esa foto no se pudo leer. Probá con otra."); } };
   f.onsubmit = e => { e.preventDefault(); if (!foto) return er("Elegí una foto."); if (!f.ok.checked) return er("Marcá que tenés el permiso."); conBoton($("button.bt", f), async () => { if (await hacer("ponerfoto", { donde: d, foto, permiso: 1 })) { hoja.close(); avisar("Listo, ya se ve en la web"); } }); };

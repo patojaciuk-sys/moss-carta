@@ -86,13 +86,14 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 #v-cortes .cont{gap:12px;padding-top:0}
 .visor{position:relative;margin-inline:-16px}
 .pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.pista::-webkit-scrollbar{display:none}
-.pista img{flex:none;width:100%;height:clamp(270px,calc(100svh - 322px),640px);object-fit:cover;object-position:50% 42%;scroll-snap-align:center;scroll-snap-stop:always;background:#241d2e}
-.visor::after{content:"";position:absolute;inset:auto 0 0;height:46%;pointer-events:none;background:linear-gradient(180deg,#0b090e00,#0b090ed9 78%,#0b090e)}
-.cual{position:absolute;z-index:2;left:16px;right:16px;bottom:8px;display:grid;gap:4px;text-shadow:0 1px 14px #0b090e}
-.cual h2{font-size:clamp(28px,8.4vw,42px)}
+.pista img{flex:none;width:100%;height:clamp(270px,calc(100svh - 322px),640px);object-fit:cover;object-position:var(--h,50%) var(--f,40%);scroll-snap-align:center;scroll-snap-stop:always;background:#241d2e}
+/* el nombre va arriba, sobre la pared: la cara y el corte quedan libres */
+.visor::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b090ee6 0,#0b090ea8 19%,#0b090e00 40%),linear-gradient(0deg,#0b090e 0,#0b090e00 9%)}
+.cual{position:absolute;z-index:2;left:16px;right:16px;top:12px;display:grid;gap:3px;text-shadow:0 1px 12px #0b090e;pointer-events:none}
+.cual h2{font-size:clamp(23px,7.3vw,40px);white-space:nowrap}.cual p{font-size:clamp(13px,3.95vw,16.5px)}
 .minis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.minis button{position:relative;border-radius:10px;overflow:hidden;opacity:.62;transition:opacity .18s ease,transform .16s var(--out)}
-.minis img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 30%}
+.minis button{position:relative;border-radius:10px;overflow:hidden;opacity:.72;transition:opacity .18s ease,transform .16s var(--out)}
+.minis img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 40%}
 .minis button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--verde)}
 .minis button:active{transform:scale(.94)}
 .dosc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center}.dosc .bt{min-height:58px;font-size:17.5px;padding:0 14px}
@@ -315,11 +316,12 @@ function pintarReservar() {
 /* ---------- cortes: clientes reales, de espaldas o de costado ---------- */
 const VIDEO = { burst: "DUmB88Hj5NO", buzz: "DVBjCnJgN9X", mid: "DSD7C52D9IN", mullet: "DSazfp-D7gs", modern: "DRSIOUbAIPX", text: "DQKeTVGD_aS" };
 const ESES = { burst: "El degradé rodea la oreja, atrás queda largo.", buzz: "Todo a máquina, corto y parejo.", mid: "Degradé desde la mitad, volumen arriba.", mullet: "Corto a los costados, largo en la nuca.", modern: "Nuca más larga y textura arriba.", text: "Arriba con movimiento, costados prolijos." };
-const dib = (k, chica) => fotoDe("c-" + k) ? "/api/foto/" + fotoDe("c-" + k) : `img/r-${k}${chica ? "-m" : ""}.webp`;
+const dib = (k, chica) => fotoDe("c-" + k) ? "/api/foto/" + fotoDe("c-" + k) : `img/r-${k}${chica ? "-m" : ""}.webp?v=2`;
+const FOCO = { burst: 52, buzz: 46, mid: 70, mullet: 78, modern: 100, text: 32 };   // para que la cabeza entre entera en cualquier celular
 const CL = Object.keys(C.CORTES), pista = $("#pista");
 function pintarCortes() {
   const f = JSON.stringify(S && S.fotos || {}); if (pintarCortes.v !== f) { pintarCortes.v = f;
-    pista.innerHTML = CL.map((k, i) => `<img src="${dib(k)}" width="880" height="1100" alt="${C.CORTES[k]} hecho por Cacho" ${i ? 'loading="lazy"' : ""}>`).join("");
+    pista.innerHTML = CL.map((k, i) => `<img src="${dib(k)}" ${fotoDe("c-" + k) ? "" : `style="--f:${FOCO[k]}%${k === "burst" ? ";--h:6%" : ""}"`} width="900" height="1090" alt="${C.CORTES[k]} hecho por Cacho" ${i ? 'loading="lazy"' : ""}>`).join("");
     $("#minis").innerHTML = CL.map((k, i) => `<button data-ci="${i}" aria-label="${C.CORTES[k]}"><img src="${dib(k, 1)}" width="200" height="250" alt="" loading="lazy"></button>`).join(""); }
   verCorte(st.ci);
 }
