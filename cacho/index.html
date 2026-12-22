@@ -418,7 +418,7 @@ let listo = false; const tope = setTimeout(() => { if (!listo) entrar(); }, 4500
 document.getElementById("saltar").onclick = () => { if (tresD) tresD.saltar(); entrar(); };
 const cargar = async () => {
   try {
-    const { arrancar } = await import("./js/intro.js");
+    const { arrancar } = await import("./js/intro.js?v=2");
     const x = await arrancar({ canvas: document.getElementById("pelo"), conPelo: d.classList.contains("intro"), sigue: () => d.classList.contains("intro"), muelle: document.getElementById("muelle"), alPrimerCuadro() { listo = true; clearTimeout(tope); velo.style.display = "none"; }, alTerminar: entrar });
     tresD = x; x.ver(actual === "inicio"); window.x3d = x;
     document.getElementById("otra").onclick = () => { if (quieto || !x.repetir()) return x.zumbar(); scrollTo(0, 0); d.classList.add("intro"); document.body.classList.remove("entro"); };
