@@ -12,6 +12,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 a,button,input,select,label{touch-action:manipulation}
 [hidden]{display:none!important}
+html,body{touch-action:pan-x pan-y}
+[data-z]{cursor:zoom-in;-webkit-touch-callout:none}
 html{color-scheme:dark;scroll-padding:80px 0 110px;-webkit-text-size-adjust:100%;background:var(--negro)}
 body{color:var(--led);background:var(--negro);font:400 16px/1.5 Poppins,PoppinsR,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--orom);color:#fff}
@@ -98,3 +100,10 @@ dialog .aviso{bottom:auto;top:16px}dialog .aviso:not(.si){transform:translate(-5
 @media (hover:hover) and (pointer:fine){.horas button:hover{background:var(--gv)}}
 @media (pointer:coarse){html:has(dialog[open]){overflow:hidden}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-timeline:auto!important}dialog[open],.v.on{animation:fund .15s ease!important}}
+
+/* foto ampliada: lo único que se puede agrandar */
+#lupa{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:#050402f5;box-shadow:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#lupa:focus{outline:0}#lupa[open]{display:grid;place-items:center;animation:fund .2s ease}#lupa.chau{opacity:0;transition:opacity .14s ease}
+#lupa img{grid-area:1/1;max-width:none;display:block;will-change:transform;cursor:grab;-webkit-touch-callout:none}
+#lupa button{position:absolute;z-index:2;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:var(--tinta);background:var(--bl)}
+#lupa p{position:absolute;z-index:2;left:50%;bottom:calc(20px + var(--sab));transform:translateX(-50%);width:max-content;max-width:92%;padding:9px 16px;border-radius:99px;background:#0a0806c7;font-weight:500;font-size:14px;text-align:center;pointer-events:none;transition:opacity .2s ease}#lupa.cerca p{opacity:0}
