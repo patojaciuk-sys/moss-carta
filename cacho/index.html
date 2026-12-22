@@ -268,15 +268,17 @@ a.op{text-decoration:none}.op>.ico:last-child{margin-left:auto}.op b+.ico{margin
   @media (hover:hover){header nav a:not(.bt):hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px}}
   .yo{margin-left:0;min-height:50px}
   /* entrada */
-  .hero{margin-top:-84px;height:clamp(600px,calc(100svh - 44px),940px)}
+  .hero{margin-top:-84px;min-height:clamp(600px,calc(100svh - 44px),940px);display:grid}
   .hero-f{background:linear-gradient(90deg,#07170ef0 14%,#07170e00 60%),linear-gradient(180deg,#07170e00 60%,var(--hoja)),url(img/panal.svg) 50% -60px/250px,linear-gradient(#07170e59,#07170e59),url(img/hojas.webp) 50% 0/cover}
   #cacho{top:auto;bottom:0;left:auto;right:max(-3vw,calc(50vw - 960px));width:min(63vw,128svh,1030px)}
   .velos{background:linear-gradient(180deg,#07170eb3 0,#07170e00 130px),linear-gradient(90deg,#07170ef5 0,#07170ee0 26%,#07170e8c 42%,#07170e00 58%),linear-gradient(180deg,#07170e00 84%,var(--hoja))}
-  .hero-t{height:100%;padding-top:96px;padding-bottom:22px;align-content:center;grid-template-columns:minmax(0,560px)}
+  .hero-t{padding-top:96px;padding-bottom:22px;align-content:center;grid-template-columns:minmax(0,560px)}
   .hero h1{font-size:min(4.5vw,8.3svh,66px);font-stretch:150%;letter-spacing:-.035em;line-height:.98}.hero h1 .d{display:inline}
   .corto{margin-top:18px;font-size:18px;max-width:30em}
   .hero .bt.r{margin-top:18px;width:min(420px,100%);min-height:72px;font-size:22px}
   .panal{--w:min(100px,12.6svh);margin:22px 0 0}.panal a{font-size:min(14.5px,1.9svh)}.panal a .ico{width:26px;height:26px}
+  #mio .mio{width:min(420px,100%);min-height:56px;margin-top:4px;font-size:16px}
+  .hero:has(#mio:not(:empty)) h1{font-size:min(3.5vw,6.1svh,54px)}.hero:has(#mio:not(:empty)) .corto{margin-top:8px}.hero:has(#mio:not(:empty)) .bt.r{margin-top:0;min-height:64px}.hero:has(#mio:not(:empty)) .panal{margin-top:16px;--w:min(100px,11.6svh)}
   .libres{padding:30px 0 56px}.libres .cont{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:30px;align-items:center}.libres p{font:italic 850 30px/1.02 Anybody,AnybodyR,sans-serif;font-stretch:130%;letter-spacing:-.03em;max-width:10em}.tres{margin:0}.hr{min-height:84px;font-size:16px}.hr b{font-size:29px}
   /* famosos */
   .fam{padding:40px 0 110px}
