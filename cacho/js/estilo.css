@@ -70,6 +70,10 @@ dialog .aviso{bottom:auto;top:16px}dialog .aviso:not(.si){transform:translate(-5
 .modo a{min-height:50px;display:grid;place-items:center;text-align:center;line-height:1.2;font-weight:600;font-size:15.5px;text-decoration:none;border-radius:9px;transition:transform .16s var(--out)}
 .modo a[aria-current]{background:var(--tinta);color:#fff}
 .modo a:active{transform:scale(.98)}
+/* volver atrás */
+.atr{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 16px 0 9px;border:2px solid var(--tinta);border-radius:var(--r);background:var(--blanco);font-weight:600;font-size:16px;text-decoration:none;transition:transform .16s var(--out)}
+.atr:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){.atr:hover{background:var(--lilac)}}
 .salto{position:fixed;left:16px;top:-80px;z-index:95;background:var(--tinta);color:#fff;padding:14px 20px;border-radius:10px;font-weight:600}.salto:focus{top:12px}
 @media (pointer:coarse){html:has(dialog[open]){overflow:hidden}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}dialog[open],.v.on{animation:fund .15s ease!important}}

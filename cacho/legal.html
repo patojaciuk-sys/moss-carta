@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c0b0d">
 <link rel="icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="js/estilo.css?v=5">
+<link rel="stylesheet" href="js/estilo.css?v=6">
 <style>
 .caja{width:min(720px,100%);margin-inline:auto;padding:16px 20px 60px}
 .arr{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
@@ -23,7 +23,7 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
 <body>
 <div class="tira" id="tira"><span>Propuesta, no es la web oficial. Turnos de prueba.</span></div>
 <div class="caja">
-  <div class="arr"><a href="./" aria-label="Cacho Barber, volver al inicio"><img src="img/logo.svg" width="1190" height="282" alt="Cacho Barber"></a><a class="ln" href="./">Volver</a></div>
+  <div class="arr"><a class="atr" id="atras" href="./"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Volver</a><a href="./" aria-label="Cacho Barber, volver al inicio"><img src="img/logo.svg" width="1190" height="282" alt="Cacho Barber"></a></div>
   <h1>Términos y privacidad</h1>
   <p style="margin-top:12px">Actualizado en diciembre de 2026.</p>
 
@@ -92,6 +92,7 @@ import { crear } from "./js/logica.js?v=5";
 let s = {}; try { s = JSON.parse(localStorage.getItem("cacho_web")) || {}; } catch (e) {}
 const C = crear(() => s), h = document.getElementById("hs"); h.textContent = C.textoHorario();
 fetch("/api/web").then(r => r.json()).then(n => { s = n; h.textContent = C.textoHorario(); }).catch(() => {});
+document.getElementById("atras").onclick = e => { if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); } };
 document.getElementById("wa").href = C.waLink(C.TEL, "Hola Cacho! Tengo una consulta sobre mis datos o mi turno.");
 if (C.OFICIAL) { document.getElementById("tira").remove(); document.getElementById("demo").remove(); }
 </script>

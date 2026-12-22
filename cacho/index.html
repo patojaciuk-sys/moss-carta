@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="app.webmanifest">
 <link rel="modulepreload" href="js/logica.js?v=5"><link rel="modulepreload" href="js/red.js?v=5">
-<link rel="stylesheet" href="js/estilo.css?v=5">
+<link rel="stylesheet" href="js/estilo.css?v=6">
 <style>
 html,body{height:100%;overflow-x:clip}
 body{display:flex;flex-direction:column;min-height:100dvh}
@@ -91,7 +91,7 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
 .gale img{flex:none;height:236px;width:auto;border-radius:18px;object-fit:cover;scroll-snap-align:start;background:#d5d3d8}
 .gale img:first-child{width:min(300px,82vw)}
 #v-local .gale{margin-bottom:18px}
-.conf{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:start}.conf h2{font-size:clamp(23px,6.3vw,29px)}
+.conf{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:start}.conf h2{font-size:clamp(23px,6.3vw,29px)}
 .conf img{width:104px;height:128px;object-fit:cover;object-position:62% 40%;border-radius:16px}
 .pie{margin-top:14px;display:flex;flex-wrap:wrap;gap:0 20px;font-size:14px}
 .pie a,.pie button{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;font-weight:500}
@@ -184,12 +184,14 @@ header .yo:active{transform:scale(.94)}header .yo[aria-current=page]{background:
 a.op{text-decoration:none;color:inherit}.op>.ico:last-child{margin-left:auto}.op b+.ico{margin-left:0}
 .bt[aria-busy=true]{cursor:progress}
 
+@media (max-width:899px){.adentro header{gap:14px}.adentro header .abre{display:none}.adentro header .yo{margin-left:auto}}
+@media (max-width:350px){.adentro header .marca img{width:104px}.conf{grid-template-columns:minmax(0,1fr) 84px}.conf h2{font-size:19px}.conf img{width:84px}}
 @media (max-width:350px){.barra a{font-size:11px}}
 @media (max-width:374px){.hr b{font-size:20px}.bt{font-size:17px;padding:0 20px}}
 @media (min-width:700px) and (max-width:899px){main,header{width:min(680px,100%)}.gal{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:900px){
   .barra{display:none}
-  header{padding:22px 40px 0}header .marca img{width:176px}
+  header{padding:22px 40px 0}header .abre{white-space:nowrap}header .marca img{width:176px}
   header nav{display:flex;align-items:center;gap:4px;margin-left:12px}
   header nav a{white-space:nowrap;font-weight:500;font-size:16.5px;min-height:48px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none}
   header nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px}
@@ -221,7 +223,8 @@ a.op{text-decoration:none;color:inherit}.op>.ico:last-child{margin-left:auto}.op
   .acc{max-width:360px}
   .aviso{bottom:32px}
 }
-@media (min-width:900px) and (max-width:1149px){header .abre{display:none}header .yo{margin-left:auto}header nav a{padding:0 9px;font-size:16px}.par .bt{padding:0 10px;font-size:16.5px}}
+@media (min-width:900px) and (max-width:1299px){.adentro header .abre{display:none}.adentro header .yo{margin-left:auto}}
+@media (min-width:900px) and (max-width:1149px){header .abre{display:none}header{gap:16px}header .marca img{width:140px}.atr span{display:none}.atr{padding:0 11px}header nav{margin-left:0}header .yo{margin-left:auto}header nav a{padding:0 9px;font-size:16px}.par .bt{padding:0 10px;font-size:16.5px}}
 </style>
 <script>
 window.__web=fetch("/api/web");window.__web.catch(function(){});
@@ -238,6 +241,7 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
 
 <div class="tira" id="tira"><span>Propuesta, no es la web oficial. Turnos de prueba.</span><a href="agenda.html">Panel de Cacho</a></div>
 <header>
+  <button class="atr" id="atras" hidden><svg class="ico" aria-hidden="true"><use href="#i-izq"/></svg><span>Volver</span></button>
   <a class="marca" href="#inicio" aria-label="Cacho Barber, ir al inicio"><img src="img/logo.svg" width="1190" height="282" alt="Cacho Barber"></a>
   <nav aria-label="Secciones">
     <a href="#cortes">Cortes</a><a href="#fijo">Turno fijo</a><a href="#tienda">Tienda</a><a href="#curso">Curso</a><a href="#local">El local</a><a class="bt" href="#reservar">Reservar turno</a>
@@ -356,18 +360,22 @@ const todo = () => Promise.all([cargar(), cargarY()]);
 
 /* ---------- secciones ---------- */
 const ORDEN = ["inicio", "cortes", "reservar", "fijo", "tienda", "curso", "local", "cuenta"];
-let actual = "inicio", tresD = null;
+let actual = "inicio", tresD = null; const ruta = [];   // por dónde vino, para volver a la sección anterior
 function ir(v, primera) {
   if (!ORDEN.includes(v)) v = "inicio";
   const atras = ORDEN.indexOf(v) < ORDEN.indexOf(actual); actual = v;
   $$("[data-v]").forEach(s => { s.classList.toggle("on", s.dataset.v === v); s.classList.toggle("atras", atras); });
   $$(".barra a, header a[href^='#']:not(.marca)").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("#atras").hidden = v === "inicio"; document.body.classList.toggle("adentro", v !== "inicio");
+  if (ruta.at(-2) === v) ruta.pop(); else if (ruta.at(-1) !== v) ruta.push(v);
   if (tresD) tresD.ver(v === "inicio");
   if (!primera) scrollTo(0, 0);
   if (v === "cuenta" && !primera) cargarY();
   pintar();
 }
-addEventListener("hashchange", () => ir(location.hash.slice(1)));
+addEventListener("hashchange", () => { if (hoja.open) hoja.close(); ir(location.hash.slice(1)); });
+$("#atras").onclick = () => { if (ruta.length > 1) history.back(); else location.hash = "#inicio"; };
+addEventListener("pageshow", e => { if (e.persisted) todo(); });
 
 /* ---------- inicio ---------- */
 const vale = t => t.k > C.hoy() || (t.k === C.hoy() && t.m + 30 > C.minutos());
