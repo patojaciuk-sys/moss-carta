@@ -1,0 +1,63 @@
+@font-face{font-family:Anybody;src:url(../fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-style:italic;font-display:block}
+/* respaldo con las mismas medidas: el texto no salta cuando llega la letra */
+@font-face{font-family:AnybodyR;src:local("Arial Bold Italic"),local("Arial-BoldItalicMT"),local("Liberation Sans Bold Italic"),local("Roboto Bold Italic");size-adjust:183%;ascent-override:43.4%;descent-override:13.1%;line-gap-override:0%;font-style:italic;font-weight:100 900}
+@font-face{font-family:PoppinsR;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");size-adjust:111.4%;ascent-override:94.3%;descent-override:31.4%;line-gap-override:9%}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Poppins;src:url(../fonts/poppins-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--papel:#ecebed;--tinta:#0c0b0d;--gris:#57535b;--linea:#0c0b0d24;--blanco:#fbfafb;--lila:#c78be4;--lilac:#ecd9f6;--rojo:#a3162a;--out:cubic-bezier(.23,1,.32,1);--cajon:cubic-bezier(.32,.72,0,1);--r:12px;--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+a,button,input,select,label{touch-action:manipulation}
+[hidden]{display:none!important}
+html{color-scheme:light;-webkit-text-size-adjust:100%;background:var(--papel)}
+body{color:var(--tinta);background:var(--papel) url(../img/papel.webp);font:400 16px/1.5 Poppins,PoppinsR,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--lila);color:var(--tinta)}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+img,svg{display:block}
+:focus-visible{outline:3px solid var(--lila);outline-offset:3px;border-radius:6px}
+h1,h2,h3,.disp{font-family:Anybody,AnybodyR,sans-serif;font-style:italic;font-stretch:150%;font-weight:850;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+.ico{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Botón de Cacho: bloque inclinado como sus letras */
+.bt{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 30px;font-weight:600;font-size:18px;line-height:1.15;color:#fff;text-decoration:none;text-align:center;transition:transform .16s var(--out)}
+.bt::before{content:"";position:absolute;inset:0 4px;z-index:-1;border-radius:10px;background:var(--tinta);transform:skewX(-9deg);transition:background-color .18s ease}
+.bt.b2{color:var(--tinta)}.bt.b2::before{background:var(--blanco);box-shadow:inset 0 0 0 2px var(--tinta)}
+.bt.lleno{width:100%}
+.bt:active{transform:scale(.975)}
+.bt:disabled{cursor:default}.bt:disabled::before{background:#8b8790}
+.ln{font-weight:500;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:underline}
+@media (hover:hover) and (pointer:fine){.bt:hover::before{background:#2b2830}.bt.b2:hover::before{background:var(--lilac)}}
+/* Hoja (reservar, cancelar, etc.) */
+dialog{border:0;padding:0;color:inherit;background:var(--blanco);width:min(480px,100%);max-width:none;max-height:min(92dvh,760px);margin:auto auto 0;border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:sube .34s var(--cajon)}
+dialog::backdrop{background:#0c0b0d99;animation:fund .25s ease}
+@keyframes sube{from{transform:translateY(60%);opacity:.4}}
+@keyframes fund{from{opacity:0}}
+@media (min-width:700px){dialog{margin:auto;border-radius:22px}@keyframes sube{from{transform:translateY(24px) scale(.98);opacity:0}}}
+.hoja{padding:22px 22px calc(22px + var(--sab));display:grid;gap:16px}
+.hoja-c{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hoja-c h2{font-size:27px}
+.x{width:46px;height:46px;margin:-8px -10px 0 0;display:grid;place-items:center;border-radius:50%;flex:none}
+.x:active{background:#0c0b0d14}
+.cp{display:grid;gap:6px;font-weight:500;font-size:15px}
+.cp input,.cp select{width:100%;height:56px;padding:0 16px;font-size:17px;font-weight:400;background:#fff;border:2px solid #0c0b0d40;border-radius:var(--r);caret-color:var(--lila);transition:border-color .15s ease}
+.cp input::placeholder{color:#6d6972}
+.cp input:focus,.cp select:focus{border-color:var(--tinta);outline:0}
+.cp .er{color:var(--rojo);font-weight:500;font-size:14px}
+.cp input[aria-invalid=true]{border-color:var(--rojo)}
+.chico{font-size:13.5px;color:var(--gris);line-height:1.45}
+.ops{display:grid;gap:8px}
+.op{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px;border:2px solid #0c0b0d2e;border-radius:var(--r);background:#fff;font-weight:500;text-align:left;width:100%;transition:transform .16s var(--out)}
+.op small{font-weight:400;color:var(--gris);font-size:14px}
+.op b{margin-left:auto;font-weight:600}
+.op[aria-checked=true],.op[aria-pressed=true]{border-color:var(--tinta);background:var(--tinta);color:#fff}
+.op[aria-checked=true] small,.op[aria-pressed=true] small{color:#d8d4dc}
+.op:active{transform:scale(.985)}
+.aviso{position:fixed;left:50%;bottom:calc(104px + var(--sab));z-index:60;background:var(--tinta);color:#fff;font-weight:500;padding:14px 20px;border-radius:12px;max-width:calc(100% - 32px);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .35s var(--out),opacity .2s ease}
+.aviso.si{transform:translate(-50%,0);opacity:1}
+.tira{background:var(--tinta);color:#fff;font-size:12.5px;line-height:1.35;text-align:center;padding:6px 14px}
+.salto{position:fixed;left:16px;top:-80px;z-index:95;background:var(--tinta);color:#fff;padding:14px 20px;border-radius:10px;font-weight:600}.salto:focus{top:12px}
+@media (pointer:coarse){html:has(dialog[open]){overflow:hidden}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}dialog[open],.v.on{animation:fund .15s ease!important}}
