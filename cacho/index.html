@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/cacho-frente-640.webp" imagesrcset="img/cacho-frente-640.webp 640w, img/cacho-frente.webp 1080w" imagesizes="(min-width:640px) 640px, 100vw" fetchpriority="high">
 <link rel="manifest" href="app.webmanifest">
-<link rel="modulepreload" href="js/logica.js?v=7"><link rel="modulepreload" href="js/red.js?v=7">
+<link rel="modulepreload" href="js/logica.js?v=7"><link rel="modulepreload" href="js/red.js?v=8">
 <link rel="stylesheet" href="js/estilo.css?v=12">
 <style>
 html,body{overflow-x:clip}
@@ -264,11 +264,14 @@ window.__web=fetch("/api/web");window.__web.catch(function(){});
 <script type="module" src="js/zoom.js?v=2"></script>
 <script type="module">
 import { crear } from "./js/logica.js?v=7";
-import { yo, setYo, guardado, guardar, api, estadoAvisos, pedirAvisos, conBoton, atrasCierra } from "./js/red.js?v=7";
+import { yo, setYo, guardado, guardar, api, estadoAvisos, pedirAvisos, conBoton, atrasCierra } from "./js/red.js?v=8";
 const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const NADA = { fotos: {}, turnos: [], fijos: [], ocup: {}, fijoLibre: {}, productos: [], resenas: [], tarjeta: {}, curso: {} };
-let S = guardado("cacho_web"), Y = yo().token ? guardado("cacho_cuenta") : null, av = "no", fallo = false;
+/* lo guardado en el celular se usa solo si está entero */
+const listas = (o, ...n) => !!o && n.every(x => Array.isArray(o[x])), sanaS = s => listas(s, "productos") && typeof s.v === "string" && !!s.ocup && !!s.fijoLibre && !!s.curso && !!s.tarjeta;
+const sanaY = y => listas(y, "prox", "antes", "fijos", "espera", "ofertas", "pedidos") && typeof y.nombre === "string";
+let S = guardado("cacho_web"), Y = yo().token ? guardado("cacho_cuenta") : null, av = "no", fallo = false; if (!sanaS(S)) S = null; if (!sanaY(Y)) Y = null;
 const C = crear(() => S || NADA); if (S && S.v.split("|")[1] !== C.hoy()) S = null;
 const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const st = { serv: yo().serv || "corte", k: null, corte: null, dow: null, fr: "todo", fj: null, tt: "ropa", ci: 0, dos: false, serv2: "corte", n2: "" };
@@ -277,11 +280,11 @@ function avisar(t) { (hoja.open ? hoja : document.body).append(aviso); aviso.tex
 
 /* ---------- datos del servidor ---------- */
 async function cargar(q) {
-  try { const n = await (q || api("web" + (S ? "?v=" + encodeURIComponent(S.v) : ""))); fallo = false; if (n) { S = n; guardar("cacho_web", n); } } catch (e) { fallo = !S; }
+  try { const n = await (q || api("web" + (S ? "?v=" + encodeURIComponent(S.v) : ""))); if (n && !sanaS(n)) throw 0; fallo = false; if (n) { S = n; guardar("cacho_web", n); } } catch (e) { fallo = !S; }
   if (!hoja.open) pintar();
 }
 async function cargarY() {
-  if (!yo().token) return; try { Y = await api("cuenta"); guardar("cacho_cuenta", Y); } catch (e) { if (e.st === 401) { Y = null; setYo({ token: null }); guardar("cacho_cuenta", null); } }
+  if (!yo().token) return; try { const n = await api("cuenta"); if (sanaY(n)) { Y = n; guardar("cacho_cuenta", Y); } } catch (e) { if (e.st === 401) { Y = null; setYo({ token: null }); guardar("cacho_cuenta", null); } }
   if (!hoja.open) pintar();
 }
 const todo = () => Promise.all([cargar(), cargarY()]);
@@ -433,7 +436,12 @@ function hojaMiFijo(id) {
 }
 function hojaRepetir(id) { const u = Y && Y.antes.find(a => a.id === id), r = u && igual(u); if (!r) return avisar("No quedan turnos en estos días"); st.serv = u.serv; st.corte = u.corte || null; st.dos = false; hojaTurno(r.k, r.m); }
 
-function pintar() { ({ inicio: pintarInicio, cortes: pintarCortes, reservar: pintarReservar, fijo: pintarFijo, tienda: pintarTienda, cuenta: pintarCuenta }[actual])(); }
+const dibujar = () => ({ inicio: pintarInicio, cortes: pintarCortes, reservar: pintarReservar, fijo: pintarFijo, tienda: pintarTienda, cuenta: pintarCuenta }[actual])();
+/* si algo guardado traba el dibujo, se tira y se pide de nuevo: la web nunca queda sin horarios */
+function pintar() {
+  try { dibujar(); }
+  catch (e) { console.warn(e); if (pintar.limpio) return; pintar.limpio = 1; S = Y = null; guardar("cacho_web", null); guardar("cacho_cuenta", null); try { dibujar(); } catch (x) {} setTimeout(todo); }
+}
 
 /* ---------- hoja ---------- */
 const hoja = $("#hoja"); atrasCierra(hoja);

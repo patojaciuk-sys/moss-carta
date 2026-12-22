@@ -9,7 +9,7 @@
 <link rel="icon" href="img/icono.png"><link rel="apple-touch-icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="agenda.webmanifest"><meta name="apple-mobile-web-app-title" content="Agenda">
-<link rel="modulepreload" href="js/logica.js?v=7"><link rel="modulepreload" href="js/red.js?v=7">
+<link rel="modulepreload" href="js/logica.js?v=7"><link rel="modulepreload" href="js/red.js?v=8">
 <link rel="stylesheet" href="js/estilo.css?v=12">
 <style>
 /* mismo estilo que el panel de la web de turnos: fondo oscuro, números grandes, tarjetas y pestañas abajo */
@@ -166,7 +166,7 @@ h1{font-size:clamp(28px,7.6vw,40px)}
 <script type="module" src="js/zoom.js?v=2"></script>
 <script type="module">
 import { crear } from "./js/logica.js?v=7";
-import { api, conBoton, estadoAvisos, pedirAvisos, instalada, guardado, guardar, atrasCierra } from "./js/red.js?v=7";
+import { api, conBoton, estadoAvisos, pedirAvisos, instalada, guardado, guardar, atrasCierra } from "./js/red.js?v=8";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 let S = { turnos: [], fijos: [], cobrados: {}, avisos: {}, sellos: {}, espera: [], retenidos: [], productos: [], pedidos: [], inscriptos: [], resenas: [], perdidos: [], historias: [], escritos: {}, tarjeta: {}, precios: {} }, av = "no", adentro = false;
@@ -196,7 +196,7 @@ async function hacer(a, d = {}) {
 const vivo = si => { $("#vivo").classList.toggle("no", !si); $("#vivo span").textContent = si ? "En vivo" : "Sin conexión"; };
 async function traer(primera) {
   let n; try { n = await api("panel" + (S.v ? "?v=" + encodeURIComponent(S.v) : "")); } catch (e) { if (e.st === 401) return entrada(); vivo(0); if (primera) $("#entra").innerHTML = `<h1>Sin conexión</h1><p class="nota">Fijate internet y probá de nuevo.</p><button class="bt lleno" onclick="location.reload()">Probar de nuevo</button>`; return; }
-  vivo(1); if (n) {
+  if (n && !Array.isArray(n.turnos)) return vivo(0); vivo(1); if (n) {
     S = n; if (!vistos) vistos = new Set(clavesDe(S)); else novedades(); globo();
     if (!hoja.open && !(document.activeElement && document.activeElement.matches("input,select,textarea"))) pintar();
   } return true;

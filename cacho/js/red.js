@@ -11,7 +11,9 @@ export async function api(ruta, datos) {
   try { r = await fetch("/api/" + ruta, { method: datos ? "POST" : "GET", headers: h, body: datos ? JSON.stringify(datos) : undefined, credentials: "same-origin" }); }
   catch (e) { throw Object.assign(new Error("Sin conexión. Fijate internet y probá de nuevo."), { st: 0 }); }
   if (r.status === 204) return null;
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Algo falló. Probá de nuevo."), { st: r.status });
+  const j = await r.json().catch(() => null); if (!r.ok) throw Object.assign(new Error(j && j.error || "Algo falló. Probá de nuevo."), { st: r.status });
+  /* una respuesta cortada nunca cuenta como buena: antes se guardaba vacía y la web quedaba trabada */
+  if (!j || typeof j !== "object") throw Object.assign(new Error(datos ? "No nos llegó la respuesta. Fijate en Mi cuenta si quedó anotado antes de probar de nuevo." : "Sin conexión. Fijate internet y probá de nuevo."), { st: 0 });
   if (j.token) setYo({ token: j.token }); return j;
 }
 
