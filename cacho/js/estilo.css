@@ -36,7 +36,7 @@ dialog::backdrop{background:#0c0b0d99;animation:fund .25s ease}
 @keyframes sube{from{transform:translateY(60%);opacity:.4}}
 @keyframes fund{from{opacity:0}}
 @media (min-width:700px){dialog{margin:auto;border-radius:22px}@keyframes sube{from{transform:translateY(24px) scale(.98);opacity:0}}}
-.hoja{padding:22px 22px calc(22px + var(--sab));display:grid;gap:16px}
+.hoja{padding:22px 22px calc(22px + var(--sab));display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .hoja-c{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .hoja-c h2{font-size:27px}
 .x{width:46px;height:46px;margin:-8px -10px 0 0;display:grid;place-items:center;border-radius:50%;flex:none}
@@ -48,14 +48,15 @@ dialog::backdrop{background:#0c0b0d99;animation:fund .25s ease}
 .cp .er{color:var(--rojo);font-weight:500;font-size:14px}
 .cp input[aria-invalid=true]{border-color:var(--rojo)}
 .chico{font-size:13.5px;color:var(--gris);line-height:1.45}
-.ops{display:grid;gap:8px}
+.ops{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.cp{min-width:0}
 .op{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px;border:2px solid #0c0b0d2e;border-radius:var(--r);background:#fff;font-weight:500;text-align:left;width:100%;transition:transform .16s var(--out)}
 .op small{font-weight:400;color:var(--gris);font-size:14px}
 .op b{margin-left:auto;font-weight:600}
 .op[aria-checked=true],.op[aria-pressed=true]{border-color:var(--tinta);background:var(--tinta);color:#fff}
 .op[aria-checked=true] small,.op[aria-pressed=true] small{color:#d8d4dc}
 .op:active{transform:scale(.985)}
-.aviso{position:fixed;left:50%;bottom:calc(104px + var(--sab));z-index:60;background:var(--tinta);color:#fff;font-weight:500;padding:14px 20px;border-radius:12px;max-width:calc(100% - 32px);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .35s var(--out),opacity .2s ease}
+.aviso{width:max-content;position:fixed;left:50%;bottom:calc(104px + var(--sab));z-index:60;background:var(--tinta);color:#fff;font-weight:500;padding:14px 20px;border-radius:12px;max-width:calc(100% - 32px);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .35s var(--out),opacity .2s ease}
 .aviso.si{transform:translate(-50%,0);opacity:1}
 .tira{background:var(--tinta);color:#fff;font-size:12.5px;line-height:1.35;padding:3px 16px;display:flex;align-items:center;justify-content:center;gap:4px 18px;min-height:46px}
 .tira a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid #ffffff8c;border-radius:9px;font-weight:600;font-size:13.5px;text-decoration:none;transition:transform .16s var(--out)}

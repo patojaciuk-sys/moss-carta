@@ -8,15 +8,15 @@
 <meta name="theme-color" content="#0c0b0d">
 <link rel="icon" href="img/icono.png"><link rel="apple-touch-icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="js/estilo.css?v=3">
+<link rel="stylesheet" href="js/estilo.css?v=4">
 <style>
 body{min-height:100dvh}
 main{width:min(1120px,100%);margin-inline:auto;padding:0 18px calc(110px + var(--sab))}
 .v:not(.on){display:none}
 .v{padding-top:16px}
 h1{font-size:clamp(29px,7.6vw,44px)}
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--blanco);border-top:2px solid var(--tinta);padding:0 6px var(--sab)}
-.barra button{display:grid;justify-items:center;align-content:center;gap:3px;height:68px;font-size:13px;font-weight:500;color:var(--gris);transition:transform .16s var(--out)}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:var(--blanco);border-top:2px solid var(--tinta);padding:0 6px var(--sab)}
+.barra button{display:grid;justify-items:center;align-content:center;gap:3px;height:68px;min-width:0;font-size:clamp(10.8px,3.05vw,13px);font-weight:500;color:var(--gris);transition:transform .16s var(--out)}
 .barra button:active{transform:scale(.95)}
 .barra .ico{width:25px;height:25px}
 .barra [aria-current=page]{color:var(--tinta);font-weight:600}
@@ -45,6 +45,14 @@ h1{font-size:clamp(29px,7.6vw,44px)}
 .nota{color:var(--gris);margin-top:8px;max-width:52ch}
 .sec{font:600 16px/1.3 Poppins;letter-spacing:0;margin:20px 0 8px}
 .msj{background:var(--lilac);border-radius:4px 16px 16px 16px;padding:14px 16px;font-size:16px}
+.dl{display:grid;gap:7px}
+.dl .t{grid-template-columns:104px 1fr auto;min-height:62px}.dl .t .n{font-weight:500;font-size:15.5px;line-height:1.35}
+.dl .t.off{background:none;color:var(--gris)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;font-weight:600;font-size:17px;cursor:pointer}
+.sw input{appearance:none;width:60px;height:36px;border-radius:20px;background:#a5a1aa;position:relative;flex:none;cursor:pointer;transition:background-color .18s ease}
+.sw input::after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .2s var(--out)}
+.sw input:checked{background:var(--tinta)}.sw input:checked::after{transform:translateX(24px)}
+.par2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.par2 input{min-width:0;padding:0 10px;font-size:16px}.corte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 46px;gap:10px;align-items:end}.corte .x{margin:0 0 5px}
 .pr{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:12px;min-height:64px;border-bottom:2px solid var(--linea);font-weight:500}
 .pr input{height:52px;width:100%;padding:0 14px;text-align:right;font-size:18px;font-weight:600;background:#fff;border:2px solid #0c0b0d40;border-radius:var(--r)}
 .pr input:focus{border-color:var(--tinta);outline:0}
@@ -77,7 +85,7 @@ h1{font-size:clamp(29px,7.6vw,44px)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-tijera" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="i-fijo" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-msj" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol><symbol id="i-ir" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /></symbol><symbol id="i-foto" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-fuera" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5" /> <path d="M2 21a8 8 0 0 1 11.531-7.18" /> <path d="m21.5 16.5-5 5" /> <circle cx="10" cy="8" r="5" /></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-candado" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-plata" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-tijera" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="i-fijo" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-msj" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol><symbol id="i-ir" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /></symbol><symbol id="i-foto" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-fuera" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5" /> <path d="M2 21a8 8 0 0 1 11.531-7.18" /> <path d="m21.5 16.5-5 5" /> <circle cx="10" cy="8" r="5" /></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-candado" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-plata" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-aj" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol></svg>
 <div class="tira"><span>Panel de muestra. Los clientes son inventados.</span><a href="./">Ver la web</a></div>
 <div class="cabeza"><img src="img/logo.svg" width="1190" height="282" alt="Cacho Barber">
 <nav class="barra" aria-label="Secciones del panel">
@@ -86,6 +94,7 @@ h1{font-size:clamp(29px,7.6vw,44px)}
   <button data-v="historia"><svg class="ico" aria-hidden="true"><use href="#i-foto"/></svg>Historia</button>
   <button data-v="vuelven"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>Recuperar</button>
   <button data-v="plata"><svg class="ico" aria-hidden="true"><use href="#i-plata"/></svg>Plata</button>
+  <button data-v="ajustes"><svg class="ico" aria-hidden="true"><use href="#i-aj"/></svg>Ajustes</button>
 </nav></div>
 <main>
   <section class="v" id="p-hoy">
@@ -99,10 +108,11 @@ h1{font-size:clamp(29px,7.6vw,44px)}
   <section class="v" id="p-historia"></section>
   <section class="v an" id="p-vuelven"></section>
   <section class="v an" id="p-plata"></section>
+  <section class="v an" id="p-ajustes"></section>
 </main>
 <dialog id="hoja" aria-labelledby="hojaT"></dialog>
 <div class="aviso" id="aviso" role="status"></div>
-<script src="js/turnos.js?v=3"></script>
+<script src="js/turnos.js?v=4"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], C = Cacho;
 const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -115,14 +125,14 @@ function avisar(t) { const a = $("#aviso"); a.textContent = t; a.classList.add("
 
 /* ---------- agenda ---------- */
 function pintarHoy() {
-  const s = C.leer(), ts = C.delDia(k, s), dom = C.fecha(k).getDay() === 0, cerr = C.cierra(k, s), d = C.fecha(k);
+  const s = C.leer(), ts = C.delDia(k, s), dom = !C.lugares(C.fecha(k).getDay(), s).length, cerr = C.cierra(k, s), d = C.fecha(k);
   if (k < C.hoy()) { $("#dia").textContent = k === C.mas(C.hoy(), -1) ? "Ayer" : C.nombreDia(k); } else $("#dia").textContent = C.nombreDia(k);
   const real = ts.filter(t => !t.bloq), cob = real.reduce((a, t) => { const c = cobro(t, s); return a + (c && !c.no ? c.p : 0); }, 0), falta = real.reduce((a, t) => a + (cobro(t, s) ? 0 : vale(t)), 0);
   $("#resumen").innerHTML = `<div><b>${C.pesos(cob)}</b><span>Cobrado</span></div><div><b>${C.pesos(falta)}</b><span>Por cobrar</span></div><div><b>${real.length}</b><span>${real.length === 1 ? "turno" : "turnos"}</span></div>`;
   const lib = C.libres(k, s);
   $("#accs").innerHTML = k < C.hoy() || dom ? "" : `<button class="bt lleno" data-historia ${lib.length ? "" : "disabled"}>${ico("foto")}Historia con turnos libres</button><button class="bt b2 lleno" data-cerrar-dia>${ico("candado")}${cerr ? "Abrir el día" : "Cerrar el día"}</button>`;
   const sig = k === C.hoy() ? real.find(t => !cobro(t, s) && t.m + C.PASO > ya()) : null, filas = [];
-  for (let m = C.ABRE; m < C.CIERRA; m += C.PASO) {
+  for (const m of [...new Set(C.lugares(d.getDay(), s).concat(ts.map(t => t.m)))].sort((a, b) => a - b)) {
     const t = ts.find(x => x.m === m);
     if (t) {
       const c = cobro(t, s), sv = C.servicio(t.serv);
@@ -130,7 +140,7 @@ function pintarHoy() {
         : `<button class="t ${c ? "ya" : ""} ${sig === t ? "sig" : ""} ${nuevos.has(t.fijo || t.id) ? "nuevo" : ""}" data-t="${t.id}"><span class="h">${C.hora(m)}</span><span class="n">${C.esc(t.nombre)}<small>${sv.id === "fijo" ? "Cliente fijo" : sv.n}${t.corte ? ", " + C.CORTES[t.corte].toLowerCase() : ""}</small></span><span class="p">${t.cumple ? "Gratis" : C.pesos(vale(t))}<small>${c ? (c.no ? "No vino" : c.f) : t.cumple ? "Cumple" : sig === t ? "Sigue" : ""}</small></span></button>`);
     } else if (lib.includes(m)) filas.push(`<button class="t lib" data-libre="${m}"><span class="h">${C.hora(m)}</span><span>Libre</span>${ico("mas")}</button>`);
   }
-  $("#lista").innerHTML = (cerr ? `<p class="dato" style="font-weight:500;padding:10px 0">${dom ? "Domingo, cerrado." : "Día cerrado: en la web nadie puede reservar."}</p>` : "") + filas.join("") || `<p class="nota">No hubo turnos.</p>`;
+  $("#lista").innerHTML = (cerr ? `<p class="dato" style="font-weight:500;padding:10px 0">${dom ? "Este día no trabajás. Lo cambiás en Ajustes." : "Día cerrado: en la web nadie puede reservar."}</p>` : "") + filas.join("") || `<p class="nota">No hubo turnos.</p>`;
 }
 
 /* ---------- hojas ---------- */
@@ -187,7 +197,7 @@ function hojaLibre(m) {
 const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 async function historia(k, foto) {
   const lib = C.libres(k), W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-  const [papel, cacho, logo] = await Promise.all(["img/papel.webp", `img/${foto}.webp`, "img/logo.svg"].map(img));
+  const [papel, cacho, logo] = await Promise.all(["img/papel.webp", `img/${foto === "cacho" ? foto : foto + "-g"}.webp`, "img/logo.svg"].map(img));
   await Promise.all([document.fonts.load("italic 850 90px Anybody"), document.fonts.load("600 40px Poppins")]);
   x.fillStyle = x.createPattern(papel, "repeat"); x.fillRect(0, 0, W, H);
   const g = x.createRadialGradient(640, 1540, 0, 640, 1540, 720); g.addColorStop(0, "rgba(192,120,226,.9)"); g.addColorStop(.5, "rgba(201,143,230,.42)"); g.addColorStop(1, "rgba(201,143,230,0)"); x.fillStyle = g; x.fillRect(0, 700, W, H - 700);
@@ -206,7 +216,7 @@ async function historia(k, foto) {
   return c;
 }
 let hk = null, hfoto = "cacho", hurl = null, hfile = null, hvez = 0;
-const HFOTOS = { cacho: "Vos", ...C.CORTES };
+const HFOTOS = { cacho: "Vos", burst2: "Máquina", tijera: "Tijera", ...C.CORTES };
 function pintarHistoria() {
   const ds = []; for (let i = 0; ds.length < 6 && i < 16; i++) { const d = C.mas(C.hoy(), i), n = C.libres(d).length; if (n) ds.push([d, n]); }
   if (!ds.some(d => d[0] === hk)) hk = ds.length ? ds[0][0] : null;
@@ -234,14 +244,15 @@ function fijosTodos() {
 function pintarFijos() {
   const f = fijosTodos(), p = C.precio("fijo"), mes = new Date().getMonth() + 1;
   $("#p-fijos").innerHTML = `<h1>Clientes fijos</h1><div class="plata num"><div><b>${f.length}</b><span>${f.length === 1 ? "cliente" : "clientes"}</span></div><div><b>${C.pesos(f.length * p)}</b><span>asegurados por semana</span></div></div><button class="bt lleno" style="max-width:420px" data-mas-fijo>${ico("mas")}Agregar cliente fijo</button>` +
-    ([1, 2, 3, 4, 5, 6].map(d => { const l = f.filter(x => x.dow === d).sort((a, b) => a.m - b.m); return l.length ? `<h2 class="sec">${C.cap(C.DIAS[d])}</h2><div class="lista num">${l.map(x => `<button class="t ${nuevos.has(x.id) ? "nuevo" : ""}" data-fijo="${x.id}"><span class="h">${C.hora(x.m)}</span><span class="n">${C.esc(x.nombre)}${x.cumple ? `<small>Cumple en ${C.MESES[x.cumple - 1]}</small>` : ""}</span><span class="p">${x.cumple === mes ? "Corte gratis<small>este mes</small>" : C.pesos(p)}</span></button>`).join("")}</div>` : ""; }).join("") || `<p class="nota">Cuando alguien pida su lugar fijo desde la web, aparece acá.</p>`);
+    ([1, 2, 3, 4, 5, 6, 0].map(d => { const l = f.filter(x => x.dow === d).sort((a, b) => a.m - b.m); return l.length ? `<h2 class="sec">${C.cap(C.DIAS[d])}</h2><div class="lista num">${l.map(x => `<button class="t ${nuevos.has(x.id) ? "nuevo" : ""}" data-fijo="${x.id}"><span class="h">${C.hora(x.m)}</span><span class="n">${C.esc(x.nombre)}${x.cumple ? `<small>Cumple en ${C.MESES[x.cumple - 1]}</small>` : ""}</span><span class="p">${x.cumple === mes ? "Corte gratis<small>este mes</small>" : C.pesos(p)}</span></button>`).join("")}</div>` : ""; }).join("") || `<p class="nota">Cuando alguien pida su lugar fijo desde la web, aparece acá.</p>`);
 }
+const DS = () => [1, 2, 3, 4, 5, 6, 0].filter(d => C.horario(d).on);
 function altaFijo() {
-  const v = { dow: new Date().getDay() || 1, m: null, nombre: "", tel: "", cumple: "" };
+  const v = { dow: DS().includes(new Date().getDay()) ? new Date().getDay() : DS()[0], m: null, nombre: "", tel: "", cumple: "" };
   const dib = () => {
     const l = C.libresFijo(v.dow).horas; if (!l.includes(v.m)) v.m = null;
     abrir(`${cab("Nuevo cliente fijo")}<form class="ops" id="faf" novalidate style="gap:14px"><label class="cp">Cliente<input name="nombre" autocomplete="off" maxlength="40" value="${C.esc(v.nombre)}"><span class="er" hidden></span></label><label class="cp">WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="3472 123456" value="${C.esc(v.tel)}"><span class="er" hidden></span></label>
-      <div class="ops num" style="grid-template-columns:repeat(6,1fr);gap:6px" role="group" aria-label="Día">${[1, 2, 3, 4, 5, 6].map(d => `<button type="button" class="op" style="justify-content:center;padding:2px" data-fd="${d}" aria-pressed="${d === v.dow}">${C.DIAS3[d]}</button>`).join("")}</div>
+      <div class="ops num" style="grid-template-columns:repeat(${DS().length},1fr);gap:6px" role="group" aria-label="Día">${DS().map(d => `<button type="button" class="op" style="justify-content:center;padding:2px" data-fd="${d}" aria-pressed="${d === v.dow}">${C.DIAS3[d]}</button>`).join("")}</div>
       <div class="ops num" style="grid-template-columns:repeat(4,1fr)" role="group" aria-label="Hora">${l.map(m => `<button type="button" class="op" style="justify-content:center;padding:2px;min-height:48px" data-fh="${m}" aria-pressed="${m === v.m}">${C.hora(m)}</button>`).join("") || `<p style="grid-column:1/-1">Los ${C.DIAS[v.dow]} están completos.</p>`}</div><p class="er" id="erh" style="color:var(--rojo);font-weight:500" hidden>Elegí la hora.</p>
       <label class="cp">Mes de cumpleaños (opcional)<select name="cumple"><option value="">No sé</option>${C.MESES.map((n, i) => `<option value="${i + 1}" ${v.cumple == i + 1 ? "selected" : ""}>${C.cap(n)}</option>`).join("")}</select></label><button class="bt lleno">Guardar su lugar</button></form>`);
     const f = $("#faf"), lee = () => { v.nombre = f.nombre.value.trim(); v.tel = f.tel.value.trim(); v.cumple = f.cumple.value; };
@@ -278,19 +289,60 @@ function pintarVuelven() {
 
 /* ---------- plata ---------- */
 function pintarPlata() {
-  const s = C.leer(), h = C.hoy(), ds = []; for (let i = 0; ds.length < 6; i--) { const d = C.mas(h, i); if (C.fecha(d).getDay()) ds.unshift(d); }
+  const s = C.leer(), h = C.hoy(), ds = []; for (let i = 0; ds.length < 6 && i > -30; i--) { const d = C.mas(h, i); if (C.horario(C.fecha(d).getDay(), s).on) ds.unshift(d); }
   const v = ds.map(d => C.delDia(d, s).reduce((a, t) => { const c = cobro(t, s); return a + (c && !c.no ? c.p : 0); }, 0)), max = Math.max(...v, 1), tot = v.reduce((a, b) => a + b, 0);
-  $("#p-plata").innerHTML = `<h1>${C.pesos(tot)}</h1><p class="nota" style="margin-top:4px">Cobrado en los últimos 6 días de trabajo</p><div class="bars num" role="img" aria-label="${ds.map((d, i) => C.DIAS[C.fecha(d).getDay()] + " " + C.pesos(v[i])).join(", ")}">${ds.map((d, i) => `<div class="${d === h ? "hy" : ""}"><span>${v[i] ? Math.round(v[i] / 1000) + " mil" : "0"}</span><i style="height:${v[i] / max * 100}%"></i><span>${d === h ? "Hoy" : C.DIAS3[C.fecha(d).getDay()]}</span></div>`).join("")}</div>
-    <h2 class="sec" style="margin-top:30px">Tus precios</h2><p class="nota" style="margin:0 0 6px">Lo que cambies acá se ve al instante en la web.</p>${[...C.SERV, { id: "fijo", n: "Cliente fijo" }].map(x => `<label class="pr">${x.n}<input class="num" inputmode="numeric" data-pr="${x.id}" value="${C.precio(x.id).toLocaleString("es-AR")}"></label>`).join("")}
-    ${s.ejemplo ? `<button class="ln" style="margin-top:22px" data-ejemplo>Sacar los clientes inventados</button>` : `<button class="ln" style="margin-top:22px" data-ejemplo>Volver a cargar los clientes inventados</button>`}`;
+  $("#p-plata").innerHTML = `<h1>${C.pesos(tot)}</h1><p class="nota" style="margin-top:4px">Cobrado en los últimos 6 días de trabajo</p><div class="bars num" role="img" aria-label="${ds.map((d, i) => C.DIAS[C.fecha(d).getDay()] + " " + C.pesos(v[i])).join(", ")}">${ds.map((d, i) => `<div class="${d === h ? "hy" : ""}"><span>${v[i] ? Math.round(v[i] / 1000) + " mil" : "0"}</span><i style="height:${v[i] / max * 100}%"></i><span>${d === h ? "Hoy" : C.DIAS3[C.fecha(d).getDay()]}</span></div>`).join("")}</div>`;
 }
-function pintar() { ({ hoy: pintarHoy, fijos: pintarFijos, historia: pintarHistoria, vuelven: pintarVuelven, plata: pintarPlata })[vista](); }
+/* ---------- ajustes ---------- */
+const resumenDia = h => h.on ? `${C.hora(h.ini)} a ${C.hora(h.ult)}${h.cortes.map(([a, b], i) => `<small>${b - a <= C.PASO ? `Sin turno a las ${C.hora(a)}` : `Corta de ${C.hora(a)} a ${C.hora(b)}`}</small>`).join("")}` : "No trabaja";
+function proximosCerrados(s) { const out = []; for (let i = 0; i < 180; i++) { const x = C.mas(C.hoy(), i); if (C.lugares(C.fecha(x).getDay(), s).length && C.cierra(x, s)) out.push(x); } return out; }
+function pintarAjustes() {
+  const s = C.leer(), cer = proximosCerrados(s);
+  $("#p-ajustes").innerHTML = `<h1>Ajustes</h1><h2 class="sec">Tus horarios</h2><p class="nota" style="margin:0 0 10px">Tocá un día para cambiarlo. La web ofrece solo estos turnos.</p>
+    <div class="dl num">${[1, 2, 3, 4, 5, 6, 0].map(d => { const h = C.horario(d, s); return `<button class="t ${h.on ? "" : "off"}" data-hor="${d}"><span class="h">${C.cap(C.DIAS[d])}</span><span class="n">${resumenDia(h)}</span>${ico("der")}</button>`; }).join("")}</div>
+    <h2 class="sec" style="margin-top:28px">Días que no atendés</h2>${cer.length ? `<div class="dl num">${cer.map(x => `<button class="t" style="grid-template-columns:1fr auto;min-height:54px" data-abrir="${x}"><span class="n">${C.cap(C.DIAS[C.fecha(x).getDay()])} ${C.fecha(x).getDate()} de ${C.MESES[C.fecha(x).getMonth()]}</span><span style="font-weight:600;text-decoration:underline">Abrir</span></button>`).join("")}</div>` : `<p class="nota" style="margin:0">Ninguno por ahora.</p>`}
+    <form class="ops" id="vac" style="margin-top:12px;gap:12px" novalidate><div class="par2"><label class="cp">Desde<input type="date" name="a" min="${C.hoy()}"></label><label class="cp">Hasta<input type="date" name="b" min="${C.hoy()}"></label></div><button class="bt b2 lleno">Cerrar esos días</button></form>
+    <h2 class="sec" style="margin-top:28px">Tus precios</h2><p class="nota" style="margin:0 0 6px">Lo que cambies acá se ve al instante en la web.</p>${[...C.SERV, { id: "fijo", n: "Cliente fijo" }].map(x => `<label class="pr">${x.n}<input class="num" inputmode="numeric" data-pr="${x.id}" value="${C.precio(x.id).toLocaleString("es-AR")}"></label>`).join("")}
+    ${s.ejemplo ? `<button class="ln" style="margin-top:22px" data-ejemplo>Sacar los clientes inventados</button>` : `<button class="ln" style="margin-top:22px" data-ejemplo>Volver a cargar los clientes inventados</button>`}`;
+  $("#vac").onsubmit = e => {
+    e.preventDefault(); const a = e.target.a.value, b = e.target.b.value || a; if (!a) return avisar("Elegí desde qué día"); if (b < a) return avisar("El “hasta” va después del “desde”");
+    const l = []; for (let x = a, i = 0; x <= b && i < 120; x = C.mas(x, 1), i++) l.push(x); const n = l.reduce((t, x) => t + C.delDia(x).filter(y => !y.bloq).length, 0);
+    C.cambiar(s => { s.cerrados = [...new Set(s.cerrados.concat(l))]; s.abiertos = (s.abiertos || []).filter(x => !l.includes(x)); }); pintar(); avisar(`${l.length === 1 ? "Día cerrado" : l.length + " días cerrados"}.${n ? ` Ojo: ya tenés ${n} ${n === 1 ? "turno anotado" : "turnos anotados"} ahí.` : ""}`);
+  };
+}
+const HORAS = Array.from({ length: 36 }, (_, i) => 360 + i * 30);  // 6:00 a 23:30
+const selH = (n, v, t) => `<label class="cp">${t}<select name="${n}">${HORAS.map(m => `<option value="${m}" ${m === v ? "selected" : ""}>${C.hora(m)}</option>`).join("")}</select></label>`;
+function hojaHorario(d) {
+  const v = JSON.parse(JSON.stringify(C.horario(d)));
+  const lee = () => { const f = $("#fh"); v.on = f.on.checked; if (f.ini) { v.ini = +f.ini.value; v.ult = +f.ult.value; v.cortes = $$(".corte", f).map(x => $$("select", x).map(y => +y.value)); } };
+  const dib = () => {
+    abrir(`${cab(C.cap(C.DIAS[d]))}<form class="ops" id="fh" style="gap:14px" novalidate><label class="sw">Trabajo este día<input type="checkbox" role="switch" name="on" ${v.on ? "checked" : ""}></label>
+      ${v.on ? `<div class="par2">${selH("ini", v.ini, "Primer turno")}${selH("ult", v.ult, "Último turno")}</div><h3 class="sec" style="margin:4px 0 -4px">Horas que no atendés</h3>${v.cortes.map(([a, b], i) => `<div class="corte">${selH("a", a, "Desde")}${selH("b", b, "Vuelvo a las")}<button type="button" class="x" data-qc="${i}" aria-label="Quitar">${ico("x")}</button></div>`).join("")}<button type="button" class="ln" id="mc">${ico("mas")}Agregar un corte</button>` : ""}
+      <p class="er" id="eh" style="color:var(--rojo);font-weight:500" hidden></p><button class="bt lleno">Guardar ${C.DIAS[d]}</button>${v.on ? `<button type="button" class="bt b2 lleno" id="todos">Usar en todos los días que trabajo</button>` : ""}</form>`);
+    const f = $("#fh"), re = () => { const t = hoja.scrollTop; dib(); hoja.scrollTop = t; };
+    f.on.onchange = () => { lee(); re(); };
+    if ($("#mc")) $("#mc").onclick = () => { lee(); v.cortes.push([720, 840]); re(); };
+    $$("[data-qc]", f).forEach(b => b.onclick = () => { lee(); v.cortes.splice(+b.dataset.qc, 1); re(); });
+    const guardar = ds => {
+      lee(); const mal = t => { $("#eh").textContent = t; $("#eh").hidden = false; };
+      if (v.on && v.ult <= v.ini) return mal("El último turno tiene que ser después del primero.");
+      if (v.on && v.cortes.some(([a, b]) => b <= a)) return mal("En los cortes, “Vuelvo a las” tiene que ser después de “Desde”.");
+      C.cambiar(s => { s.horario = s.horario || {}; ds.forEach(x => s.horario[x] = JSON.parse(JSON.stringify(v))); });
+      const fuera = C.leer().turnos.filter(t => t.k >= C.hoy() && !t.bloq && ds.includes(C.fecha(t.k).getDay()) && !C.lugares(C.fecha(t.k).getDay()).includes(t.m)).length;
+      hoja.close(); pintar(); avisar(fuera ? `Guardado. Quedan ${fuera} ${fuera === 1 ? "turno anotado" : "turnos anotados"} fuera de este horario.` : "Guardado. La web ya muestra este horario.");
+    };
+    f.onsubmit = e => { e.preventDefault(); guardar([d]); };
+    if ($("#todos")) $("#todos").onclick = () => guardar([...new Set([d, ...DS()])]);
+  };
+  dib();
+}
+function pintar() { ({ hoy: pintarHoy, fijos: pintarFijos, historia: pintarHistoria, vuelven: pintarVuelven, plata: pintarPlata, ajustes: pintarAjustes })[vista](); }
 function ver(v) { vista = v; $$(".v").forEach(s => s.classList.toggle("on", s.id === "p-" + v)); $$(".barra button").forEach(b => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); scrollTo(0, 0); pintar(); }
 
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || hoja.contains(b)) return; const d = b.dataset;
   if (d.v) ver(d.v);
-  else if (d.mover) { k = C.mas(k, +d.mover); if (C.fecha(k).getDay() === 0) k = C.mas(k, +d.mover); pintar(); }
+  else if (d.mover) { k = C.mas(k, +d.mover); for (let i = 0; i < 7 && !C.horario(C.fecha(k).getDay()).on && !C.delDia(k).length; i++) k = C.mas(k, +d.mover); pintar(); }
   else if (d.t) { const t = buscar(d.t); nuevos.delete(t.fijo || t.id); hojaTurno(t); }
   else if (d.libre) hojaLibre(+d.libre);
   else if ("historia" in d) { hk = k; ver("historia"); }
@@ -303,6 +355,8 @@ document.addEventListener("click", e => {
     abrir(`${cab("Cerrar " + C.nombreDia(k).toLowerCase())}<p>En la web nadie más va a poder reservar ese día.${n ? ` ${n === 1 ? "El turno que ya tenés sigue anotado" : `Los ${n} turnos que ya tenés siguen anotados`} hasta que los cambies o canceles.` : ""}</p><button class="bt lleno" id="cd">Cerrar el día</button>`);
     $("#cd").onclick = () => { C.cambiar(s => { s.cerrados.push(k); s.abiertos = (s.abiertos || []).filter(x => x !== k); }); hoja.close(); pintar(); };
   }
+  else if (d.hor) hojaHorario(+d.hor);
+  else if (d.abrir) { C.cambiar(s => { s.cerrados = s.cerrados.filter(x => x !== d.abrir); s.abiertos = (s.abiertos || []).concat(d.abrir); }); pintar(); avisar("Listo, ese día vuelve a estar abierto"); }
   else if (d.fijo) { nuevos.delete(d.fijo); hojaFijo(d.fijo); }
   else if (d.per) { const x = perdidos().find(p => p.id === d.per); C.cambiar(s => (s.escritos = s.escritos || {})[x.id] = 1); pintar(); mensaje(x, `Hola ${x.nombre.split(" ")[0]}, soy Cacho! Hace ${x.sem} semanas del último corte. Esta semana tengo lugar, elegís la hora acá: ${location.origin}${location.pathname.replace(/agenda(\.html)?$/, "")}#reservar`); }
   else if ("ejemplo" in d) { C.cambiar(s => { s.ejemplo = !s.ejemplo; }); pintar(); }
@@ -315,8 +369,8 @@ C.oir(() => {
   if (n.length) { const t = n[n.length - 1]; avisar(t.dow != null ? `Nuevo cliente fijo: ${t.nombre}, ${C.DIAS[t.dow]} ${C.hora(t.m)}` : `Nuevo turno: ${t.nombre}, ${C.nombreDia(t.k).toLowerCase()} ${C.hora(t.m)}`); if (navigator.vibrate) navigator.vibrate(120); }
   if (!hoja.open) pintar();
 });
-hoja.addEventListener("close", pintar); setInterval(() => { if (!document.hidden && !hoja.open && !document.activeElement.matches("input")) pintar(); }, 60000);
-if (C.cierra(k) && !C.delDia(k).length || ya() >= C.CIERRA) { k = C.mas(k, 1); while (C.cierra(k)) k = C.mas(k, 1); }
+hoja.addEventListener("close", pintar); setInterval(() => { if (!document.hidden && !hoja.open && !document.activeElement.matches("input,select")) pintar(); }, 60000);
+if (C.cierra(k) && !C.delDia(k).length || ya() > C.horario(C.fecha(k).getDay()).ult + C.PASO) { for (let i = 0; i < 30; i++) { k = C.mas(k, 1); if (!C.cierra(k)) break; } }
 ver("hoy");
 </script>
 </body>

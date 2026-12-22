@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cacho Barber | Barbería en Marcos Juárez, turnos online</title>
-<meta name="description" content="Reservá tu turno con Cacho en segundos. Barbería en Av. Belgrano 1525, Marcos Juárez. Lunes a sábado de 9 a 22.">
+<meta name="description" content="Reservá tu turno con Cacho en segundos. Barbería en Av. Belgrano 1525, Marcos Juárez. Lunes a sábado.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0b0d">
 <meta property="og:title" content="Cacho Barber | Reservá tu turno">
@@ -57,7 +57,7 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
 .barra .cta .ico{width:27px;height:27px}
 
 /* inicio */
-#v-inicio.on{display:grid;grid-template-rows:auto auto 1fr;padding-top:4px}
+#v-inicio.on{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;padding-top:4px}
 .retrato{position:relative;margin:0 -20px;height:clamp(196px,26dvh,330px);overflow:hidden}
 .retrato::before{content:"";position:absolute;left:8%;right:-6%;top:-6%;bottom:-20%;background:radial-gradient(closest-side,#c078e2d9,#c98fe685 45%,#c98fe600)}
 .retrato img{position:absolute;left:0;bottom:0;height:100%;-webkit-mask:linear-gradient(#000 80%,transparent 99%);mask:linear-gradient(#000 80%,transparent 99%);width:auto;aspect-ratio:1488/966;max-width:none}
@@ -79,13 +79,27 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
 .his span{width:62px;height:62px;border-radius:50%;padding:3px;border:3px solid #a04fc9}
 .his .vista span{border-color:#0c0b0d3d}
 .his img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* tira de trabajos */
+.fila{margin-top:22px}.fila h2{font-size:26px;margin-bottom:10px}
+.fila div{display:flex;gap:10px;overflow-x:auto;margin-inline:-20px;padding:0 20px 4px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:20px}.fila div::-webkit-scrollbar{display:none}
+.fila button{flex:none;width:158px;scroll-snap-align:start;text-align:left;font-weight:600;font-size:16px;transition:transform .16s var(--out)}.fila button:active{transform:scale(.97)}
+.fila img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:16px;margin-bottom:7px;background:#d5d3d8}
+/* fotos del local */
+.gale{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:20px}.gale::-webkit-scrollbar{display:none}
+.gale img{flex:none;height:236px;width:auto;border-radius:18px;object-fit:cover;scroll-snap-align:start;background:#d5d3d8}
+.gale img:first-child{width:min(300px,82vw)}
+#v-local .gale{margin-bottom:18px}
+.conf{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:start}.conf h2{font-size:clamp(23px,6.3vw,29px)}
+.conf img{width:104px;height:128px;object-fit:cover;object-position:62% 40%;border-radius:16px}
 .pie{margin-top:14px;display:flex;flex-wrap:wrap;gap:0 20px;font-size:14px}
 .pie a,.pie button{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;font-weight:500}
 
 /* reservar */
-.serv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.serv .op{display:grid;gap:0;align-content:center;min-height:62px;padding:8px 14px;line-height:1.3}
-.serv .op b{margin:0;font-size:17px}
+.serv{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.serv .op{display:grid;grid-template-rows:auto 1fr auto;gap:0;padding:4px 4px 8px;line-height:1.2;text-align:center;font-size:14px}
+.serv .op img{width:100%;height:auto;aspect-ratio:5/6;object-fit:cover;border-radius:8px}
+.serv .op span{align-self:center;padding:6px 0 3px}.serv .op small{display:none}
+.serv .op b{margin:0;font-size:15.5px}
 .dias{display:flex;gap:8px;margin:18px -20px 0;padding:2px 20px 6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:20px}
 .dias::-webkit-scrollbar{display:none}
 .dia{flex:none;scroll-snap-align:start;min-width:88px;min-height:72px;padding:8px 12px;border-radius:var(--r);border:2px solid #0c0b0d2e;background:var(--blanco);text-align:center;font-weight:600;line-height:1.25;transition:transform .16s var(--out)}
@@ -107,7 +121,7 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
 .gal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
 .gal button{display:block;text-align:left;transition:transform .16s var(--out)}
 .gal button:active{transform:scale(.975)}
-.gal img{width:100%;height:auto;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 40%;border-radius:16px;background:#d5d3d8}
+.gal img{width:100%;height:auto;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 30%;border-radius:16px;background:#d5d3d8}
 .gal span{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:16.5px;padding-top:8px;min-height:40px}
 
 /* fijo */
@@ -137,14 +151,14 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
 
 /* curso y local */
 .foto{width:100%;height:auto;border-radius:18px;object-fit:cover;background:#d5d3d8}
-#v-curso .foto{aspect-ratio:5/4;object-position:50% 6%;margin:16px 0}
+#v-curso .foto{aspect-ratio:5/4;object-position:78% 60%;margin:16px 0}
 #v-local .foto{aspect-ratio:16/10;object-position:50% 40%;margin:0 0 16px}
 .dato{margin-top:14px;font-size:17px}
 .acc{display:grid;gap:12px;margin-top:20px}
 
 @media (max-width:350px){.barra a{font-size:11px}}
 @media (max-width:374px){.hr b{font-size:20px}.bt{font-size:17px;padding:0 20px}}
-@media (min-width:700px) and (max-width:899px){main,header{width:min(680px,100%)}.gal{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:700px) and (max-width:899px){main,header{width:min(680px,100%)}.gal{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:900px){
   .barra{display:none}
   header{padding:22px 40px 0}header .marca img{width:176px}
@@ -155,7 +169,7 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
   @media (hover:hover){header nav a:not(.bt):hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px}}
   main{padding:0 40px 40px}
   .v{padding-top:40px}
-  #v-inicio.on{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);grid-template-rows:1fr auto auto 1fr auto;column-gap:36px;padding-top:0}
+  #v-inicio.on{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);grid-template-rows:1fr auto auto 1fr auto auto;column-gap:36px;padding-top:0}
   .retrato{grid-column:2;grid-row:1/6;margin:0 -40px 0 0;height:auto;min-height:560px;overflow:visible}
   .retrato::before{left:-10%;right:-4%;top:4%;bottom:4%}
   .retrato img{height:auto;width:min(720px,112%);left:-9%;bottom:auto;top:50%;transform:translateY(-52%);-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
@@ -163,12 +177,14 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
   #v-inicio h1{grid-row:2;margin:0;font-size:clamp(42px,3.95vw,60px);font-stretch:150%;letter-spacing:-.025em}#v-inicio h1 span{white-space:nowrap}#v-inicio h1 .d{display:inline}
   .libres{grid-row:3;margin-top:30px;max-width:540px}
   .par{grid-template-columns:1.15fr 1fr;gap:6px}.tres{min-height:92px}.hr{min-height:92px;font-size:16px}.hr b{font-size:29px}
-  #v-inicio .pie{grid-row:5}
+  #v-inicio .pie{grid-row:5}.fila{grid-row:6;grid-column:1/-1;margin-top:30px}.fila h2{font-size:38px;margin-bottom:16px}.fila div{margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:16px}.fila button{width:auto}
+  .gale{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow:visible}.gale img{width:100%;height:auto;aspect-ratio:4/5}.gale img:first-child{width:100%;grid-column:1/-1;aspect-ratio:16/11}
+  #v-fijo .dos>div:first-child{display:flex;flex-direction:column}.conf{display:contents}.conf h2{font-size:clamp(34px,3.3vw,46px)}.conf img{order:9;width:100%;height:240px;object-position:50% 62%}
   .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:start}
-  .serv{grid-template-columns:1fr}.serv .op{display:flex;min-height:60px}.serv .op b{margin-left:auto}
+  .serv{gap:12px}.serv .op{font-size:16px;padding:6px 6px 12px}.serv .op b{font-size:18px}.serv .op small{display:block;font-size:13px}
   .dias{margin:0;padding:2px 0 8px;flex-wrap:wrap;overflow:visible}.dia{min-width:92px}
   .horas{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
-  .gal{grid-template-columns:repeat(4,1fr);gap:20px;margin-top:28px}
+  .gal{grid-template-columns:repeat(6,1fr);gap:18px;margin-top:28px}
   #v-curso .foto,#v-local .foto{margin:0;aspect-ratio:5/4}
   .acc{max-width:360px}
   .aviso{bottom:32px}
@@ -181,7 +197,7 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
 </script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-tijera" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="i-fijo" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-msj" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol><symbol id="i-ir" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /></symbol><symbol id="i-foto" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-fuera" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5" /> <path d="M2 21a8 8 0 0 1 11.531-7.18" /> <path d="m21.5 16.5-5 5" /> <circle cx="10" cy="8" r="5" /></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-candado" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-plata" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-tijera" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="i-fijo" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-msj" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol><symbol id="i-ir" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /></symbol><symbol id="i-foto" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-fuera" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5" /> <path d="M2 21a8 8 0 0 1 11.531-7.18" /> <path d="m21.5 16.5-5 5" /> <circle cx="10" cy="8" r="5" /></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-candado" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-plata" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-aj" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol></svg>
 <a class="salto" href="#reservar">Ir a reservar</a>
 <div class="velo" id="velo"></div>
 <canvas id="pelo" aria-hidden="true"></canvas>
@@ -209,6 +225,7 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
       <div class="par"><a class="bt lleno" href="#reservar">Ver todos los horarios</a><a class="bt b2 lleno" href="#fijo">Quiero un turno fijo</a></div>
       <div class="his" id="his" aria-label="Historias"></div>
     </div>
+    <div class="fila"><h2>Cortes de Cacho</h2><div id="fila"></div></div>
     <div class="pie">
       <a href="#curso">Curso de barbería</a><button data-cancelar="arrepentimiento">Botón de arrepentimiento</button><button data-cancelar="baja">Botón de baja de servicio</button><a href="legal.html">Términos y privacidad</a>
     </div>
@@ -223,14 +240,14 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
 
   <section class="v" id="v-cortes" data-v="cortes">
     <h2>Elegí tu corte</h2>
-    <p class="baj">Tocá el que te gusta. Cacho lo ve anotado en tu turno.</p>
+    <p class="baj">Tocá uno para verlo grande y pedirlo.</p>
     <div class="gal" id="gal"></div>
     <a class="ln" style="margin-top:10px" target="_blank" rel="noopener" href="https://www.instagram.com/cachobarber_/">Más cortes en Instagram</a>
   </section>
 
   <section class="v" id="v-fijo" data-v="fijo">
     <div class="dos">
-      <div><h2>Tu lugar, siempre reservado</h2><div class="modo"><a href="#reservar">Un turno</a><a href="#fijo" aria-current="true">Fijo cada semana</a></div><ul class="gana" id="gana"></ul></div>
+      <div><div class="conf"><h2>Tu lugar, siempre reservado</h2><img src="img/burst2.webp" width="560" height="700" alt="Cacho marcando un degradé con la máquina"></div><div class="modo"><a href="#reservar">Un turno</a><a href="#fijo" aria-current="true">Fijo cada semana</a></div><ul class="gana" id="gana"></ul></div>
       <div><div class="sem" id="sem"></div><div id="fhoras" aria-live="polite"></div></div>
     </div>
   </section>
@@ -240,15 +257,15 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
       <div><h2>Aprendé barbería, uno a uno</h2>
         <p class="dato">Dos meses de clases con Cacho, en su barbería. Desde cero: técnicas, estilos, manejo de máquinas y cómo conseguir clientes.</p>
         <div class="acc"><a class="bt lleno" target="_blank" rel="noopener" id="waCurso"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>Preguntar por un cupo</a></div></div>
-      <img class="foto" src="img/corta.webp" width="760" height="1156" alt="Cacho en la barbería" loading="lazy">
+      <img class="foto" src="img/cacho2.webp" width="1400" height="990" alt="Cacho en su barbería" loading="lazy">
     </div>
   </section>
 
   <section class="v" id="v-local" data-v="local">
     <div class="dos">
-      <img class="foto" src="img/local.webp" width="1200" height="1006" alt="El local: luces hexagonales, espejo y mostrador" loading="lazy">
+      <div class="gale"><img src="img/local.webp" width="1400" height="1169" alt="El mostrador, las gorras y las luces hexagonales" loading="lazy"><img src="img/espejo.webp" width="900" height="1125" alt="La estación de trabajo con el aro de luz" loading="lazy"><img src="img/tijera-g.webp" width="1080" height="1350" alt="Corte a tijera frente al sillón de espera" loading="lazy"><img src="img/peine-g.webp" width="1080" height="1350" alt="Cacho perfilando con peine y máquina" loading="lazy"></div>
       <div><h2>Belgrano 1525</h2>
-        <p class="dato">Marcos Juárez, Córdoba. Lunes a sábado de 9 a 22. Tenés Play 5 y música para la espera.</p>
+        <p class="dato">Marcos Juárez, Córdoba. <span id="hs"></span> Tenés Play 5 y música para la espera.</p>
         <div class="acc"><a class="bt lleno" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Cacho+Barber%2C+Av.+Belgrano+1525%2C+Marcos+Ju%C3%A1rez"><svg class="ico" aria-hidden="true"><use href="#i-ir"/></svg>Cómo llegar</a>
         <a class="bt b2 lleno" target="_blank" rel="noopener" id="waLocal"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>WhatsApp</a>
         <a class="ln" style="justify-self:center" href="#curso">Curso de barbería uno a uno</a></div></div>
@@ -298,16 +315,15 @@ function pintarInicio() {
   $("#tres").innerHTML = p.map(t => `<button class="hr" data-t="${t.k}|${t.m}"><span>${C.nombreDia(t.k, 1)}</span><b class="num">${C.hora(t.m)}</b></button>`).join("");
 }
 function pintarAbre() {
-  const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), ab = !C.cierra(C.hoy()) && m >= C.ABRE && m < C.CIERRA;
-  let k = C.hoy(); if (!ab && m >= C.ABRE) k = C.mas(k, 1); while (C.cierra(k)) k = C.mas(k, 1);
-  $("#abre").innerHTML = ab ? "Abierto<br>hasta las 22" : `Cerrado<br>abre ${C.nombreDia(k) === "Hoy" ? "hoy" : C.nombreDia(k) === "Mañana" ? "mañana" : "el " + C.DIAS[C.fecha(k).getDay()]} a las 9`;
+  const a = C.ahora(), hr = m => m % 60 ? C.hora(m) : m / 60, n = a.k && C.nombreDia(a.k);
+  $("#abre").innerHTML = a.ab ? `Abierto<br>hasta las ${hr(a.m)}` : a.k ? `Cerrado<br>abre ${n === "Hoy" ? "hoy" : n === "Mañana" ? "mañana" : "el " + n.toLowerCase()} a las ${hr(a.m)}` : "Cerrado";
 }
 
 /* ---------- reservar ---------- */
 function pintarReservar() {
-  $("#serv").innerHTML = C.SERV.map(s => `<button class="op" role="radio" aria-checked="${s.id === st.serv}" data-serv="${s.id}"><span>${s.n}${s.d ? ` <small>${s.d}</small>` : ""}</span><b class="num">${C.pesos(C.precio(s.id))}</b></button>`).join("");
-  $("#quiero").innerHTML = st.corte ? `<div class="quiero"><img src="img/${st.corte}.webp" alt=""><span>Querés un ${C.CORTES[st.corte].toLowerCase()}</span><button class="x" data-sincorte aria-label="Quitar este corte">${ico("x")}</button></div>` : "";
-  const h = C.hoy(), ds = []; for (let i = 0; i < 15; i++) { const k = C.mas(h, i), l = C.libres(k); if (C.fecha(k).getDay() === 0 || (i === 0 && !l.length)) continue; ds.push({ k, l }); }
+  $("#serv").innerHTML = C.SERV.map(s => `<button class="op" role="radio" aria-checked="${s.id === st.serv}" data-serv="${s.id}"><img src="img/s-${s.id}.webp" width="280" height="336" alt=""><span>${s.n}${s.d ? ` <small>${s.d}</small>` : ""}</span><b class="num">${C.pesos(C.precio(s.id))}</b></button>`).join("");
+  $("#quiero").innerHTML = st.corte ? `<div class="quiero"><img src="img/${st.corte}.webp" width="44" height="52" alt=""><span>Querés un ${C.CORTES[st.corte].toLowerCase()}</span><button class="x" data-sincorte aria-label="Quitar este corte">${ico("x")}</button></div>` : "";
+  const h = C.hoy(), ds = []; for (let i = 0; i < 15; i++) { const k = C.mas(h, i), l = C.libres(k); if (!C.horario(C.fecha(k).getDay()).on || (i === 0 && !l.length)) continue; ds.push({ k, l }); }
   if (!st.k || !ds.some(d => d.k === st.k && d.l.length)) st.k = (ds.find(d => d.l.length) || {}).k;
   const x = $("#dias").scrollLeft;
   $("#dias").innerHTML = ds.map(d => `<button class="dia" data-k="${d.k}" aria-pressed="${d.k === st.k}" ${d.l.length ? "" : "disabled"}>${C.nombreDia(d.k, 1)}<small>${d.l.length ? d.l.length + (d.l.length === 1 ? " libre" : " libres") : C.cierra(d.k) ? "Cerrado" : "Completo"}</small></button>`).join("");
@@ -317,17 +333,21 @@ function pintarReservar() {
 }
 
 /* ---------- cortes ---------- */
-$("#gal").innerHTML = Object.entries(C.CORTES).map(([k, n]) => `<button data-corte="${k}"><img src="img/${k}.webp" width="560" height="690" alt="${n}, corte hecho por Cacho" loading="lazy"><span>${n}${ico("der")}</span></button>`).join("");
+$("#fila").innerHTML = Object.entries(C.CORTES).map(([k, n]) => `<button data-ver="${k}"><img src="img/${k}.webp" width="640" height="800" alt="${n}, corte hecho por Cacho" loading="lazy">${n}</button>`).join("");
+$("#gal").innerHTML = Object.entries(C.CORTES).map(([k, n]) => `<button data-ver="${k}"><img src="img/${k}.webp" width="640" height="800" alt="${n}, corte hecho por Cacho" loading="lazy"><span>${n}${ico("der")}</span></button>`).join("");
 
 /* ---------- fijo ---------- */
+const DS = () => [1, 2, 3, 4, 5, 6, 0].filter(d => C.horario(d).on);
 function pintarFijo() {
   $("#gana").innerHTML = [`Pagás ${C.pesos(C.precio("fijo"))} en vez de ${C.pesos(C.precio("corte"))}`, "Mismo día y misma hora, sin pedir turno", "En el mes de tu cumpleaños, un corte gratis"].map(t => `<li>${ico("ok")}${t}</li>`).join("");
-  if (st.dow == null) { const d = new Date().getDay(); st.dow = d === 0 ? 1 : d; }
-  $("#sem").innerHTML = [1, 2, 3, 4, 5, 6].map(d => `<button data-dow="${d}" aria-pressed="${d === st.dow}">${C.DIAS3[d]}</button>`).join("");
+  if (st.dow == null) { st.dow = new Date().getDay(); }
+  if (!DS().includes(st.dow)) st.dow = DS()[0];
+  $("#sem").style.gridTemplateColumns = `repeat(${DS().length},1fr)`;
+  $("#sem").innerHTML = DS().map(d => `<button data-dow="${d}" aria-pressed="${d === st.dow}">${C.DIAS3[d]}</button>`).join("");
   const l = C.libresFijo(st.dow).horas;
   $("#fhoras").innerHTML = l.length ? `<div class="franja" style="margin-top:14px"><h3>Todos los ${C.DIAS[st.dow]}${st.dow === 6 ? "s" : ""} a las</h3><div class="horas num">${l.map(m => `<button data-fm="${m}">${C.hora(m)}</button>`).join("")}</div></div>` : `<p class="dato">Los ${C.DIAS[st.dow]} están completos. Probá otro día.</p>`;
 }
-function pintar() { pintarAbre(); ({ inicio: pintarInicio, reservar: pintarReservar, fijo: pintarFijo }[actual] || (() => {}))(); }
+function pintar() { pintarAbre(); $("#hs").textContent = C.textoHorario(); ({ inicio: pintarInicio, reservar: pintarReservar, fijo: pintarFijo }[actual] || (() => {}))(); }
 
 /* ---------- hoja ---------- */
 const hoja = $("#hoja");
@@ -416,10 +436,10 @@ function anular(id) {
 
 /* ---------- historias ---------- */
 const HIS = () => [
-  { id: "cortes", n: "Cortes", f: "mullet", s: Object.entries(C.CORTES).map(([k, n]) => ({ img: k, t: n, b: "Quiero este corte", ir: "reservar", corte: k })) },
-  { id: "fijo", n: "Turno fijo", f: "mate", s: [{ img: "mate", t: "Tu lugar, siempre reservado", p: `Mismo día y misma hora, a ${C.pesos(C.precio("fijo"))} el corte.`, b: "Elegir mi día", ir: "fijo" }] },
-  { id: "local", n: "El local", f: "local", s: [{ img: "local", t: "Belgrano 1525", p: "Lunes a sábado de 9 a 22.", b: "Cómo llegar", ir: "local" }] },
-  { id: "curso", n: "Curso", f: "corta", s: [{ img: "corta", t: "Aprendé barbería, uno a uno", p: "Dos meses de clases, desde cero.", b: "Ver el curso", ir: "curso" }] },
+  { id: "cortes", n: "Cortes", f: "burst", s: Object.entries(C.CORTES).map(([k, n]) => ({ img: k + "-g", t: n, b: "Quiero este corte", ir: "reservar", corte: k })) },
+  { id: "fijo", n: "Turno fijo", f: "maquina", s: [{ img: "maquina-g", t: "Tu lugar, siempre reservado", p: `Mismo día y misma hora, a ${C.pesos(C.precio("fijo"))} el corte.`, b: "Elegir mi día", ir: "fijo" }] },
+  { id: "local", n: "El local", f: "local", s: [{ img: "local", t: "Belgrano 1525", p: C.textoHorario(), b: "Cómo llegar", ir: "local" }, { img: "espejo", t: "Todo a mano", p: "Máquinas, tijeras y productos en cada corte.", b: "Reservar turno", ir: "reservar" }, { img: "tijera-g", t: "Sillón para la espera", p: "Play 5 y música.", b: "Reservar turno", ir: "reservar" }] },
+  { id: "curso", n: "Curso", f: "trabaja2", s: [{ img: "trabaja2", t: "Aprendé barbería, uno a uno", p: "Dos meses de clases, desde cero.", b: "Ver el curso", ir: "curso" }] },
 ];
 const visor = $("#visor"); let hi = 0, hj = 0, vistas = []; try { vistas = JSON.parse(localStorage.getItem("cacho_his")) || []; } catch (e) {}
 function pintarHis() { $("#his").innerHTML = HIS().map((h, i) => `<button data-his="${i}" class="${vistas.includes(h.id) ? "vista" : ""}"><span><img src="img/${h.f}.webp" width="60" height="60" alt=""></span>${h.n}</button>`).join(""); }
@@ -445,6 +465,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button,[data-t]"); if (!b) return; const d = b.dataset;
   if (visor.contains(b)) return;
   if (d.his) return historia(+d.his, 0);
+  if (d.ver) return historia(0, Object.keys(C.CORTES).indexOf(d.ver));
   if (d.t) { const [k, m] = d.t.split("|"); hojaTurno(k, +m); }
   else if (d.serv) { st.serv = d.serv; setYo({ serv: d.serv }); pintarReservar(); $(`[data-serv="${d.serv}"]`).focus({ preventScroll: true }); }
   else if (d.k) { st.k = d.k; pintarReservar(); $(`[data-k="${d.k}"]`).focus({ preventScroll: true }); }
@@ -458,7 +479,7 @@ document.addEventListener("click", e => {
 });
 $("#waCurso").href = C.waLink(C.TEL, "Hola Cacho! Quiero saber por el próximo cupo del curso de barbería uno a uno.");
 $("#waLocal").href = C.waLink(C.TEL, "Hola Cacho! Te escribo desde la web.");
-if (C.OFICIAL) { $("#tira").remove(); $('meta[name="robots"]').remove(); const s = document.createElement("script"); s.type = "application/ld+json"; s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BarberShop", name: "Cacho Barber", slogan: "Más que un corte, un estilo de vida", telephone: "+54 9 3472 43-9576", url: location.origin, image: location.origin + "/img/local.webp", priceRange: "$$", address: { "@type": "PostalAddress", streetAddress: "Av. Belgrano 1525", addressLocality: "Marcos Juárez", addressRegion: "Córdoba", addressCountry: "AR" }, openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "09:00", closes: "22:00" }], sameAs: ["https://www.instagram.com/cachobarber_/"] }); document.head.append(s); }
+if (C.OFICIAL) { $("#tira").remove(); $('meta[name="robots"]').remove(); const s = document.createElement("script"); s.type = "application/ld+json"; s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BarberShop", name: "Cacho Barber", slogan: "Más que un corte, un estilo de vida", telephone: "+54 9 3472 43-9576", url: location.origin, image: location.origin + "/img/local.webp", priceRange: "$$", address: { "@type": "PostalAddress", streetAddress: "Av. Belgrano 1525", addressLocality: "Marcos Juárez", addressRegion: "Córdoba", addressCountry: "AR" }, openingHoursSpecification: [0, 1, 2, 3, 4, 5, 6].filter(d => C.horario(d).on).flatMap(d => C.tramos(C.horario(d)).map(([a, b]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d], opens: C.hora(a).padStart(5, "0"), closes: C.hora(b).padStart(5, "0") }))), sameAs: ["https://www.instagram.com/cachobarber_/"] }); document.head.append(s); }
 pintarHis(); C.oir(pintar); setInterval(() => { if (!document.hidden && !hoja.open) pintar(); }, 60000);
 ir(location.hash.slice(1), true);
 const qc = new URLSearchParams(location.search).get("cancelar"); if (qc) { history.replaceState(null, "", location.pathname + "#inicio"); hojaCancelar(qc); }

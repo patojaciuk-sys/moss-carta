@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c0b0d">
 <link rel="icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="js/estilo.css?v=3">
+<link rel="stylesheet" href="js/estilo.css?v=4">
 <style>
 .caja{width:min(720px,100%);margin-inline:auto;padding:16px 20px 60px}
 .arr{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
@@ -28,7 +28,7 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <p style="margin-top:12px">Actualizado en diciembre de 2026.</p>
 
   <h2>Quién presta el servicio</h2>
-  <p>Cacho Barber, Av. Belgrano 1525, Marcos Juárez, Córdoba. Atiende de lunes a sábado de 9 a 22. Contacto: <a id="wa" target="_blank" rel="noopener">WhatsApp 3472 43-9576</a>.</p>
+  <p>Cacho Barber, Av. Belgrano 1525, Marcos Juárez, Córdoba. Horario: <span id="hs"></span> Contacto: <a id="wa" target="_blank" rel="noopener">WhatsApp 3472 43-9576</a>.</p>
   <p>Nombre completo o razón social y CUIT: los completa Cacho antes de que esta web sea la oficial.</p>
 
   <h2>Turnos</h2>
@@ -69,11 +69,12 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <p>Primero escribile a Cacho. Si no se resuelve, podés reclamar en <a target="_blank" rel="noopener" href="https://www.argentina.gob.ar/iniciar-un-reclamo-ante-defensa-de-las-y-los-consumidores">Defensa de las y los Consumidores. Para reclamos ingrese aquí</a>.</p>
 </div>
 <div class="aviso" id="aviso" role="status"></div>
-<script src="js/turnos.js?v=3"></script>
+<script src="js/turnos.js?v=4"></script>
 <script>
+document.getElementById("hs").textContent = Cacho.textoHorario();
 document.getElementById("wa").href = Cacho.waLink(Cacho.TEL, "Hola Cacho! Tengo una consulta sobre mis datos o mi turno.");
 if (Cacho.OFICIAL) { document.getElementById("tira").remove(); document.getElementById("demo").remove(); }
-else document.getElementById("borrar").onclick = () => { try { localStorage.removeItem("cacho_yo"); localStorage.removeItem("cacho_v3"); sessionStorage.removeItem("cacho_intro"); } catch (e) {} const a = document.getElementById("aviso"); a.textContent = "Listo, borrado"; a.classList.add("si"); setTimeout(() => a.classList.remove("si"), 2500); };
+else document.getElementById("borrar").onclick = () => { try { localStorage.removeItem("cacho_yo"); for (const k of ["cacho_v3", "cacho_v4", "cacho_his"]) localStorage.removeItem(k); sessionStorage.removeItem("cacho_intro"); } catch (e) {} const a = document.getElementById("aviso"); a.textContent = "Listo, borrado"; a.classList.add("si"); setTimeout(() => a.classList.remove("si"), 2500); };
 </script>
 </body>
 </html>
