@@ -38,7 +38,7 @@ function abrir(el, conDedos) {
 function medir(el) { const w = el.naturalWidth, h = el.naturalHeight, k = Math.min(vw() / w, vh() / h); base = { w: w * k, h: h * k, k }; im.style.width = base.w + "px"; im.style.height = base.h + "px"; Object.defineProperty(im, "naturalWidth", { value: w, configurable: true }); Object.defineProperty(im, "naturalHeight", { value: h, configurable: true }); }
 function cerrar() { if (!caja || !caja.open) return; if (history.state && history.state.lupa) history.back(); else fin(); }
 function fin() { if (!caja || !caja.open) return; g = null; caja.classList.add("chau"); setTimeout(() => { caja.close(); src = null; }, 150); }
-addEventListener("popstate", fin);
+addEventListener("popstate", e => { if (caja && caja.open) { e.stopImmediatePropagation(); fin(); } });
 addEventListener("resize", () => { if (caja && caja.open && src) { medir(src); s = 1; x = y = 0; poner(); } });
 
 // pasar de foto dentro de la misma tira

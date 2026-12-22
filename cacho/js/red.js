@@ -37,3 +37,16 @@ export async function conBoton(b, fn) {
   if (b.getAttribute("aria-busy") === "true") return; b.setAttribute("aria-busy", "true"); b.disabled = true;
   try { return await fn(); } finally { b.removeAttribute("aria-busy"); b.disabled = false; }
 }
+
+/* con una hoja abierta, el "atrás" del celular la cierra y no se va de la página. Va antes que cualquier otro "popstate" */
+export function atrasCierra(hoja) {
+  const abre = hoja.showModal.bind(hoja), es = () => !!(history.state && history.state.hoja); let propia = false;
+  hoja.showModal = () => { abre(); if (!es()) history.pushState({ hoja: 1 }, ""); };
+  hoja.addEventListener("close", () => { if (!hoja.open && es()) { propia = true; history.back(); } });
+  addEventListener("popstate", e => {
+    if (propia) { propia = false; e.stopImmediatePropagation(); }
+    else if (es()) { if (!hoja.open) history.back(); }
+    else if (hoja.open) { e.stopImmediatePropagation(); hoja.close(); }
+  });
+  if (es()) history.replaceState(null, "");
+}

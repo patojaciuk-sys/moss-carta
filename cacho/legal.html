@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0806">
 <link rel="icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="js/estilo.css?v=11">
+<link rel="stylesheet" href="js/estilo.css?v=12">
 <style>
 .caja{width:min(720px,100%);margin-inline:auto;padding:26px 20px 60px;background:none;border-radius:0;margin-top:0}
 h1{font-size:clamp(29px,7.6vw,48px)}
@@ -66,7 +66,7 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <h2>Tus datos</h2>
   <p>Se cuidan según la Ley 25.326 de Protección de los Datos Personales.</p>
   <ul>
-    <li><b>Qué se pide:</b> tu nombre y tu WhatsApp. El mes de tu cumpleaños es opcional.</li>
+    <li><b>Qué se pide:</b> tu nombre y tu WhatsApp. El mes de tu cumpleaños es opcional. Si sacás turno para dos, también el nombre de quien va con vos: avisale que lo pusiste.</li>
     <li><b>Qué se guarda:</b> eso, tus turnos, los sellos de tu tarjeta, lo que apartes, si te anotaste al curso y tu opinión si la dejás.</li>
     <li><b>Para qué:</b> anotar el turno, recordártelo y avisarte si cambia algo o se libera un lugar. Si hace mucho que no venís, Cacho puede escribirte. Si no querés esos mensajes, se lo decís y no te escribe más.</li>
     <li><b>Quién los ve:</b> Cacho, con contraseña, y quien le mantiene la web. No se venden ni se comparten para publicidad.</li>
@@ -89,7 +89,7 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
 </div>
 <div class="aviso" id="aviso" role="status"></div>
 <script type="module">
-import { crear } from "./js/logica.js?v=6";
+import { crear } from "./js/logica.js?v=7";
 let s = {}; try { s = JSON.parse(localStorage.getItem("cacho_web")) || {}; } catch (e) {}
 const C = crear(() => s), h = document.getElementById("hs"); h.textContent = C.textoHorario();
 fetch("/api/web").then(r => r.json()).then(n => { s = n; h.textContent = C.textoHorario(); }).catch(() => {});

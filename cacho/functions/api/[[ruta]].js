@@ -15,7 +15,7 @@ const esDia = k => /^\d{4}-\d\d-\d\d$/.test(k || "");
 const ent = (v, a, b) => { const n = Math.round(Number(v)); if (!(n >= a && n <= b)) throw new Mal("Revisá los datos"); return n; };
 const PUSH_OK = /^https:\/\/([\w-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
 const RESENA = "https://search.google.com/local/writereview?placeid=ChIJBa2vYwB_yZUR0Qe1z-NuvCA";
-const AJUSTES = { precios: {}, horario: {}, cerrados: [], abiertos: [], libres: [], ejemplo: true, historias: [], escritos: {}, tarjeta: { on: true, cada: 10, premio: "Un corte gratis" }, curso: null };
+const AJUSTES = { precios: {}, horario: {}, cerrados: [], abiertos: [], libres: [], ejemplo: true, historias: [], escritos: {}, conocidos: [], tarjeta: { on: true, cada: 10, premio: "Un corte gratis" }, curso: null };
 const TIENDA_EJ = [{ id: "ej-gorra", nombre: "Gorra Cacho Barber", precio: 18000, stock: 6, dibujo: "gorra", ej: 1 }, { id: "ej-remera", nombre: "Remera Cacho Barber", precio: 22000, stock: 4, dibujo: "remera", ej: 1 }];
 const cursoEj = () => { let k = L.mas(L.hoy(), 35); while (L.fecha(k).getDay() !== 1) k = L.mas(k, 1); return { on: true, inicio: k, cupos: 4, ej: 1 }; };
 
@@ -55,7 +55,7 @@ async function freno(x, que, n, min) {
 async function estado(db, desde = L.hoy()) {
   const [c, t, f, o] = await db.batch([
     db.prepare("SELECT clave, valor FROM config WHERE clave NOT IN ('claves','secreto','clave','sal')"),
-    db.prepare("SELECT id, k, m, nombre, tel, wa, serv, corte, bloq, cuenta, creado FROM turnos WHERE estado='ok' AND k >= ?").bind(desde),
+    db.prepare("SELECT id, k, m, nombre, tel, wa, serv, corte, bloq, cuenta, creado, par FROM turnos WHERE estado='ok' AND k >= ?").bind(desde),
     db.prepare("SELECT id, dow, m, nombre, tel, wa, cumple, desde, saltos, cuenta, creado FROM fijos WHERE activo=1"),
     db.prepare("SELECT o.id, o.k, o.m, o.vence, o.dicho, e.nombre, e.tel, e.id espera FROM ofertas o JOIN espera e ON e.id=o.espera WHERE o.estado='abierta'"),
   ]);
@@ -106,20 +106,34 @@ const tienda = (p, s) => p.length ? p : s.ejemplo ? TIENDA_EJ : [];
 function cursoWeb(s, n) { const c = s.curso || (s.ejemplo ? cursoEj() : { on: true }); return { ...c, quedan: c.cupos ? Math.max(0, c.cupos - n) : null }; }
 
 const FUERA = "Ese horario se acaba de ocupar. Elegí otro.";
-async function meter(x, t) {
-  const id = t.id || L.codigo("CB");
-  await x.db.batch([x.db.prepare("INSERT INTO turnos(id,k,m,nombre,tel,wa,serv,corte,bloq,cuenta,creado) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(id, t.k, t.m, t.nombre, t.tel || null, t.wa || null, t.serv, t.corte || null, t.bloq ? 1 : 0, t.cuenta || null, Date.now()), cambio(x.db)]);
+const alta = (x, id, t) => x.db.prepare("INSERT INTO turnos(id,k,m,nombre,tel,wa,serv,corte,bloq,cuenta,creado,par) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, t.k, t.m, t.nombre, t.tel || null, t.wa || null, t.serv, t.corte || null, t.bloq ? 1 : 0, t.cuenta || null, Date.now(), t.par || null);
+/* con "otro" se anotan dos turnos seguidos: entran los dos o ninguno. El que reservó es el que tiene WhatsApp */
+async function meter(x, t, otro) {
+  const id = L.codigo("CB"), id2 = otro && L.codigo("CB");
+  await x.db.batch([alta(x, id, { ...t, par: id2 }), ...(otro ? [alta(x, id2, { ...otro, k: t.k, m: t.m + L.PASO, par: id })] : []), cambio(x.db)]);
   return id;
 }
+const unServ = v => L.SERV.some(s => s.id === v) ? v : "corte";
+async function pareja(x, t) { const p = t && t.par && await x.db.prepare("SELECT * FROM turnos WHERE id=?").bind(t.par).first(); return p ? { ...p, tipo: "turno", vivo: p.estado === "ok" } : null; }
+/* busca un turno y al que viene con él. Siempre primero el que reservó, aunque se entre con el código del otro */
+async function deADos(x, id) { const t = await buscar(x, id), p = await pareja(x, t); if (!p || p.vivo !== t.vivo) return [t, null]; return !t.wa && p.wa ? [p, t] : [t, p]; }
+/* de los dos queda uno: si se va el que reservó, el otro se queda con su WhatsApp y su cuenta */
+const separar = (x, queda, va) => x.db.batch([x.db.prepare("UPDATE turnos SET par=NULL, tel=COALESCE(tel,?2), wa=COALESCE(wa,?3), cuenta=COALESCE(cuenta,?4) WHERE id=?1").bind(queda.id, va.tel, va.wa, va.cuenta), x.db.prepare("UPDATE turnos SET par=NULL WHERE id=?").bind(va.id)]);
+const losDos = (t, p) => p ? `${t.nombre} y ${p.nombre}` : t.nombre;
+const horas = (t, p) => `${L.hora(t.m)}${p ? " y " + L.hora(p.m) : ""}`;
 async function reservar(x, d) {
   await freno(x, "res", 30, 60);
-  if (!esDia(d.k)) throw new Mal("Elegí un horario"); const m = ent(d.m, 0, 1439), serv = L.SERV.some(s => s.id === d.serv) ? d.serv : "corte", corte = L.CORTES[d.corte] ? d.corte : null, q = quien(d);
-  const s = await estado(x.db), C = reglas(s); if (d.k > C.mas(C.hoy(), 29) || !C.libres(d.k, s).includes(m)) throw new Mal(FUERA, 409);
+  if (!esDia(d.k)) throw new Mal("Elegí un horario"); const m = ent(d.m, 0, 1439), serv = unServ(d.serv), corte = L.CORTES[d.corte] ? d.corte : null, q = quien(d);
+  const otro = d.otro ? { nombre: txt(d.otro.nombre, 40), serv: unServ(d.otro.serv) } : null; if (otro && otro.nombre.length < 2) throw new Mal("Poné el nombre de quien va con vos");
+  const s = await estado(x.db), C = reglas(s); if (d.k > C.mas(C.hoy(), 29) || !C.libres(d.k, s).includes(m)) throw new Mal(FUERA, 409); if (otro && !C.libresDos(d.k, s).includes(m)) throw new Mal("El turno que sigue se acaba de ocupar. Elegí otra hora.", 409);
   const mios = await x.db.prepare("SELECT COUNT(*) n FROM turnos WHERE wa=? AND estado='ok' AND k>=?").bind(q.wa, C.hoy()).first(); if (mios.n >= 5) throw new Mal("Ya tenés cinco turnos pedidos. Para más, escribile a Cacho.");
-  const c = await conCuenta(x, d), id = await meter(x, { k: d.k, m, serv, corte, ...q, cuenta: c.id });
-  x.luego(aCacho(x, `Nuevo turno: ${q.nombre}`, `${L.cap(cuando(d.k, m))}. ${L.servicio(serv).n}${corte ? ", " + L.CORTES[corte].toLowerCase() : ""}`));
-  return { turno: { id, k: d.k, m, serv, corte, nombre: q.nombre }, token: c.token };
+  const c = await conCuenta(x, d), id = await meter(x, { k: d.k, m, serv, corte, ...q, cuenta: c.id }, otro), nuevo = await esNuevo(x, q.wa, d.k);
+  x.luego(aCacho(x, `${nuevo ? "Cliente nuevo" : "Nuevo turno"}: ${losDos(q, otro)}`, `${L.cap(cuando(d.k, m))}${otro ? " y " + L.hora(m + L.PASO) : ""}. ${L.servicio(serv).n}${corte ? ", " + L.CORTES[corte].toLowerCase() : ""}${otro ? " + " + L.servicio(otro.serv).n.toLowerCase() : ""}`, "/agenda#avisos"));
+  return { turno: { id, k: d.k, m, serv, corte, nombre: q.nombre, con: otro && { ...otro, m: m + L.PASO } }, token: c.token };
 }
+/* cliente nuevo: con ese WhatsApp nunca vino, no tiene un lugar fijo y Cacho no marcó que ya lo conoce */
+const VINO = (w, k) => `(EXISTS(SELECT 1 FROM turnos a LEFT JOIN cobrados c ON c.id=a.id WHERE a.wa=${w} AND a.estado='ok' AND a.bloq=0 AND a.k<${k} AND COALESCE(c.no,0)=0) OR EXISTS(SELECT 1 FROM cobrados b WHERE b.wa=${w} AND b.no=0 AND b.k<${k}) OR EXISTS(SELECT 1 FROM fijos f WHERE f.wa=${w} AND f.desde<${k}))`;
+async function esNuevo(x, wa, k) { const r = await x.db.prepare(`SELECT ${VINO("?1", "?2")} vino`).bind(wa, k).first(); return !r.vino && !((await conf(x.db, "conocidos")) || []).includes(wa); }
 async function altaFijo(x, d, panel) {
   const dow = ent(d.dow, 0, 6), m = ent(d.m, 0, 1439), q = quien(d, !panel), cumple = d.cumple ? ent(d.cumple, 1, 12) : null;
   const s = await estado(x.db), l = reglas(s).libresFijo(dow, s); if (!l.horas.includes(m)) throw new Mal("Ese lugar se acaba de ocupar. Elegí otro.", 409);
@@ -151,9 +165,9 @@ async function verTurno(x, d) {
     const o = await x.db.prepare("SELECT o.*, e.nombre, e.serv FROM ofertas o JOIN espera e ON e.id=o.espera WHERE o.id=?").bind(String(d.o)).first(); if (!o) throw new Mal("No encontramos ese aviso", 404);
     return { oferta: { id: o.id, k: o.k, m: o.m, vence: o.vence, nombre: o.nombre, serv: o.serv, sigue: o.estado === "abierta" && o.vence > Date.now() } };
   }
-  const t = await buscar(x, d.c); if (!t) throw new Mal("No encontramos ese código. Fijate que esté completo.", 404);
+  const [t, p] = await deADos(x, d.c); if (!t) throw new Mal("No encontramos ese código. Fijate que esté completo.", 404);
   const a = await x.db.prepare("SELECT conf, opi FROM avisos WHERE id=?").bind(t.id).first() || {}, s = await estado(x.db);
-  return { turno: { id: t.id, tipo: t.tipo, k: t.k, dow: t.dow, m: t.m, nombre: t.nombre.split(" ")[0], serv: t.serv || "fijo", corte: t.corte, vivo: t.vivo, paso: !!t.k && pasado(t), conf: a.conf || 0, opi: a.opi || 0, precio: reglas(s).precio(t.serv || "fijo") }, google: RESENA };
+  return { turno: { id: t.id, tipo: t.tipo, k: t.k, dow: t.dow, m: t.m, nombre: t.nombre.split(" ")[0], serv: t.serv || "fijo", corte: t.corte, vivo: t.vivo, paso: !!t.k && pasado(t), conf: a.conf || 0, opi: a.opi || 0, precio: reglas(s).precio(t.serv || "fijo"), con: p && { nombre: p.nombre.split(" ")[0], m: p.m, serv: p.serv, precio: reglas(s).precio(p.serv) } }, google: RESENA };
 }
 async function sacar(x, t) {
   if (t.tipo === "fijo") { await x.db.batch([x.db.prepare("UPDATE fijos SET activo=0 WHERE id=?").bind(t.id), cambio(x.db)]); return; }
@@ -163,38 +177,50 @@ async function sacar(x, t) {
 }
 async function cancelar(x, d) {
   await freno(x, "cod", 80, 10);
-  const t = await buscar(x, d.id); if (!t || !t.vivo) throw new Mal("No encontramos ese código. Fijate que esté completo.", 404);
-  if (t.k && pasado(t)) throw new Mal("Ese turno ya pasó"); await sacar(x, t);
-  x.luego(aCacho(x, t.tipo === "fijo" ? `${t.nombre} dejó su lugar fijo` : `${t.nombre} canceló`, t.tipo === "fijo" ? `Los ${L.DIAS[t.dow]} ${L.hora(t.m)}` : `${L.cap(cuando(t.k, t.m))} quedó libre`));
-  return { turno: { id: t.id, tipo: t.tipo, k: t.k, dow: t.dow, m: t.m }, constancia: L.codigo("BA") };
+  const [t, p] = await deADos(x, d.id); if (!t || !t.vivo) throw new Mal("No encontramos ese código. Fijate que esté completo.", 404);
+  if (t.k && pasado(t)) throw new Mal("Ese turno ya pasó");
+  if (p && d.solo) {   // va uno solo: queda el turno del que reservó
+    await separar(x, t, p); await sacar(x, p); x.luego(aCacho(x, `${t.nombre} viene sin ${p.nombre}`, `${L.cap(cuando(p.k, p.m))} quedó libre`, "/agenda#avisos")); return { turno: { id: t.id, tipo: t.tipo, k: t.k, m: t.m }, constancia: L.codigo("BA") };
+  }
+  await sacar(x, t); if (p) await sacar(x, p);
+  x.luego(aCacho(x, t.tipo === "fijo" ? `${t.nombre} dejó su lugar fijo` : `${losDos(t, p)} ${p ? "cancelaron" : "canceló"}`, t.tipo === "fijo" ? `Los ${L.DIAS[t.dow]} ${L.hora(t.m)}` : `${L.cap(L.nombreDia(t.k).toLowerCase())} ${horas(t, p)} ${p ? "quedaron libres" : "quedó libre"}`));
+  return { turno: { id: t.id, tipo: t.tipo, k: t.k, dow: t.dow, m: t.m, con: p && { nombre: p.nombre, m: p.m } }, constancia: L.codigo("BA") };
 }
 /* "me equivoqué": vuelve si nadie lo tomó en el medio */
 async function volver(x, d) {
   await freno(x, "cod", 80, 10);
-  const t = await buscar(x, d.id); if (!t || t.vivo || (t.k && pasado(t))) throw new Mal("Ese turno ya no se puede recuperar"); const db = x.db;
+  const [t, p] = await deADos(x, d.id); if (!t || t.vivo || (t.k && pasado(t))) throw new Mal("Ese turno ya no se puede recuperar"); const db = x.db;
   if (t.k) {
-    const o = await db.prepare("SELECT id, espera FROM ofertas WHERE k=? AND m=? AND estado='abierta'").bind(t.k, t.m).first();
-    if (o) await db.batch([db.prepare("UPDATE ofertas SET estado='retirada' WHERE id=?").bind(o.id), db.prepare("UPDATE espera SET estado='espera' WHERE id=?").bind(o.espera)]);
-    const s = await estado(db); if (!reglas(s).libres(t.k, s).includes(t.m)) throw new Mal("Ese horario ya lo tomó otra persona", 409);
+    /* primero se mira que los lugares sigan libres; recién ahí se le retira la oferta al de la lista de espera */
+    const s = await estado(db), ms = p ? [t.m, p.m] : [t.m], of = s.retenidos.filter(o => o.k === t.k && ms.includes(o.m)); s.retenidos = s.retenidos.filter(o => !of.includes(o));
+    const l = reglas(s).libres(t.k, s); if (!ms.every(m => l.includes(m))) throw new Mal("Ese horario ya lo tomó otra persona", 409);
+    for (const o of of) await db.batch([db.prepare("UPDATE ofertas SET estado='retirada' WHERE id=?").bind(o.id), db.prepare("UPDATE espera SET estado='espera' WHERE id=?").bind(o.espera)]);
   }
-  await db.batch([t.tipo === "fijo" ? db.prepare("UPDATE fijos SET activo=1 WHERE id=?").bind(t.id) : t.tipo === "semana" ? db.prepare("UPDATE fijos SET saltos=? WHERE id=?").bind(JSON.stringify(t.saltos.filter(k => k !== t.k)), t.fijo) : db.prepare("UPDATE turnos SET estado='ok' WHERE id=?").bind(t.id), cambio(db)]);
+  await db.batch([t.tipo === "fijo" ? db.prepare("UPDATE fijos SET activo=1 WHERE id=?").bind(t.id) : t.tipo === "semana" ? db.prepare("UPDATE fijos SET saltos=? WHERE id=?").bind(JSON.stringify(t.saltos.filter(k => k !== t.k)), t.fijo) : db.prepare("UPDATE turnos SET estado='ok' WHERE id=? OR id=?").bind(t.id, p ? p.id : t.id), cambio(db)]);
   if (t.tipo === "turno") for (const p of (await db.prepare("SELECT id, prod FROM pedidos WHERE turno=? AND estado='suelto'").bind(t.id).all()).results) await db.batch([db.prepare("UPDATE pedidos SET estado='apartado' WHERE id=?").bind(p.id), db.prepare("UPDATE productos SET stock=MAX(0,stock-1) WHERE id=?").bind(p.prod)]);
-  x.luego(aCacho(x, `${t.nombre} conserva su turno`, t.k ? L.cap(cuando(t.k, t.m)) : `Los ${L.DIAS[t.dow]} ${L.hora(t.m)}`)); return { ok: 1 };
+  x.luego(aCacho(x, p ? `${losDos(t, p)} conservan sus turnos` : `${t.nombre} conserva su turno`, t.k ? `${L.cap(L.nombreDia(t.k).toLowerCase())} ${horas(t, p)}` : `Los ${L.DIAS[t.dow]} ${L.hora(t.m)}`)); return { ok: 1 };
 }
 async function confirmar(x, d) {
   await freno(x, "cod", 80, 10);
-  const t = await buscar(x, d.id); if (!t || !t.vivo || !t.k) throw new Mal("Ese turno ya no está", 404);
-  await x.db.batch([x.db.prepare("INSERT INTO avisos(id,k,conf) VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET conf=1").bind(t.id, t.k), cambio(x.db)]); return { ok: 1 };
+  const [t, p] = await deADos(x, d.id); if (!t || !t.vivo || !t.k) throw new Mal("Ese turno ya no está", 404);
+  await x.db.batch([...[t, p].filter(Boolean).map(a => x.db.prepare("INSERT INTO avisos(id,k,conf) VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET conf=1").bind(a.id, a.k)), cambio(x.db)]); return { ok: 1 };
 }
 async function pasarA(x, t, k, m) {
   if (!esDia(k)) throw new Mal("Elegí un horario"); m = ent(m, 0, 1439); if (!t || !t.vivo || t.tipo === "fijo") throw new Mal("Ese turno ya no está", 404);
-  const s = await estado(x.db); if (k > L.mas(L.hoy(), 29) || !reglas(s).libres(k, s).includes(m)) throw new Mal(FUERA, 409);
+  const s = await estado(x.db), par = t.tipo === "turno" ? await pareja(x, t) : null, p = par && par.vivo ? par : null;
+  if (p) s.turnos = s.turnos.filter(a => a.id !== t.id && a.id !== p.id);   // para correrse media hora, sus propios lugares cuentan como libres
+  if (k > L.mas(L.hoy(), 29) || !reglas(s).libres(k, s).includes(m) || (p && !reglas(s).libresDos(k, s).includes(m))) throw new Mal(FUERA, 409);
+  if (p) {
+    const [a, b] = t.m < p.m ? [t, p] : [p, t], va = (u, n) => x.db.prepare("UPDATE turnos SET k=?, m=? WHERE id=?").bind(k, n, u.id), q = [va(a, m), va(b, m + L.PASO)]; if (m > a.m) q.reverse();   // el orden evita que se pisen entre ellos
+    await x.db.batch([...q, x.db.prepare("DELETE FROM avisos WHERE id=? OR id=?").bind(a.id, b.id), cambio(x.db)]);
+    for (const u of [a, b]) if (u.k !== k || (u.m !== m && u.m !== m + L.PASO)) await ofrecer(x, u.k, u.m); return t.id;
+  }
   if (t.tipo === "turno") { await x.db.batch([x.db.prepare("UPDATE turnos SET k=?, m=? WHERE id=?").bind(k, m, t.id), x.db.prepare("DELETE FROM avisos WHERE id=?").bind(t.id), cambio(x.db)]); await ofrecer(x, t.k, t.m); return t.id; }
   const id = await meter(x, { k, m, nombre: t.nombre, tel: t.tel, wa: t.wa, serv: "corte", cuenta: t.cuenta }); await sacar(x, t); return id;
 }
 async function mover(x, d) {
-  await freno(x, "cod", 80, 10); const t = await buscar(x, d.id); if (t && t.k && pasado(t)) throw new Mal("Ese turno ya pasó");
-  const id = await pasarA(x, t, d.k, d.m); x.luego(aCacho(x, `${t.nombre} cambió su turno`, `De ${cuando(t.k, t.m)} a ${cuando(d.k, +d.m)}`));
+  await freno(x, "cod", 80, 10); const [t, p] = await deADos(x, d.id); if (t && t.k && pasado(t)) throw new Mal("Ese turno ya pasó");
+  const id = await pasarA(x, t, d.k, d.m); x.luego(aCacho(x, p ? `${losDos(t, p)} cambiaron sus turnos` : `${t.nombre} cambió su turno`, `De ${cuando(t.k, t.m)} a ${cuando(d.k, +d.m)}`));
   return { turno: { id, k: d.k, m: +d.m, serv: t.tipo === "turno" ? t.serv : "corte", corte: t.corte, nombre: t.nombre } };
 }
 
@@ -204,7 +230,7 @@ async function anotarEspera(x, d) {
   await freno(x, "res", 30, 60); if (!esDia(d.k) || d.k < L.hoy() || d.k > L.mas(L.hoy(), 29) || !FRANJA[d.franja]) throw new Mal("Elegí el día"); const q = quien(d);
   if (await x.db.prepare("SELECT 1 FROM espera WHERE wa=? AND k=? AND estado IN ('espera','ofrecido')").bind(q.wa, d.k).first()) throw new Mal("Ya estás en la lista de ese día");
   const c = await conCuenta(x, d), id = L.codigo("ES");
-  await x.db.batch([x.db.prepare("INSERT INTO espera(id,k,franja,nombre,tel,wa,serv,corte,cuenta,creado) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(id, d.k, d.franja, q.nombre, q.tel, q.wa, L.SERV.some(s => s.id === d.serv) ? d.serv : "corte", L.CORTES[d.corte] ? d.corte : null, c.id, Date.now()), cambio(x.db)]);
+  await x.db.batch([x.db.prepare("INSERT INTO espera(id,k,franja,nombre,tel,wa,serv,corte,cuenta,creado) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(id, d.k, d.franja, q.nombre, q.tel, q.wa, unServ(d.serv), L.CORTES[d.corte] ? d.corte : null, c.id, Date.now()), cambio(x.db)]);
   const n = await x.db.prepare("SELECT COUNT(*) n FROM espera WHERE k=? AND estado='espera'").bind(d.k).first();
   x.luego(aCacho(x, `${q.nombre} espera un lugar`, `${L.nombreDia(d.k)}${d.franja === "todo" ? "" : d.franja === "tarde" ? ", a la tarde" : ", a la mañana"}`, "/agenda#avisos")); return { espera: { id, k: d.k, lugar: n.n }, token: c.token };
 }
@@ -237,7 +263,7 @@ async function oferta(x, d) {
 async function miCuenta(x) {
   const c = await cuentaDe(x); if (!c) throw new Mal("Sin cuenta", 401); const db = x.db, h = L.hoy(), w = c.ver ? c.wa : "-";
   const [t, f, e, s, p, i, n, o] = await db.batch([
-    db.prepare("SELECT t.id, t.k, t.m, t.serv, t.corte, a.conf FROM turnos t LEFT JOIN avisos a ON a.id=t.id WHERE t.estado='ok' AND t.bloq=0 AND (t.cuenta=?1 OR t.wa=?2) ORDER BY t.k DESC, t.m DESC LIMIT 30").bind(c.id, w),
+    db.prepare("SELECT t.id, t.k, t.m, t.serv, t.corte, a.conf, p.nombre con, p.m conm FROM turnos t LEFT JOIN avisos a ON a.id=t.id LEFT JOIN turnos p ON p.id=t.par AND p.estado='ok' WHERE t.estado='ok' AND t.bloq=0 AND (t.cuenta=?1 OR t.wa=?2) ORDER BY t.k DESC, t.m DESC LIMIT 30").bind(c.id, w),
     db.prepare("SELECT id, dow, m, desde, saltos FROM fijos WHERE activo=1 AND (cuenta=?1 OR wa=?2)").bind(c.id, w),
     db.prepare("SELECT id, k, franja, estado FROM espera WHERE k>=?3 AND estado IN ('espera','ofrecido') AND (cuenta=?1 OR wa=?2)").bind(c.id, w, h),
     db.prepare("SELECT SUM(CASE WHEN premio=0 THEN 1 ELSE 0 END) hechos, SUM(premio) usados FROM cobrados WHERE no=0 AND (cuenta=?1 OR wa=?2)").bind(c.id, w),
@@ -258,12 +284,14 @@ async function enlace(x, d) {
 async function borrarCuenta(x) {
   const c = await cuentaDe(x); if (!c) throw new Mal("Sin cuenta", 401); const db = x.db, w = c.ver ? c.wa : "-", h = L.hoy();
   await db.batch([
+    db.prepare("UPDATE turnos SET estado=CASE WHEN k>=?3 THEN 'baja' ELSE estado END, nombre='Cliente' WHERE wa IS NULL AND par IN (SELECT id FROM turnos WHERE cuenta=?1 OR wa=?2)").bind(c.id, w, h),
     db.prepare("UPDATE turnos SET estado=CASE WHEN k>=?3 THEN 'baja' ELSE estado END, nombre='Cliente', tel=NULL, wa=NULL, cuenta=NULL WHERE cuenta=?1 OR wa=?2").bind(c.id, w, h),
     db.prepare("UPDATE fijos SET activo=0, nombre='Cliente', tel=NULL, wa=NULL, cumple=NULL, cuenta=NULL WHERE cuenta=?1 OR wa=?2").bind(c.id, w),
     db.prepare("UPDATE cobrados SET wa=NULL, cuenta=NULL WHERE cuenta=?1 OR wa=?2").bind(c.id, w),
     ...["espera", "pedidos", "inscriptos"].map(t => db.prepare(`DELETE FROM ${t} WHERE cuenta=?1 OR wa=?2`).bind(c.id, w)),
     db.prepare("DELETE FROM resenas WHERE cuenta=?").bind(c.id), db.prepare("DELETE FROM subs WHERE cuenta=?").bind(c.id), db.prepare("DELETE FROM sesiones WHERE ref=?").bind(c.id), db.prepare("DELETE FROM cuentas WHERE id=?").bind(c.id), cambio(db),
   ]);
+  const cn = (await conf(db, "conocidos")) || []; if (cn.includes(c.wa)) await poner(db, "conocidos", cn.filter(v => v !== c.wa)).run();
   x.luego(aCacho(x, "Un cliente borró sus datos", "Si tenía turnos, quedaron libres")); return { ok: 1 };
 }
 
@@ -328,18 +356,20 @@ async function salir(x, d) { const h = await sesion(x); if (h) await x.db.prepar
 async function panel(x, d = {}) {
   await dentro(x); const db = x.db, h = L.hoy(), v = (await conf(db, "version")) + "|" + h; if (d.v === v) return js(null, 204);
   const s = await estado(db, L.mas(h, -40)), ayer = L.mas(h, -40);
-  const [co, av, es, pr, pe, cu, re, se, vu, su, fo] = await db.batch([
+  const [co, av, es, pr, pe, cu, re, se, vu, su, fo, nv] = await db.batch([
     db.prepare("SELECT id, f, p, no, premio FROM cobrados WHERE k>=?").bind(ayer), db.prepare("SELECT * FROM avisos WHERE k>=?").bind(L.mas(h, -2)),
-    db.prepare("SELECT id, k, franja, nombre, tel, estado FROM espera WHERE k>=? AND estado IN ('espera','ofrecido') ORDER BY k, creado").bind(h),
-    db.prepare("SELECT id, nombre, detalle, precio, stock, length(foto) foto FROM productos WHERE activo=1 ORDER BY creado"), db.prepare("SELECT id, que, precio, nombre, tel, turno FROM pedidos WHERE estado='apartado' ORDER BY creado"),
+    db.prepare(`SELECT id, k, franja, nombre, tel, wa, estado, NOT ${VINO("espera.wa", "?1")} nuevo FROM espera WHERE k>=?1 AND estado IN ('espera','ofrecido') ORDER BY k, creado`).bind(h),
+    db.prepare("SELECT id, nombre, detalle, precio, stock, length(foto) foto FROM productos WHERE activo=1 ORDER BY creado"), db.prepare(`SELECT id, que, precio, nombre, tel, wa, turno, NOT ${VINO("pedidos.wa", "?1")} nuevo FROM pedidos WHERE estado='apartado' ORDER BY creado`).bind(h),
     db.prepare("SELECT id, nombre, tel, estado, creado FROM inscriptos WHERE estado<>'baja' ORDER BY creado"), db.prepare("SELECT id, nombre, estrellas, texto, publica, visible, creado FROM resenas ORDER BY creado DESC LIMIT 60"),
     db.prepare("SELECT wa, SUM(CASE WHEN premio=0 THEN 1 ELSE 0 END) n, SUM(premio) u FROM cobrados WHERE no=0 AND wa IS NOT NULL GROUP BY wa"),
     db.prepare("SELECT id, nombre, tel, MAX(k) k, serv, corte FROM turnos WHERE estado='ok' AND bloq=0 AND wa IS NOT NULL AND wa NOT IN (SELECT wa FROM fijos WHERE activo=1 AND wa IS NOT NULL) GROUP BY wa HAVING MAX(k) < ?1 AND MAX(k) > ?2 ORDER BY k LIMIT 40").bind(L.mas(h, -28), L.mas(h, -240)),
     db.prepare("SELECT COUNT(*) n FROM subs WHERE tipo='panel'"), db.prepare("SELECT donde, id FROM fotos"),
+    db.prepare(`SELECT t.id FROM turnos t WHERE t.estado='ok' AND t.bloq=0 AND t.wa IS NOT NULL AND t.k>=?1 AND NOT ${VINO("t.wa", "t.k")}`).bind(ayer),
   ]);
   const cobrados = {}, avisos = {}, sellos = {}; co.results.forEach(c => cobrados[c.id] = c); av.results.forEach(a => avisos[a.id] = a); se.results.forEach(a => sellos[a.wa] = Math.max(0, a.n - a.u * s.tarjeta.cada));
-  delete s.version; delete s.tarea; delete s.cola; delete s.limpio;
-  return { ...s, v, fotos: fotosDe(fo.results), cobrados, avisos, sellos, espera: es.results, productos: tienda(pr.results, s), pedidos: pe.results, inscriptos: cu.results, resenas: re.results, perdidos: vu.results, celulares: su.results[0].n, cursoWeb: cursoWeb(s, cu.results.length), google: RESENA };
+  const pri = new Set(nv.results.map(a => a.id)), sabe = new Set(s.conocidos), marca = a => ({ ...a, nuevo: a.nuevo && !sabe.has(a.wa) ? 1 : 0 }); s.turnos = s.turnos.map(t => marca({ ...t, nuevo: pri.has(t.id) }));
+  delete s.conocidos; delete s.version; delete s.tarea; delete s.cola; delete s.limpio;
+  return { ...s, v, fotos: fotosDe(fo.results), cobrados, avisos, sellos, espera: es.results.map(marca), productos: tienda(pr.results, s), pedidos: pe.results.map(marca), inscriptos: cu.results, resenas: re.results, perdidos: vu.results, celulares: su.results[0].n, cursoWeb: cursoWeb(s, cu.results.length), google: RESENA };
 }
 const dias = l => { const o = [].concat(l || []).filter(esDia).slice(0, 120); if (!o.length) throw new Mal("Elegí el día"); return o; };
 const sumaHoy = v => v.filter(k => k >= L.mas(L.hoy(), -7));
@@ -350,22 +380,24 @@ async function deAgenda(x, id, s) {
 }
 const ACC = {
   async cobrar(x, d, s) {
-    const t = await deAgenda(x, d.id, s); if (!t || !t.k) throw new Mal("Ese turno ya no está", 404); const C = reglas(s), cum = t.tipo === "semana" && t.cumple === L.fecha(t.k).getMonth() + 1, pre = d.premio ? 1 : 0;
+    const t = await deAgenda(x, d.id, s); if (!t || !t.k) throw new Mal("Ese turno ya no está", 404); const con = !t.wa && await pareja(x, t), de = con || t, C = reglas(s), cum = t.tipo === "semana" && t.cumple === L.fecha(t.k).getMonth() + 1, pre = d.premio ? 1 : 0;
     if (pre) { const n = t.wa && await x.db.prepare("SELECT SUM(CASE WHEN premio=0 THEN 1 ELSE 0 END) - SUM(premio)*? n FROM cobrados WHERE no=0 AND wa=?").bind(s.tarjeta.cada, t.wa).first(); if (!n || n.n < s.tarjeta.cada) throw new Mal("Todavía no juntó los cortes"); }
     const p = cum || pre ? 0 : C.precio(t.serv, s), f = pre ? "Premio" : ["Efectivo", "Transferencia"].includes(d.f) ? d.f : "Efectivo";
-    await x.db.prepare("INSERT OR REPLACE INTO cobrados VALUES(?,?,?,?,0,?,?,?,?)").bind(t.id, t.k, f, p, pre, t.wa || null, t.cuenta || null, Date.now()).run();
+    await x.db.prepare("INSERT OR REPLACE INTO cobrados VALUES(?,?,?,?,0,?,?,?,?)").bind(t.id, t.k, f, p, pre, de.wa || null, de.cuenta || null, Date.now()).run();
     if (t.cuenta && pasado(t)) x.luego((async () => { const a = await x.db.prepare("SELECT opi FROM avisos WHERE id=?").bind(t.id).first(); if (!a || !a.opi) await aCliente(x, t.cuenta, "¿Cómo te quedó el corte?", "Contanos en un toque. A Cacho le sirve un montón.", "/turno?c=" + encodeURIComponent(t.id)); })());
   },
   async novino(x, d, s) { const t = await deAgenda(x, d.id, s); if (!t) throw new Mal("Ese turno ya no está", 404); await x.db.prepare("INSERT OR REPLACE INTO cobrados VALUES(?,?,'',0,1,0,?,?,?)").bind(t.id, t.k, t.wa || null, t.cuenta || null, Date.now()).run(); },
   async deshacer(x, d) { await x.db.prepare("DELETE FROM cobrados WHERE id=?").bind(String(d.id)).run(); },
   async anotar(x, d, s) {
     if (!esDia(d.k)) throw new Mal("Elegí un horario"); const m = ent(d.m, 0, 1439); if (!reglas(s).libres(d.k, s).includes(m)) throw new Mal("Ese horario ya no está libre", 409);
-    if (d.bloq) return meter(x, { k: d.k, m, nombre: "Bloqueado", serv: "corte", bloq: 1 }); await meter(x, { k: d.k, m, ...quien(d, false), serv: L.SERV.some(a => a.id === d.serv) ? d.serv : "corte" });
+    if (d.bloq) return meter(x, { k: d.k, m, nombre: "Bloqueado", serv: "corte", bloq: 1 }); await meter(x, { k: d.k, m, ...quien(d, false), serv: unServ(d.serv) });
   },
   async cancelar(x, d, s) {
     if (String(d.id).startsWith("ej")) return poner(x.db, "libres", [...new Set([...s.libres, String(d.id)])].slice(-300)).run();
-    const t = await buscar(x, d.id) || await x.db.prepare("SELECT *, 'turno' tipo FROM turnos WHERE id=? AND estado='ok'").bind(String(d.id)).first(); if (!t) throw new Mal("Ese turno ya no está", 404); await sacar(x, t);
+    const t = await buscar(x, d.id) || await x.db.prepare("SELECT *, 'turno' tipo FROM turnos WHERE id=? AND estado='ok'").bind(String(d.id)).first(); if (!t) throw new Mal("Ese turno ya no está", 404);
+    const p = await pareja(x, t); if (p && p.vivo && !d.dos) await separar(x, p, t); await sacar(x, t); if (p && p.vivo && d.dos) await sacar(x, p);
   },
+  async conocido(x, d, s) { const w = L.telWa(d.tel || ""); if (w) await poner(x.db, "conocidos", [...new Set([...s.conocidos, w])].slice(-3000)).run(); },
   async mover(x, d, s) {
     if (!String(d.id).startsWith("ej")) return pasarA(x, await buscar(x, d.id), d.k, d.m);
     const t = await deAgenda(x, d.id, s), m = ent(d.m, 0, 1439); if (!t || !esDia(d.k) || !reglas(s).libres(d.k, s).includes(m)) throw new Mal("Ese horario ya no está libre", 409);

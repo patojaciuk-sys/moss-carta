@@ -102,6 +102,8 @@ export function crear(leer) {
     const oc = new Set(s.ocup ? s.ocup[k] || [] : delDia(k, s).map(t => t.m).concat((s.retenidos || []).filter(o => o.k === k).map(o => o.m)));
     return lugares(fecha(k).getDay(), s).filter(m => m >= min && !oc.has(m));
   }
+  /* para ir de a dos: horas en las que también está libre el turno que sigue */
+  const libresDos = (k, s = leer(), l = libres(k, s)) => l.filter(m => l.includes(m + PASO));
   function proximos(n) {
     const s = leer(), out = [], h = hoy();
     for (let i = 0; i < 21 && out.length < n; i++) {
@@ -130,5 +132,5 @@ export function crear(leer) {
     return n.length === 10 ? "549" + n : null;
   }
   const waLink = (tel, txt) => "https://wa.me/" + tel + (txt ? "?text=" + encodeURIComponent(txt) : "");
-  return { OFICIAL, TEL, DIAS, DIAS3, MESES, SERV, CORTES, FAMOSOS, BASE, leer, hora, clave, fecha, mas, hoy, minutos, pesos, precio, servicio, esc, cap, nombreDia, delDia, cierra, libres, libresFijo, proximos, codigo, soloNum, telWa, waLink, HORARIO, horario, lugares, textoHorario, tramos, ahora, PASO };
+  return { OFICIAL, TEL, DIAS, DIAS3, MESES, SERV, CORTES, FAMOSOS, BASE, leer, hora, clave, fecha, mas, hoy, minutos, pesos, precio, servicio, esc, cap, nombreDia, delDia, cierra, libres, libresDos, libresFijo, proximos, codigo, soloNum, telWa, waLink, HORARIO, horario, lugares, textoHorario, tramos, ahora, PASO };
 }

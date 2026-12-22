@@ -26,6 +26,9 @@ let lista = false;
 export async function preparar(db) {
   if (lista) return;
   await db.batch(TABLAS.map(q => db.prepare(q)));
+  /* turnos de a dos: cada uno lleva el código del otro. La columna se agrega a las bases que ya existían */
+  try { await db.prepare("SELECT par FROM turnos LIMIT 1").first(); }
+  catch (e) { if (!/no such column/i.test(e.message)) throw e; await db.prepare("ALTER TABLE turnos ADD COLUMN par TEXT").run().catch(x => { if (!/duplicate column/i.test(x.message)) throw x; }); }
   if (!await db.prepare("SELECT 1 FROM config WHERE clave='claves'").first()) {
     // el servidor inventa sus propias claves la primera vez: nadie las escribe ni las ve
     const sec = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, "0")).join("");
