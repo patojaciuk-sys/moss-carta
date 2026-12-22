@@ -99,8 +99,8 @@ async function web(x, d) {
   const s = await estado(db), C = reglas(s), ocup = {}, fijoLibre = {};
   for (let i = 0; i < 30; i++) { const k = C.mas(h, i); ocup[k] = C.delDia(k, s).map(t => t.m).concat(s.retenidos.filter(o => o.k === k).map(o => o.m)); }
   for (let i = 0; i < 7; i++) fijoLibre[i] = C.libresFijo(i, s);
-  const [p, r, n] = await db.batch([db.prepare("SELECT id, nombre, detalle, precio, stock, length(foto) foto FROM productos WHERE activo=1 ORDER BY creado"), db.prepare("SELECT nombre, estrellas, texto, creado FROM resenas WHERE visible=1 AND publica=1 ORDER BY creado DESC LIMIT 12"), db.prepare("SELECT COUNT(*) n FROM inscriptos WHERE estado<>'baja'")]);
-  return { v, ocup, fijoLibre, precios: s.precios, horario: s.horario, cerrados: s.cerrados, abiertos: s.abiertos, tarjeta: s.tarjeta, productos: tienda(p.results, s), resenas: r.results, curso: cursoWeb(s, n.results[0].n), google: RESENA };
+  const [p, r, n, f] = await db.batch([db.prepare("SELECT id, nombre, detalle, precio, stock, length(foto) foto FROM productos WHERE activo=1 ORDER BY creado"), db.prepare("SELECT nombre, estrellas, texto, creado FROM resenas WHERE visible=1 AND publica=1 ORDER BY creado DESC LIMIT 12"), db.prepare("SELECT COUNT(*) n FROM inscriptos WHERE estado<>'baja'"), db.prepare("SELECT donde, id FROM fotos")]);
+  return { v, fotos: fotosDe(f.results), ocup, fijoLibre, precios: s.precios, horario: s.horario, cerrados: s.cerrados, abiertos: s.abiertos, tarjeta: s.tarjeta, productos: tienda(p.results, s), resenas: r.results, curso: cursoWeb(s, n.results[0].n), google: RESENA };
 }
 const tienda = (p, s) => p.length ? p : s.ejemplo ? TIENDA_EJ : [];
 function cursoWeb(s, n) { const c = s.curso || (s.ejemplo ? cursoEj() : { on: true }); return { ...c, quedan: c.cupos ? Math.max(0, c.cupos - n) : null }; }
@@ -293,8 +293,9 @@ async function resena(x, d) {
   await x.db.batch([x.db.prepare("INSERT INTO resenas(id,nombre,estrellas,texto,publica,cuenta,creado) VALUES(?,?,?,?,?,?,?)").bind(L.codigo("OP"), txt(t.nombre, 40).split(" ")[0], n, txt(d.texto, 280), d.publica ? 1 : 0, t.cuenta, Date.now()), x.db.prepare("INSERT INTO avisos(id,k,opi) VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET opi=1").bind(t.id, t.k), cambio(x.db)]);
   x.luego(aCacho(x, `${t.nombre.split(" ")[0]} opinó: ${n} de 5`, txt(d.texto, 90) || "Sin comentario", "/agenda#resenas")); return { google: RESENA };
 }
+const fotosDe = l => Object.fromEntries(l.map(f => [f.donde, f.id]));
 async function foto(x, id) {
-  const p = await x.db.prepare("SELECT foto FROM productos WHERE id=?").bind(id).first(), m = p && /^data:(image\/(?:webp|jpeg|png));base64,(.+)$/.exec(p.foto || ""); if (!m) return js({ error: "No existe" }, 404);
+  const p = await x.db.prepare(id.startsWith("FT") ? "SELECT foto FROM fotos WHERE id=?" : "SELECT foto FROM productos WHERE id=?").bind(id).first(), m = p && /^data:(image\/(?:webp|jpeg|png));base64,(.+)$/.exec(p.foto || ""); if (!m) return js({ error: "No existe" }, 404);
   return new Response(Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)), { headers: { "content-type": m[1], "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
 }
 async function suscribir(x, d) {
@@ -327,18 +328,18 @@ async function salir(x, d) { const h = await sesion(x); if (h) await x.db.prepar
 async function panel(x, d = {}) {
   await dentro(x); const db = x.db, h = L.hoy(), v = (await conf(db, "version")) + "|" + h; if (d.v === v) return js(null, 204);
   const s = await estado(db, L.mas(h, -40)), ayer = L.mas(h, -40);
-  const [co, av, es, pr, pe, cu, re, se, vu, su] = await db.batch([
+  const [co, av, es, pr, pe, cu, re, se, vu, su, fo] = await db.batch([
     db.prepare("SELECT id, f, p, no, premio FROM cobrados WHERE k>=?").bind(ayer), db.prepare("SELECT * FROM avisos WHERE k>=?").bind(L.mas(h, -2)),
     db.prepare("SELECT id, k, franja, nombre, tel, estado FROM espera WHERE k>=? AND estado IN ('espera','ofrecido') ORDER BY k, creado").bind(h),
     db.prepare("SELECT id, nombre, detalle, precio, stock, length(foto) foto FROM productos WHERE activo=1 ORDER BY creado"), db.prepare("SELECT id, que, precio, nombre, tel, turno FROM pedidos WHERE estado='apartado' ORDER BY creado"),
     db.prepare("SELECT id, nombre, tel, estado, creado FROM inscriptos WHERE estado<>'baja' ORDER BY creado"), db.prepare("SELECT id, nombre, estrellas, texto, publica, visible, creado FROM resenas ORDER BY creado DESC LIMIT 60"),
     db.prepare("SELECT wa, SUM(CASE WHEN premio=0 THEN 1 ELSE 0 END) n, SUM(premio) u FROM cobrados WHERE no=0 AND wa IS NOT NULL GROUP BY wa"),
     db.prepare("SELECT id, nombre, tel, MAX(k) k, serv, corte FROM turnos WHERE estado='ok' AND bloq=0 AND wa IS NOT NULL AND wa NOT IN (SELECT wa FROM fijos WHERE activo=1 AND wa IS NOT NULL) GROUP BY wa HAVING MAX(k) < ?1 AND MAX(k) > ?2 ORDER BY k LIMIT 40").bind(L.mas(h, -28), L.mas(h, -240)),
-    db.prepare("SELECT COUNT(*) n FROM subs WHERE tipo='panel'"),
+    db.prepare("SELECT COUNT(*) n FROM subs WHERE tipo='panel'"), db.prepare("SELECT donde, id FROM fotos"),
   ]);
   const cobrados = {}, avisos = {}, sellos = {}; co.results.forEach(c => cobrados[c.id] = c); av.results.forEach(a => avisos[a.id] = a); se.results.forEach(a => sellos[a.wa] = Math.max(0, a.n - a.u * s.tarjeta.cada));
   delete s.version; delete s.tarea; delete s.cola; delete s.limpio;
-  return { ...s, v, cobrados, avisos, sellos, espera: es.results, productos: tienda(pr.results, s), pedidos: pe.results, inscriptos: cu.results, resenas: re.results, perdidos: vu.results, celulares: su.results[0].n, cursoWeb: cursoWeb(s, cu.results.length), google: RESENA };
+  return { ...s, v, fotos: fotosDe(fo.results), cobrados, avisos, sellos, espera: es.results, productos: tienda(pr.results, s), pedidos: pe.results, inscriptos: cu.results, resenas: re.results, perdidos: vu.results, celulares: su.results[0].n, cursoWeb: cursoWeb(s, cu.results.length), google: RESENA };
 }
 const dias = l => { const o = [].concat(l || []).filter(esDia).slice(0, 120); if (!o.length) throw new Mal("Elegí el día"); return o; };
 const sumaHoy = v => v.filter(k => k >= L.mas(L.hoy(), -7));
@@ -392,6 +393,12 @@ const ACC = {
     await x.db.prepare("UPDATE productos SET nombre=?, detalle=?, precio=?, stock=? WHERE id=?").bind(n, txt(d.detalle, 80), p, q, String(d.id)).run();
     if (d.foto) await x.db.batch([x.db.prepare("UPDATE productos SET foto=?, id=? WHERE id=?").bind(d.foto, id, String(d.id)), x.db.prepare("UPDATE pedidos SET prod=? WHERE prod=?").bind(id, String(d.id))]);
   },
+  async ponerfoto(x, d) {
+    const donde = String(d.donde || ""); if (!(donde.startsWith("c-") ? L.CORTES[donde.slice(2)] : donde.startsWith("f-") && L.FAMOSOS.some(f => f.id === donde.slice(2)))) throw new Mal("No sé dónde va esa foto");
+    if (!/^data:image\/(webp|jpeg|png);base64,[\w+/=]+$/.test(d.foto || "")) throw new Mal("Esa foto no sirve"); if (!d.permiso) throw new Mal("Falta el permiso de la persona que sale en la foto");
+    await x.db.prepare("INSERT INTO fotos(donde,id,foto,creado) VALUES(?,?,?,?) ON CONFLICT(donde) DO UPDATE SET id=excluded.id, foto=excluded.foto, creado=excluded.creado").bind(donde, L.codigo("FT"), d.foto, Date.now()).run();
+  },
+  sacarfoto: (x, d) => x.db.prepare("DELETE FROM fotos WHERE donde=?").bind(String(d.donde)).run(),
   sacarprod: (x, d) => x.db.prepare("UPDATE productos SET activo=0 WHERE id=?").bind(String(d.id)).run(),
   async pedido(x, d) { const e = d.si ? "entregado" : "baja", p = await x.db.prepare("UPDATE pedidos SET estado=? WHERE id=? AND estado='apartado' RETURNING prod").bind(e, String(d.id)).first(); if (p && !d.si) await x.db.prepare("UPDATE productos SET stock=stock+1 WHERE id=?").bind(p.prod).run(); },
   tarjeta: (x, d) => poner(x.db, "tarjeta", { on: !!d.on, cada: ent(d.cada, 2, 30), premio: txt(d.premio, 60) || "Un corte gratis" }).run(),

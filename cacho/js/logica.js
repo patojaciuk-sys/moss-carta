@@ -21,6 +21,13 @@ export function crear(leer) {
   ];
   const CORTES = { burst: "Burst fade", buzz: "Buzz cut", mid: "Mid fade", mullet: "Mullet", modern: "Modern mullet", text: "Texturizado" };
 
+  /* Solo los que se pueden comprobar en una publicación de Cacho (ver "link") */
+  const FAMOSOS = [
+    { id: "chino", n: "El Chino", que: "Canta en Q'Lokura", link: "https://www.instagram.com/p/DfA3gv-D3d5/" },
+    { id: "fran", n: "Fran Herrera", que: "Canta en Los Herrera", link: "https://www.instagram.com/reel/DXPudqgD7qk/" },
+    { id: "agus", n: "Agustín Buffagni", que: "Trompeta de Q'Lokura", link: "https://www.instagram.com/reel/DYinnQ0A1Lz/" },
+  ];
+
   const dosd = n => String(n).padStart(2, "0");
   const hora = m => Math.floor(m / 60) + ":" + dosd(m % 60);
   const clave = d => d.getFullYear() + "-" + dosd(d.getMonth() + 1) + "-" + dosd(d.getDate());
@@ -123,5 +130,5 @@ export function crear(leer) {
     return n.length === 10 ? "549" + n : null;
   }
   const waLink = (tel, txt) => "https://wa.me/" + tel + (txt ? "?text=" + encodeURIComponent(txt) : "");
-  return { OFICIAL, TEL, DIAS, DIAS3, MESES, SERV, CORTES, BASE, leer, hora, clave, fecha, mas, hoy, minutos, pesos, precio, servicio, esc, cap, nombreDia, delDia, cierra, libres, libresFijo, proximos, codigo, soloNum, telWa, waLink, HORARIO, horario, lugares, textoHorario, tramos, ahora, PASO };
+  return { OFICIAL, TEL, DIAS, DIAS3, MESES, SERV, CORTES, FAMOSOS, BASE, leer, hora, clave, fecha, mas, hoy, minutos, pesos, precio, servicio, esc, cap, nombreDia, delDia, cierra, libres, libresFijo, proximos, codigo, soloNum, telWa, waLink, HORARIO, horario, lugares, textoHorario, tramos, ahora, PASO };
 }

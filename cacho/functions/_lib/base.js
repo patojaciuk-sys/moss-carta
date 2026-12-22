@@ -12,6 +12,8 @@ const TABLAS = [
   `CREATE TABLE IF NOT EXISTS espera(id TEXT PRIMARY KEY, k TEXT, franja TEXT, nombre TEXT, tel TEXT, wa TEXT, serv TEXT, corte TEXT, estado TEXT DEFAULT 'espera', cuenta TEXT, creado INTEGER)`,
   `CREATE TABLE IF NOT EXISTS ofertas(id TEXT PRIMARY KEY, k TEXT, m INTEGER, espera TEXT, vence INTEGER, dicho INTEGER DEFAULT 0, estado TEXT DEFAULT 'abierta')`,
   `CREATE TABLE IF NOT EXISTS productos(id TEXT PRIMARY KEY, nombre TEXT, detalle TEXT, precio INTEGER, stock INTEGER, foto TEXT, activo INTEGER DEFAULT 1, creado INTEGER)`,
+  /* fotos que sube Cacho para la web: una por corte ("c-mid") y una por famoso ("f-fran") */
+  `CREATE TABLE IF NOT EXISTS fotos(donde TEXT PRIMARY KEY, id TEXT, foto TEXT, creado INTEGER)`,
   `CREATE TABLE IF NOT EXISTS pedidos(id TEXT PRIMARY KEY, prod TEXT, que TEXT, precio INTEGER, nombre TEXT, tel TEXT, wa TEXT, turno TEXT, estado TEXT DEFAULT 'apartado', cuenta TEXT, creado INTEGER)`,
   `CREATE TABLE IF NOT EXISTS inscriptos(id TEXT PRIMARY KEY, nombre TEXT, tel TEXT, wa TEXT, estado TEXT DEFAULT 'nuevo', cuenta TEXT, creado INTEGER)`,
   `CREATE TABLE IF NOT EXISTS resenas(id TEXT PRIMARY KEY, nombre TEXT, estrellas INTEGER, texto TEXT, publica INTEGER, visible INTEGER DEFAULT 0, cuenta TEXT, creado INTEGER)`,
