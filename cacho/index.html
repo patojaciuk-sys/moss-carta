@@ -20,7 +20,7 @@
 <link rel="preload" as="image" href="img/cacho-640.webp" imagesrcset="img/cacho-640.webp 640w, img/cacho.webp 904w" imagesizes="(min-width:900px) 63vw, 500px" fetchpriority="high">
 <link rel="manifest" href="app.webmanifest">
 <link rel="modulepreload" href="js/logica.js?v=6"><link rel="modulepreload" href="js/red.js?v=6">
-<link rel="stylesheet" href="js/estilo.css?v=7">
+<link rel="stylesheet" href="js/estilo.css?v=8">
 <style>
 html,body{overflow-x:clip}
 body{display:flex;flex-direction:column;min-height:100dvh;background:var(--hoja)}
@@ -108,7 +108,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .gente{margin-top:36px;padding-top:18px;border-top:1.5px solid #f3f7ff33;color:#e8d9f6;max-width:52ch}
 
 /* ---------- cortes ---------- */
-.cort{position:relative;background:var(--papel) url(img/cemento.webp) 0 0/420px;padding:54px 0 48px;overflow:hidden;overflow:clip}
+.cort{position:relative;background:var(--papel) url(img/cemento.webp?v=2) 0 0/420px;padding:54px 0 48px;overflow:hidden;overflow:clip}
 .cort::before,.mesa.cem::before{content:"";position:absolute;pointer-events:none;width:min(120vw,900px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#b67ce08c,#b67ce04d 55%,#b67ce000);right:-34%;top:-18%}
 .cort h2{position:relative;font-size:clamp(27px,7.6vw,64px)}
 .dibs{position:relative;display:flex;gap:4px;overflow-x:auto;margin-top:18px;padding:0 12px 6px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:12px}.dibs::-webkit-scrollbar{display:none}
@@ -172,7 +172,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .cab p{margin-top:6px;max-width:46ch;color:#dfe8e2}
 .mesa{position:relative;isolation:isolate;overflow:hidden;overflow:clip;min-height:calc(100dvh - 190px);padding:22px 0 calc(112px + var(--sab));box-shadow:inset 0 3px 0 #ffffffa6}
 .mesa>*{position:relative}
-.mesa.cem{background:var(--papel) url(img/cemento.webp) 0 0/420px}
+.mesa.cem{background:var(--papel) url(img/cemento.webp?v=2) 0 0/420px}
 .mesa.cem::before{z-index:-1;right:-46%;top:-240px}
 .mesa.cer{background:linear-gradient(180deg,#2a0a0580,#1a0603d9 70%),url(img/cerezo.webp) 50% 0/760px;box-shadow:inset 0 3px 0 #d9694a99}
 .mesa.neg{background:linear-gradient(180deg,#0e0b0e,#1c161d);box-shadow:inset 0 3px 0 #fff,inset 0 40px 60px -30px #cfe0ff59}
@@ -629,8 +629,8 @@ function pintarCuenta() {
     ${px.length ? "" : `<a class="bt r lleno" style="margin-top:14px" href="#reservar">${ico("cal")}Reservar turno</a>`}
     ${Y.antes.length ? `<h3 class="sec">Repetir un corte</h3><div class="ops">${Y.antes.filter((a, i, l) => l.findIndex(b => b.serv === a.serv && b.corte === a.corte) === i).slice(0, 3).map(a => `<button class="op" data-repetir="${a.id}"><span>${deCorte(a)}<br><small>${C.fecha(a.k).getDate()} de ${C.MESES[C.fecha(a.k).getMonth()]}</small></span><b style="text-decoration:underline">Repetir</b></button>`).join("")}</div>` : ""}
     ${Y.pedidos.length ? `<h3 class="sec">Apartado para vos</h3>${filasPedidos(Y.pedidos)}` : ""}${Y.curso ? `<h3 class="sec">Curso de barbería</h3><p>Estás anotado. Cacho te escribe por WhatsApp.</p>` : ""}</div>
-    <div>${t ? sellos(Math.min(Y.sellos, t.cada), t) : ""}${av === "si" ? `<button class="bt b2 lleno" style="margin-top:14px" data-avisos>${ico("campana")}Avisarme en este celular</button><p class="chico" style="margin-top:8px">El día antes de tu turno y si se libera un lugar.</p>` : ""}
-    <div class="dosln" style="margin-top:14px"><button class="ln" data-otro>Cerrar en este celular</button><button class="ln" data-borrar>Borrar mis datos</button></div></div></div>`;
+    <div>${t ? sellos(Math.min(Y.sellos, t.cada), t) : ""}${av === "si" ? `<button class="bt b2 lleno" style="margin-top:14px" data-avisos>${ico("campana")}Avisarme acá</button><p class="chico" style="margin-top:8px">El día antes de tu turno y si se libera un lugar.</p>` : ""}
+    <div class="dosln" style="margin-top:14px"><button class="ln" data-otro>Salir de mi cuenta</button><button class="ln" data-borrar>Borrar mis datos</button></div></div></div>`;
 }
 function hojaMiFijo(id) {
   const f = Y.fijos.find(x => x.id === id), ds = []; for (let k = f.desde > C.hoy() ? f.desde : C.hoy(); ds.length < 4; k = C.mas(k, 1)) if (C.fecha(k).getDay() === f.dow && (k > C.hoy() || f.m > C.minutos())) ds.push(k);
@@ -694,7 +694,7 @@ function hojaEspera(k) {
     const l = C.lugares(C.fecha(k).getDay()), ops = [["todo", "Cualquier hora"], ...(l.some(m => m < 780) && !(k === C.hoy() && C.minutos() > 700) ? [["manana", "Mañana"]] : []), ["tarde", "Tarde"]];
     abrir(`${cab(C.nombreDia(k))}<form class="ops" id="fe" novalidate style="gap:14px"><p>Si alguien cancela, te guardamos el lugar un rato para que lo tomes.</p><div class="ops" style="grid-template-columns:repeat(${ops.length},1fr)" role="radiogroup" aria-label="Cuándo podés">${ops.map(([i, n]) => `<button type="button" class="op" style="justify-content:center;padding:4px;text-align:center" role="radio" aria-checked="${i === st.fr}" data-fr="${i}">${n}</button>`).join("")}</div>${campos(v)}<p class="er g" hidden></p><button class="bt lleno">Avisame si se libera</button>${legal}</form>`);
     $$("[data-fr]", hoja).forEach(b => b.onclick = () => { st.fr = b.dataset.fr; $$("[data-fr]", hoja).forEach(x => x.setAttribute("aria-checked", x === b)); });
-    enviar($("#fe"), async w => { const r = await api("espera", { k, franja: st.fr, serv: st.serv, corte: st.corte, ...w }); setYo(w); await cargarY(); abrir(`${cab("Estás en la lista")}<div class="disp" style="font-size:clamp(34px,10.5vw,48px);line-height:1">${C.nombreDia(k)}<br>${r.espera.lugar === 1 ? "primero" : "puesto " + r.espera.lugar}</div><p>${av === "ya" ? "Si se libera un lugar, te llega un aviso a este celular." : av === "si" ? "Activá los avisos y te enterás al instante. Si no, Cacho te escribe por WhatsApp." : "Si se libera un lugar, Cacho te escribe por WhatsApp."}</p>${esPrueba}${btAvisos("Avisarme en este celular") || `<button class="bt lleno" data-cerrar>Entendido</button>`}`); });
+    enviar($("#fe"), async w => { const r = await api("espera", { k, franja: st.fr, serv: st.serv, corte: st.corte, ...w }); setYo(w); await cargarY(); abrir(`${cab("Estás en la lista")}<div class="disp" style="font-size:clamp(34px,10.5vw,48px);line-height:1">${C.nombreDia(k)}<br>${r.espera.lugar === 1 ? "primero" : "puesto " + r.espera.lugar}</div><p>${av === "ya" ? "Si se libera un lugar, te llega un aviso a este celular." : av === "si" ? "Activá los avisos y te enterás al instante. Si no, Cacho te escribe por WhatsApp." : "Si se libera un lugar, Cacho te escribe por WhatsApp."}</p>${esPrueba}${btAvisos("Avisarme acá") || `<button class="bt lleno" data-cerrar>Entendido</button>`}`); });
   }; dib();
 }
 function hojaFijo(m) {
@@ -732,7 +732,7 @@ async function anular(id) {
 async function tocarAvisos(b) {
   await conBoton(b, async () => {
     try { av = await pedirAvisos(); } catch (e) { return avisar(e.message); }
-    if (av === "ya") { b.remove(); avisar("Listo, te avisamos en este celular"); cargarY(); } else if (av === "bloqueado") { b.remove(); avisar("Tu navegador tiene los avisos bloqueados. Cacho te escribe por WhatsApp."); } else { b.remove(); avisar("Este navegador no permite avisos. Cacho te escribe por WhatsApp."); }
+    if (av === "ya") { b.remove(); avisar("Listo, te avisamos por acá"); cargarY(); } else if (av === "bloqueado") { b.remove(); avisar("Tu navegador tiene los avisos bloqueados. Cacho te escribe por WhatsApp."); } else { b.remove(); avisar("Este navegador no permite avisos. Cacho te escribe por WhatsApp."); }
   });
 }
 function seguro(b, t) { if (b.dataset.ok) return true; b.dataset.ok = 1; b.textContent = t; b.style.color = "var(--rojo)"; return false; }

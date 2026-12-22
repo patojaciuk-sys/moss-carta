@@ -10,11 +10,11 @@
 <link rel="icon" href="/img/icono.png"><link rel="apple-touch-icon" href="/img/icono.png"><link rel="manifest" href="/app.webmanifest">
 <link rel="preload" href="/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/js/logica.js?v=6"><link rel="modulepreload" href="/js/red.js?v=6">
-<link rel="stylesheet" href="/js/estilo.css?v=7">
+<link rel="stylesheet" href="/js/estilo.css?v=8">
 <style>
 body{min-height:100dvh}
 .pag{width:min(520px,100%);margin-inline:auto;padding:30px 20px calc(50px + var(--sab))}
-h1{font-size:clamp(44px,14vw,66px);line-height:1}
+h1{font-size:clamp(52px,17vw,84px);line-height:1}.eldia{display:block;font-size:clamp(27px,8.4vw,42px);line-height:1.1;margin-bottom:4px;white-space:nowrap}
 .q{font-weight:500;font-size:18px;margin-bottom:8px}
 .d{margin:14px 0 24px;font-size:17px}
 .a{display:grid;gap:10px}
@@ -54,22 +54,22 @@ const dos = (b, t) => { if (b.dataset.ok) return true; b.dataset.ok = 1; b.style
 function turno() {
   eligiendo = false;
   const t = T, dia = C.nombreDia(t.k);
-  if (!t.vivo) { m.innerHTML = `<p class="q">Este turno está cancelado</p><h1 class="disp" style="opacity:.45">${dia}<br>${C.hora(t.m)}</h1><div class="a" style="margin-top:26px">${t.paso ? "" : `<button class="bt lleno" id="vo">Me equivoqué, lo quiero de vuelta</button>`}<a class="bt b2 lleno" href="/#reservar">Pedir otro turno</a></div>`; al("#vo", async () => { await api("volver", { id: t.id }); t.vivo = true; turno(); avisar("Listo, sigue siendo tuyo"); }); return; }
+  if (!t.vivo) { m.innerHTML = `<p class="q">Este turno está cancelado</p><h1 class="disp" style="opacity:.45"><span class="eldia">${dia}</span>${C.hora(t.m)}</h1><div class="a" style="margin-top:26px">${t.paso ? "" : `<button class="bt lleno" id="vo">Me equivoqué, lo quiero de vuelta</button>`}<a class="bt b2 lleno" href="/#reservar">Pedir otro turno</a></div>`; al("#vo", async () => { await api("volver", { id: t.id }); t.vivo = true; turno(); avisar("Listo, sigue siendo tuyo"); }); return; }
   if (t.paso) return opinar();
-  m.innerHTML = `<p class="q">${C.esc(t.nombre)}, tu turno con Cacho</p><h1 class="disp">${dia}<br>${C.hora(t.m)}</h1><p class="d">${que(t)}, ${C.pesos(t.precio)} en el local.<br>Av. Belgrano 1525</p>
+  m.innerHTML = `<p class="q">${C.esc(t.nombre)}, tu turno con Cacho</p><h1 class="disp"><span class="eldia">${dia}</span>${C.hora(t.m)}</h1><p class="d">${que(t)}, ${C.pesos(t.precio)} en el local.<br>Av. Belgrano 1525</p>
     <div class="a">${t.conf ? `<p class="voy">${ico("ok")}Confirmado, te espera</p>` : `<button class="bt lleno" id="co">Sí, voy</button>`}
     <button class="bt b2 lleno" id="mo">Cambiar la hora</button>${av === "si" && yo().token ? `<button class="bt b2 lleno" id="av">${ico("campana")}Recordámelo el día antes</button>` : ""}
     <button class="ln" style="justify-self:center" id="ca">${t.tipo === "semana" ? "Esta semana no puedo ir" : "No puedo ir, cancelar"}</button></div>`;
   al("#co", async () => { await api("confirmar", { id: t.id }); t.conf = 1; turno(); });
   al("#mo", async () => { W = await api("web"); elegir(); });
-  al("#av", async b => { av = await pedirAvisos(); b.remove(); avisar(av === "ya" ? "Listo, te avisamos en este celular" : "Este navegador no permite avisos"); });
+  al("#av", async b => { av = await pedirAvisos(); b.remove(); avisar(av === "ya" ? "Listo, te avisamos por acá" : "Este navegador no permite avisos"); });
   al("#ca", async b => { if (!dos(b, "Tocá de nuevo para cancelar")) return; await api("cancelar", { id: t.id }); t.vivo = false; turno(); });
 }
 let dd = null, eligiendo = false;
 function elegir() {
   eligiendo = true;
   const ds = []; for (let i = 0; i < 21 && ds.length < 12; i++) { const k = C.mas(C.hoy(), i), n = C.libres(k).length; if (n) ds.push([k, n]); } if (!ds.some(d => d[0] === dd)) dd = (ds.find(d => d[0] === T.k) || ds[0] || [])[0];
-  m.innerHTML = `<h2 class="disp" style="font-size:34px">Elegí la hora nueva</h2>${dd ? `<div class="dias">${ds.map(([k, n]) => `<button class="dia" data-k="${k}" aria-pressed="${k === dd}">${C.nombreDia(k, 1)}<small>${n === 1 ? "1 libre" : n + " libres"}</small></button>`).join("")}</div><div class="horas num">${C.libres(dd).map(x => `<button data-m="${x}">${C.hora(x)}</button>`).join("")}</div>` : `<p class="d">No quedan horarios libres en estos días.</p>`}<div class="a"><button class="ln" style="justify-self:center" id="no">Dejar el que tengo</button></div>`;
+  m.innerHTML = `<h2 class="disp" style="font-size:34px">Elegí la hora nueva</h2>${dd ? `<div class="dias">${ds.map(([k, n]) => `<button class="eldia" data-k="${k}" aria-pressed="${k === dd}">${C.nombreDia(k, 1)}<small>${n === 1 ? "1 libre" : n + " libres"}</small></button>`).join("")}</div><div class="horas num">${C.libres(dd).map(x => `<button data-m="${x}">${C.hora(x)}</button>`).join("")}</div>` : `<p class="d">No quedan horarios libres en estos días.</p>`}<div class="a"><button class="ln" style="justify-self:center" id="no">Dejar el que tengo</button></div>`;
   const x = m.querySelector("[aria-pressed=true]"); if (x) x.scrollIntoView({ inline: "center", block: "nearest" });
   m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { dd = b.dataset.k; elegir(); }); $("#no").onclick = turno;
   m.querySelectorAll("[data-m]").forEach(b => b.onclick = () => conBoton(b, async () => { try { const r = await api("mover", { id: T.id, k: dd, m: +b.dataset.m }); history.replaceState(null, "", "/turno?c=" + r.turno.id); await abrir(r.turno.id); avisar("Listo, turno cambiado"); } catch (e) { avisar(e.message); if (e.st === 409) { W = await api("web"); elegir(); } } }));
@@ -87,7 +87,7 @@ function opinar() {
 function oferta(o) {
   if (!o.sigue) { m.innerHTML = `<h1 class="disp" style="font-size:42px">Ese lugar ya se ocupó</h1><p class="d">Era ${C.nombreDia(o.k).toLowerCase()} ${C.hora(o.m)}. Fijate si hay otro que te sirva.</p><div class="a"><a class="bt lleno" href="/#reservar">Ver horarios libres</a></div>`; return; }
   const h = new Date(o.vence - 108e5);
-  m.innerHTML = `<p class="q">${C.esc(o.nombre.split(" ")[0])}, se liberó un turno</p><h1 class="disp">${C.nombreDia(o.k)}<br>${C.hora(o.m)}</h1><p class="d">${C.servicio(o.serv).n} con Cacho. Te lo guardamos hasta las ${C.hora(h.getUTCHours() * 60 + h.getUTCMinutes())}.</p><div class="a"><button class="bt lleno" id="si">Lo quiero</button><button class="ln" style="justify-self:center" id="no">No me sirve</button></div>`;
+  m.innerHTML = `<p class="q">${C.esc(o.nombre.split(" ")[0])}, se liberó un turno</p><h1 class="disp"><span class="eldia">${C.nombreDia(o.k)}</span>${C.hora(o.m)}</h1><p class="d">${C.servicio(o.serv).n} con Cacho. Te lo guardamos hasta las ${C.hora(h.getUTCHours() * 60 + h.getUTCMinutes())}.</p><div class="a"><button class="bt lleno" id="si">Lo quiero</button><button class="ln" style="justify-self:center" id="no">No me sirve</button></div>`;
   al("#si", async () => { const r = await api("oferta", { id: o.id, si: 1 }); history.replaceState(null, "", "/turno?c=" + r.turno.id); await abrir(r.turno.id); avisar("Listo, el turno es tuyo"); });
   al("#no", async () => { await api("oferta", { id: o.id, si: 0 }); m.innerHTML = `<h1 class="disp" style="font-size:42px">Listo, se lo pasamos al siguiente</h1><div class="a" style="margin-top:24px"><a class="bt lleno" href="/#reservar">Ver otros horarios</a></div>`; });
 }
