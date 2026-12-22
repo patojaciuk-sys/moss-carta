@@ -56,7 +56,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .eninicio .barra .cta{height:var(--bar);margin:0;font-size:12.5px;font-weight:500;color:#d6cdbd!important}.eninicio .barra .cta::before{display:none}.eninicio .barra .cta .ico{width:24px;height:24px}
 
 /* inicio: entra entero en la pantalla */
-.hero{position:relative;margin-top:-58px;overflow:hidden;overflow:clip;isolation:isolate;min-height:calc(100svh - var(--bar) - var(--sab) - var(--tira,30px));--foto:clamp(214px,calc(100svh - 450px),440px);background:radial-gradient(90% 300px at 100% calc(var(--foto) + 150px),#8a5f1680,#8a5f1600),radial-gradient(80% 260px at 0 100%,#c8902a40,#c8902a00),#0a0806}
+.hero{position:relative;margin-top:-58px;overflow:hidden;overflow:clip;isolation:isolate;min-height:calc(100svh - var(--bar) - var(--sab) - var(--tira,30px));--foto:clamp(196px,calc(100svh - 508px),440px);background:radial-gradient(90% 300px at 100% calc(var(--foto) + 150px),#8a5f1680,#8a5f1600),radial-gradient(80% 260px at 0 100%,#c8902a40,#c8902a00),#0a0806}
 .portada{position:absolute;z-index:1;top:0;left:50%;width:min(100%,560px);height:var(--foto);transform:translateX(-50%);--cara:clamp(88px,calc(var(--foto)*.42),148px)}
 .panal{position:absolute;z-index:0;inset:0 0 auto;height:calc(var(--foto) + 60px);pointer-events:none;-webkit-mask:radial-gradient(62% 64% at 50% 58%,#0000003d 22%,#0000009e 52%,#0000 100%);mask:radial-gradient(62% 64% at 50% 58%,#0000003d 22%,#0000009e 52%,#0000 100%)}
 .panal::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 60%,#fdeebf,#e8bf5e 45%,#8a5f16);-webkit-mask:url(img/panal.svg) 50% 60%/88px;mask:url(img/panal.svg) 50% 60%/88px}
@@ -79,11 +79,11 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .hr b{font-family:Anybody,AnybodyR,sans-serif;font-style:italic;font-stretch:125%;font-weight:800;font-size:clamp(19px,5.6vw,23px);letter-spacing:-.02em}
 .hr:active{transform:scale(.96)}
 .pares{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pares a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:var(--r);background:#ffffff14;font-weight:600;font-size:15px;text-decoration:none;transition:transform .16s var(--out)}.pares a:active{transform:scale(.97)}
+.pares a,.pares button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:var(--r);background:#ffffff14;font-weight:600;font-size:15px;text-decoration:none;transition:transform .16s var(--out)}.pares button{grid-column:1/-1}.pares>:active{transform:scale(.97)}
 .pares .ico{color:var(--oro)}
 .mio{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 14px;border-radius:var(--r);background:#fbf8f1;color:var(--tinta);font-weight:600;font-size:16.5px;line-height:1.3;text-align:left;text-decoration:none;transition:transform .16s var(--out)}
 .mio:active{transform:scale(.985)}.mio small{display:block;font-weight:400;font-size:14px;color:#6b6250}.mio>.ico:last-child{margin-left:auto}#mio:empty{display:none}
-.hero:has(#mio:not(:empty)){--foto:clamp(196px,calc(100svh - 522px),400px)}
+.hero:has(#mio:not(:empty)){--foto:clamp(184px,calc(100svh - 580px),400px)}
 .esq{display:block;background:#ffffff14!important}
 .pie{background:#0a0806;color:var(--gris);font-size:13px;padding:2px 0 calc(var(--bar) + 12px + var(--sab))}
 .pie .cont{display:flex;flex-wrap:wrap;gap:0 18px}
@@ -220,7 +220,7 @@ window.__web=fetch("/api/web");window.__web.catch(function(){});
         <a class="bt r lleno" href="#reservar"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>Reservar turno</a>
         <p class="libre" id="libTxt">Estos están libres</p>
         <div class="tres" id="tres"></div>
-        <div class="pares"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Cacho+Barber%2C+Av.+Belgrano+1525%2C+Marcos+Ju%C3%A1rez"><svg class="ico" aria-hidden="true"><use href="#i-ir"/></svg>Cómo llegar</a><a target="_blank" rel="noopener" id="waLocal"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>WhatsApp</a></div>
+        <div class="pares"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Cacho+Barber%2C+Av.+Belgrano+1525%2C+Marcos+Ju%C3%A1rez"><svg class="ico" aria-hidden="true"><use href="#i-ir"/></svg>Cómo llegar</a><a target="_blank" rel="noopener" id="waLocal"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>Consultar</a><button id="compartir"><svg class="ico" aria-hidden="true"><use href="#i-comp"/></svg>Compartir este link</button></div>
       </div>
     </div>
     <footer class="pie"><div class="cont"><button data-cancelar="arrepentimiento">Botón de arrepentimiento</button><button data-cancelar="baja">Botón de baja</button><a href="legal.html">Términos y privacidad</a></div></footer>
@@ -310,6 +310,13 @@ function ir(v, primera) {
   if (v === "cuenta" && !primera) cargarY();
   pintar(); mirar();
 }
+/* compartir: abre el menú del celular; donde no existe (varios navegadores dentro de Instagram) copia el link */
+$("#compartir").onclick = async () => {
+  const url = location.origin + "/";
+  if (navigator.share) { try { return await navigator.share({ title: "Cacho Barber", text: "Sacá turno con Cacho Barber", url }); } catch (e) { if (e.name === "AbortError") return; } }
+  let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;opacity:0;font-size:16px"; document.body.append(t); t.select(); try { ok = document.execCommand("copy"); } catch (x) {} t.remove(); }
+  avisar(ok ? "Link copiado. Pegalo donde quieras." : "Copiá el link: " + url.replace(/^https?:|\//g, ""));
+};
 addEventListener("hashchange", () => { if (hoja.open) hoja.close(); ir(location.hash.slice(1)); });
 $("#atras").onclick = () => { if (ruta.length > 1) history.back(); else location.hash = "#inicio"; };
 addEventListener("pageshow", e => { if (e.persisted) todo(); });
