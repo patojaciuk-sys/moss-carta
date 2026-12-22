@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tu turno con Cacho</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0806">
+<link rel="icon" href="/img/icono.png"><link rel="apple-touch-icon" href="/img/icono.png"><link rel="manifest" href="/app.webmanifest">
+<link rel="preload" href="/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/js/logica.js?v=7"><link rel="modulepreload" href="/js/red.js?v=8">
+<link rel="stylesheet" href="/js/estilo.css?v=12">
+<style>
+body{min-height:100dvh;background:radial-gradient(80% 44% at 0 0,#c8902a73,#c8902a00),radial-gradient(80% 44% at 100% 100%,#8a5f1666,#8a5f1600),#0a0806}
+.pag{width:min(520px,100%);margin-inline:auto;padding:30px 20px calc(50px + var(--sab))}
+h1{font-size:clamp(52px,17vw,84px);line-height:1}.eldia{display:block;font-size:clamp(27px,8.4vw,42px);line-height:1.1;margin-bottom:4px;white-space:nowrap}
+.t2{font-size:clamp(23px,7.4vw,40px);line-height:1.08}
+.y2{display:block;font-size:.62em;line-height:1.1}.horas button small{display:block;font-weight:500;font-size:13px;line-height:1.1;color:#6b5a33}
+.q{font-weight:500;font-size:18px;margin-bottom:8px}
+.d{margin:14px 0 24px;font-size:17px}
+.a{display:grid;gap:10px}
+.voy{display:flex;align-items:center;gap:10px;min-height:60px;padding:0 18px;border-radius:14px;background:var(--suave);font-weight:600;font-size:18px}
+.dias{margin:18px -20px 0;padding-inline:20px}.horas{margin:16px 0 20px}
+.stars{display:flex;justify-content:space-between;max-width:340px;margin:18px 0}
+.stars button{width:60px;height:60px;display:grid;place-items:center;border-radius:50%;transition:transform .16s var(--out)}.stars button:active{transform:scale(.9)}
+.stars .ico{width:44px;height:44px;stroke-width:1.6}.stars .ll .ico{fill:var(--oro);color:var(--oro)}
+textarea{width:100%;min-height:110px;padding:14px 16px;font:400 17px/1.45 Poppins,sans-serif;color:inherit;background:#0a0806;border:2px solid #ffffff4d;border-radius:var(--r);resize:vertical}textarea:focus{border-color:var(--oroc);outline:0}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-weight:500}.ck input{width:26px;height:26px;flex:none;accent-color:#d9a441}
+.er{color:var(--rojo);font-weight:500}
+</style>
+</head>
+<body>
+%SPRITE%
+<div class="tira" id="tira"><span>Propuesta, no es la web oficial. Turnos de prueba.</span></div>
+<div class="top"><div class="arr"><button class="atr" id="atras" aria-label="Volver"><svg class="ico" aria-hidden="true"><use href="#i-izq"/></svg><span>Volver</span></button><a class="marca" href="/" aria-label="Cacho Barber, ir al inicio"><img src="/img/logo.svg" width="1190" height="282" alt="Cacho Barber"></a><a class="yo" href="/#cuenta"><svg class="ico" aria-hidden="true"><use href="#i-yo"/></svg>Mi cuenta</a></div></div>
+<div class="pag"><main id="m" aria-live="polite"><p class="q">Un segundo.</p></main></div>
+<div class="aviso" id="aviso" role="status"></div>
+<script type="module">
+%MOD%</script>
+</body>
+</html>

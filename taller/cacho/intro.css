@@ -1,0 +1,19 @@
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden}
+#intro.ya{opacity:0;transition:opacity .22s ease}
+#intro .ar,#intro .ab{position:absolute;inset:0 -7%;background:radial-gradient(70% 38% at 50% 50%,#3a2a0e,#0a0806 72%);will-change:transform}
+#intro .ar{clip-path:polygon(0 0,100% 0,100% 43%,0 57%);animation:iar .62s 1.72s cubic-bezier(.7,0,.2,1) forwards}
+#intro .ab{clip-path:polygon(0 56.9%,100% 42.9%,100% 100%,0 100%);animation:iab .62s 1.72s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes iar{to{transform:translate(-5%,-60%)}}@keyframes iab{to{transform:translate(5%,60%)}}
+#intro .lgo{position:absolute;left:50%;top:50%;width:min(74vw,420px);aspect-ratio:1190/282;translate:-50% -50%;will-change:transform;animation:vuela .7s 1.74s cubic-bezier(.6,0,.15,1) forwards}
+@keyframes vuela{to{transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--k,1))}}
+#intro svg{display:block;width:100%;height:auto;overflow:visible}
+#intro .l{opacity:0;transform:translateY(90px) rotate(7deg);transform-box:fill-box;transform-origin:0 100%;animation:il .5s calc(.1s + var(--i)*.075s) cubic-bezier(.2,.9,.3,1.15) forwards}
+#intro .nv{opacity:0;transform:rotate(-75deg);transform-box:fill-box;transform-origin:92% 60%;animation:il .55s .56s cubic-bezier(.2,.9,.25,1.2) forwards}
+@keyframes il{to{opacity:1;transform:none}}
+#intro .lgo i{position:absolute;inset:0 0 auto;aspect-ratio:1190/282;opacity:0;background:linear-gradient(105deg,#fdeebf,#e8bf5e 28%,#fff 42%,#e8bf5e 56%,#bb842c) 100% 0/260% 100%;-webkit-mask:url(img/logo.svg) 0 0/100% 100%;mask:url(img/logo.svg) 0 0/100% 100%;animation:ib .7s 1s ease-out forwards}
+@keyframes ib{0%{opacity:0;background-position:100% 0}25%{opacity:1}to{opacity:1;background-position:0 0}}
+#intro p{position:absolute;inset:calc(50% + min(9vw,50px) + 14px) 0 auto;margin:0;text-align:center;font-weight:500;font-size:clamp(13px,3.8vw,17px);color:#e9d9b4;opacity:0;animation:ip .4s .95s ease-out forwards,if .22s 1.6s ease forwards}@keyframes ip{to{opacity:1}}
+#intro b{position:absolute;left:-10%;top:50%;width:120%;height:3px;margin-top:-1px;background:linear-gradient(90deg,#fff0,#fdeebf 20%,#fff 50%,#e8bf5e 80%,#fff0);box-shadow:0 0 18px #e8bf5e;transform:rotate(calc(-1deg*var(--g,0)));clip-path:inset(-30px 100% -30px 0);animation:ic .2s 1.52s cubic-bezier(.5,0,.1,1) forwards,if .3s 1.76s ease forwards}
+@keyframes ic{to{clip-path:inset(-30px 0 -30px 0)}}@keyframes if{to{opacity:0}}
+/* en el panel ya abierto el logo se guarda en el círculo de la C */
+#intro.guarda .lgo{animation:vuela .7s 1.74s cubic-bezier(.6,0,.15,1) forwards,if .2s .5s ease forwards}

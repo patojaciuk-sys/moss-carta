@@ -1,0 +1,7 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); er=[]
+    for n,ini,perm in (('menú del celular',"navigator.share=async d=>{window.__s=d}",[]),('lo cierra sin compartir',"navigator.share=async()=>{throw new DOMException('x','AbortError')}",[]),('sin menú, copia',"delete Navigator.prototype.share;navigator.clipboard.writeText=async t=>{window.__c=t}",[]),('sin menú ni portapapeles',"delete Navigator.prototype.share;navigator.clipboard.writeText=async()=>{throw 0};document.execCommand=c=>{window.__c=document.activeElement.value;return true}",[]),('nada disponible',"delete Navigator.prototype.share;navigator.clipboard.writeText=async()=>{throw 0};document.execCommand=()=>false",[])):
+        g=b.new_context(viewport={'width':390,'height':745},is_mobile=True,has_touch=True).new_page(); g.on('pageerror',lambda e:er.append(str(e))); g.goto('http://localhost:8790/'); g.wait_for_function("!document.getElementById('intro')"); g.wait_for_timeout(300); g.evaluate("()=>{"+ini.replace('navigator.clipboard.writeText=',"if(!navigator.clipboard)Object.defineProperty(navigator,'clipboard',{value:{}});navigator.clipboard.writeText=")+"}"); g.tap('#compartir'); g.wait_for_timeout(400)
+        print(n,'|',g.evaluate("[window.__s||null,window.__c||null,document.querySelector('.aviso.si')?.textContent||null]"))
+    g=b.new_page(); g.goto('http://localhost:8790/'); print(g.locator('#waLocal').inner_text(), g.locator('#waLocal').get_attribute('href')[:60]); print(er); b.close()

@@ -1,0 +1,16 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':745},is_mobile=True,has_touch=True,locale='es-AR',timezone_id='America/Argentina/Cordoba'); g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)))
+    E=lambda:(g.url.split('8790')[1],g.evaluate("document.querySelector('#hoja').open"),g.evaluate('scrollY'),g.evaluate("document.querySelector('.v.on')?.id"))
+    W=lambda n=350:g.wait_for_timeout(n)
+    g.goto('http://localhost:8790/legal'); g.goto('http://localhost:8790/'); g.wait_for_function("!document.getElementById('intro')"); g.wait_for_selector('#tres button')
+    g.locator('#tres button').first.tap(); W(); print('abre',E()); g.go_back(); W(); print('atrás cierra',E())
+    g.locator('#tres button').first.tap(); W(); g.tap('.hoja .x'); W(); print('con la X',E()); g.locator('#tres button').first.tap(); W(); g.tap('.hoja .x'); W(); g.go_back(); g.wait_for_load_state(); print('después de cerrar con X, atrás sale a la anterior:',g.url)
+    g.goto('http://localhost:8790/#reservar'); g.wait_for_selector('#horas button'); g.locator('#horas .horas button').first.tap(); g.fill('[name=nombre]','Hist'); g.fill('[name=tel]','3472 555990'); g.tap('#ft .bt.lleno'); g.wait_for_selector('.cuando')
+    if g.locator('#af').count(): g.tap('#af'); W(); print('de la hoja a otra sección',E()); g.go_back(); W(500); print('atrás desde ahí',E())
+    q=c.new_page(); g=q; g.on('pageerror',lambda e:er.append(str(e))); g.goto('http://localhost:8790/agenda'); g.wait_for_selector('#entra form'); g.fill('[name=c]','una de prueba 7')
+    if g.locator('[name=d]').count(): g.fill('[name=d]','una de prueba 7')
+    E2=lambda:(g.url.split('8790')[1],g.evaluate("document.querySelector('#hoja').open"),g.evaluate('Math.round(scrollY)'),g.evaluate("document.querySelector('.v.on')?.id"))
+    g.tap('#entra button'); g.wait_for_selector('#lista .cel'); g.evaluate('scrollTo(0,500)'); W(); a=E2(); x=g.locator('.cel[data-t]').nth(6); x.tap(); W(); g.tap('.hoja .x'); W(); print('panel: no salta al cerrar',a[2],E2())
+    x.tap(); W(); g.go_back(); W(); print('panel atrás',E2()); g.tap('.barra [data-v=mas]'); g.tap('.menu [data-v=historia]'); g.wait_for_function("document.getElementById('histo')?.naturalWidth>0"); g.tap('#histo'); W(500); print('foto abierta',g.evaluate("document.getElementById('lupa').open"),E2()); g.go_back(); W(500); print('atrás cierra la foto',g.evaluate("document.getElementById('lupa').open"),E2()); g.go_back(); W(); print('atrás a Más',E2())
+    print('ERRORES',er); b.close()
