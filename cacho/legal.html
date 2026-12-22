@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c0b0d">
 <link rel="icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="js/estilo.css?v=4">
+<link rel="stylesheet" href="js/estilo.css?v=5">
 <style>
 .caja{width:min(720px,100%);margin-inline:auto;padding:16px 20px 60px}
 .arr{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
@@ -35,7 +35,8 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <ul>
     <li>El turno queda tomado cuando ves la pantalla con el día, la hora y el código.</li>
     <li>No se paga nada por la web. Pagás en el local.</li>
-    <li>Si no podés ir, cancelalo desde la web. Es gratis y el horario queda libre para otro.</li>
+    <li>Si no podés ir, cancelalo o cambiale la hora desde la web. Es gratis y el horario queda libre para otro.</li>
+    <li><b>Lista de espera:</b> si se libera un lugar, se le guarda al primero que lo pidió por el tiempo que dice el aviso. Si no lo toma, pasa al siguiente. Anotarse no asegura un turno.</li>
     <li>El corte de referencia que elijas es una guía. El resultado depende de tu pelo.</li>
   </ul>
 
@@ -45,6 +46,18 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <h2>Turno fijo</h2>
   <p>Es un lugar semanal, el mismo día y a la misma hora, con el precio que figura en la web. En el mes de tu cumpleaños tenés un corte sin cargo. No hay permanencia mínima ni se cobra por adelantado: pagás cada corte cuando vas y lo das de baja cuando quieras.</p>
 
+  <h2>Tarjeta de cortes</h2>
+  <p>Cada corte pagado suma un sello. La cantidad y el premio son los que se ven en Mi cuenta. No se cambia por plata y no vence mientras el beneficio siga activo. Si Cacho lo termina, te lo avisa en la web y te respeta el premio que ya hayas completado.</p>
+
+  <h2>Gorras y ropa</h2>
+  <p>Apartar un producto es gratis y no te obliga a comprarlo. Lo pagás y te lo llevás en el local. Lo soltás cuando quieras desde Mi cuenta.</p>
+
+  <h2>Curso</h2>
+  <p>Anotarte desde la web no tiene costo ni te compromete. El precio, los horarios y las condiciones te los da Cacho por WhatsApp antes de que pagues nada.</p>
+
+  <h2>Opiniones</h2>
+  <p>En la web se muestran algunas, elegidas por Cacho, de personas que se cortaron con él y aceptaron que se publiquen con su nombre. No se pagan ni se inventan. Las de Google están todas en Google.</p>
+
   <h2>Arrepentimiento y baja</h2>
   <p>Podés arrepentirte dentro de los 10 días de haber reservado, sin dar motivos y sin costo. El turno fijo se da de baja en el momento. En los dos casos te damos un código de constancia.</p>
   <div class="dos"><a class="bt b2" href="./?cancelar=arrepentimiento#inicio">Botón de arrepentimiento</a><a class="bt b2" href="./?cancelar=baja#inicio">Botón de baja de servicio</a></div>
@@ -53,14 +66,19 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <p>Se cuidan según la Ley 25.326 de Protección de los Datos Personales.</p>
   <ul>
     <li><b>Qué se pide:</b> tu nombre y tu WhatsApp. El mes de tu cumpleaños es opcional.</li>
-    <li><b>Para qué:</b> anotar el turno, avisarte si cambia algo y recordártelo. Si hace mucho que no venís, Cacho puede escribirte. Si no querés esos mensajes, se lo decís y no te escribe más.</li>
-    <li><b>Quién los ve:</b> solo Cacho. No se venden ni se comparten para publicidad.</li>
-    <li><b>En tu celular:</b> se guardan tu nombre y tu número para que no los escribas de nuevo. No hay cookies de publicidad ni rastreo.</li>
-    <li><b>Tus derechos:</b> podés pedir ver, corregir o borrar tus datos por WhatsApp, gratis.</li>
+    <li><b>Qué se guarda:</b> eso, tus turnos, los sellos de tu tarjeta, lo que apartes, si te anotaste al curso y tu opinión si la dejás.</li>
+    <li><b>Para qué:</b> anotar el turno, recordártelo y avisarte si cambia algo o se libera un lugar. Si hace mucho que no venís, Cacho puede escribirte. Si no querés esos mensajes, se lo decís y no te escribe más.</li>
+    <li><b>Quién los ve:</b> Cacho, con contraseña, y quien le mantiene la web. No se venden ni se comparten para publicidad.</li>
+    <li><b>Dónde están:</b> en servidores de Cloudflare, que pueden estar fuera de Argentina. Al reservar aceptás que se guarden ahí.</li>
+    <li><b>Avisos en el celular:</b> llegan solo si los activás. Los entrega el servicio de tu navegador (Google, Apple, Mozilla o Microsoft) y el contenido viaja cifrado. Los apagás desde los permisos del navegador.</li>
+    <li><b>Cuánto tiempo:</b> dos años desde cada turno. Después se borran solos.</li>
+    <li><b>En tu celular:</b> se guardan tu nombre, tu número y la llave de tu cuenta, para que no los escribas de nuevo. No hay cookies de publicidad ni rastreo.</li>
+    <li><b>Tus derechos:</b> podés ver y borrar todo desde <a href="./#cuenta">Mi cuenta</a>, o pedir por WhatsApp que se corrijan o se borren. Es gratis.</li>
     <li><b>Menores:</b> si tenés menos de 18, reservá con permiso de tu mamá, tu papá o quien te cuide.</li>
   </ul>
+
   <p class="chico" style="margin-top:14px">La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
-  <p id="demo"><b>Mientras esta web sea una propuesta,</b> lo que escribís queda guardado solo en tu teléfono o computadora y no le llega a nadie. <button class="ln" id="borrar" style="min-height:44px">Borrar lo que guardé en este dispositivo</button></p>
+  <p id="demo"><b>Mientras esta web sea una propuesta,</b> los turnos son de prueba. Lo que cargues se borra antes de que sea la oficial.</p>
 
   <h2>Fotos</h2>
   <p>Las fotos son de Cacho y de sus trabajos. Los cortes se muestran sin la cara de los clientes. Si aparecés en alguna y querés que se saque, escribile y se saca.</p>
@@ -69,12 +87,13 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <p>Primero escribile a Cacho. Si no se resuelve, podés reclamar en <a target="_blank" rel="noopener" href="https://www.argentina.gob.ar/iniciar-un-reclamo-ante-defensa-de-las-y-los-consumidores">Defensa de las y los Consumidores. Para reclamos ingrese aquí</a>.</p>
 </div>
 <div class="aviso" id="aviso" role="status"></div>
-<script src="js/turnos.js?v=4"></script>
-<script>
-document.getElementById("hs").textContent = Cacho.textoHorario();
-document.getElementById("wa").href = Cacho.waLink(Cacho.TEL, "Hola Cacho! Tengo una consulta sobre mis datos o mi turno.");
-if (Cacho.OFICIAL) { document.getElementById("tira").remove(); document.getElementById("demo").remove(); }
-else document.getElementById("borrar").onclick = () => { try { localStorage.removeItem("cacho_yo"); for (const k of ["cacho_v3", "cacho_v4", "cacho_his"]) localStorage.removeItem(k); sessionStorage.removeItem("cacho_intro"); } catch (e) {} const a = document.getElementById("aviso"); a.textContent = "Listo, borrado"; a.classList.add("si"); setTimeout(() => a.classList.remove("si"), 2500); };
+<script type="module">
+import { crear } from "./js/logica.js?v=5";
+let s = {}; try { s = JSON.parse(localStorage.getItem("cacho_web")) || {}; } catch (e) {}
+const C = crear(() => s), h = document.getElementById("hs"); h.textContent = C.textoHorario();
+fetch("/api/web").then(r => r.json()).then(n => { s = n; h.textContent = C.textoHorario(); }).catch(() => {});
+document.getElementById("wa").href = C.waLink(C.TEL, "Hola Cacho! Tengo una consulta sobre mis datos o mi turno.");
+if (C.OFICIAL) { document.getElementById("tira").remove(); document.getElementById("demo").remove(); }
 </script>
 </body>
 </html>

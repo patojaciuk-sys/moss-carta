@@ -1,0 +1,8 @@
+name = "cachobarber"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cacho-db"
+database_id = "1a86090f-c82d-4999-8ba1-b2fc23e5b402"

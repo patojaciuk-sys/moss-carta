@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0b0d">
 <meta property="og:title" content="Cacho Barber | Reservá tu turno">
-<meta property="og:description" content="Propuesta de web nueva. Los turnos son de prueba.">
+<meta property="og:description" content="Elegí día y hora en segundos. Av. Belgrano 1525, Marcos Juárez.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:url" content="https://cachobarber.pages.dev/">
@@ -17,7 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icono.png"><link rel="apple-touch-icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="js/estilo.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="modulepreload" href="js/logica.js?v=5"><link rel="modulepreload" href="js/red.js?v=5">
+<link rel="stylesheet" href="js/estilo.css?v=5">
 <style>
 html,body{height:100%;overflow-x:clip}
 body{display:flex;flex-direction:column;min-height:100dvh}
@@ -57,7 +59,7 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
 .barra .cta .ico{width:27px;height:27px}
 
 /* inicio */
-#v-inicio.on{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;padding-top:4px}
+#v-inicio.on{display:grid;grid-template-columns:minmax(0,1fr);padding-top:4px}
 .retrato{position:relative;margin:0 -20px;height:clamp(196px,26dvh,330px);overflow:hidden}
 .retrato::before{content:"";position:absolute;left:8%;right:-6%;top:-6%;bottom:-20%;background:radial-gradient(closest-side,#c078e2d9,#c98fe685 45%,#c98fe600)}
 .retrato img{position:absolute;left:0;bottom:0;height:100%;-webkit-mask:linear-gradient(#000 80%,transparent 99%);mask:linear-gradient(#000 80%,transparent 99%);width:auto;aspect-ratio:1488/966;max-width:none}
@@ -156,6 +158,32 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
 .dato{margin-top:14px;font-size:17px}
 .acc{display:grid;gap:12px;margin-top:20px}
 
+header .yo{flex:none;width:50px;height:50px;margin:0 -8px 0 -8px;display:grid;place-items:center;border:2px solid var(--tinta);border-radius:50%;background:var(--blanco);transition:transform .16s var(--out)}
+header .yo:active{transform:scale(.94)}header .yo[aria-current=page]{background:var(--tinta);color:#fff}
+.mio{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;margin-bottom:10px;padding:8px 14px;border-radius:var(--r);background:var(--tinta);color:#fff;font-weight:600;font-size:17px;line-height:1.3;text-align:left;text-decoration:none;transition:transform .16s var(--out)}
+.mio:active{transform:scale(.985)}.mio small{display:block;font-weight:400;font-size:14px;color:#d8d4dc}.mio>.ico:last-child{margin-left:auto}
+.esq{display:block;border-color:#0c0b0d1f!important;background:#fbfafb80!important}
+.caja{margin-top:18px;padding:16px;border-radius:16px;background:var(--lilac)}.caja h3{font:600 18px/1.3 Poppins,sans-serif;letter-spacing:0}.caja .bt{margin-top:12px}
+.sec{font:600 17px/1.3 Poppins,sans-serif;letter-spacing:0;margin:24px 0 8px}
+.vende{margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr);border-radius:18px;overflow:hidden;background:var(--blanco);border:2px solid var(--tinta)}
+.vende img{width:100%;height:auto;aspect-ratio:600/330;object-fit:cover;object-position:50% 78%}.vende div{padding:14px 16px 16px;display:grid;gap:8px}.vende h2{font-size:26px}
+.opi{margin-top:26px}.opi:empty{display:none}.opi h2{font-size:26px;margin-bottom:10px}.opi>div{display:flex;gap:10px;overflow-x:auto;margin-inline:-20px;padding:0 20px 8px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:20px}
+.res{flex:none;width:min(280px,78vw);scroll-snap-align:start;padding:14px 16px;border-radius:16px;background:var(--blanco);border:2px solid #0c0b0d2e;display:grid;gap:8px;align-content:start}.res figcaption{font-weight:600}
+.est{display:flex;gap:2px}.est .ico{width:19px;height:19px}.est .ll{fill:var(--tinta)}
+.prods{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;margin-top:18px}
+.prod{display:grid;gap:2px;align-content:start;grid-template-rows:auto auto 1fr}.prod h3{font:600 16px/1.3 Poppins,sans-serif;letter-spacing:0;margin-top:8px}.prod p{display:flex;gap:8px;align-items:baseline}.prod small{color:var(--gris)}.prod .bt{min-height:50px;font-size:16.5px;padding:0 10px;margin-top:8px}
+.prod>img,.dib{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;background:var(--lilac)}.dib{display:grid;place-items:center}.dib .ico{width:46%;height:46%;stroke-width:1.1}
+.mini{display:flex;gap:10px;overflow-x:auto;margin-inline:-22px;padding:0 22px 4px;scrollbar-width:none}.mini button{flex:none;width:118px;text-align:left;font-size:14px;line-height:1.3;display:grid;gap:3px;align-content:start}.mini img,.mini .dib{width:118px;height:118px;border-radius:14px;object-fit:cover}.mini b{font-weight:600}.mini .ya{font-weight:600;color:var(--gris)}
+.dosln{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}
+.ficha+.chico{margin:-4px 0 12px}.ficha{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:18px 0 14px}.ficha div{padding:12px 14px;border-radius:var(--r);background:var(--blanco);border:2px solid #0c0b0d2e}.ficha dt{font-size:14px;color:var(--gris)}.ficha dd{font-weight:600;font-size:17px;line-height:1.3}
+.tarj{margin-top:22px;padding:18px;border-radius:20px;background:var(--tinta);color:#fff;display:grid;gap:14px}
+.tarj-c{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.tarj .disp{font-size:25px}.tarj p{color:#d8d4dc}
+.tarj ol{list-style:none;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:9px}
+.tarj li{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid #ffffff52;color:#ffffff8c}.tarj li .ico{width:44%;height:44%}
+.tarj li.ya{background:var(--lila);border-color:var(--lila);color:var(--tinta)}.tarj li:last-child{border-style:dashed;border-color:var(--lila);color:var(--lila)}.tarj li.ya:last-child{border-style:solid;color:var(--tinta)}
+a.op{text-decoration:none;color:inherit}.op>.ico:last-child{margin-left:auto}.op b+.ico{margin-left:0}
+.bt[aria-busy=true]{cursor:progress}
+
 @media (max-width:350px){.barra a{font-size:11px}}
 @media (max-width:374px){.hr b{font-size:20px}.bt{font-size:17px;padding:0 20px}}
 @media (min-width:700px) and (max-width:899px){main,header{width:min(680px,100%)}.gal{grid-template-columns:repeat(3,1fr)}}
@@ -163,21 +191,25 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
   .barra{display:none}
   header{padding:22px 40px 0}header .marca img{width:176px}
   header nav{display:flex;align-items:center;gap:4px;margin-left:12px}
-  header nav a{white-space:nowrap;font-weight:500;font-size:16.5px;min-height:48px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none}
+  header nav a{white-space:nowrap;font-weight:500;font-size:16.5px;min-height:48px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none}
   header nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px}
   header nav a.bt{color:#fff;min-height:52px;padding:0 28px;margin-left:12px;text-decoration:none!important}
   @media (hover:hover){header nav a:not(.bt):hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px}}
   main{padding:0 40px 40px}
   .v{padding-top:40px}
-  #v-inicio.on{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);grid-template-rows:1fr auto auto 1fr auto auto;column-gap:36px;padding-top:0}
+  #v-inicio.on{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);grid-template-rows:1fr auto auto 1fr auto auto auto auto;column-gap:36px;padding-top:0}
   .retrato{grid-column:2;grid-row:1/6;margin:0 -40px 0 0;height:auto;min-height:560px;overflow:visible}
   .retrato::before{left:-10%;right:-4%;top:4%;bottom:4%}
   .retrato img{height:auto;width:min(720px,112%);left:-9%;bottom:auto;top:50%;transform:translateY(-52%);-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
   .muelle{right:72px;top:calc(50% - 175px);width:108px;height:250px}
-  #v-inicio h1{grid-row:2;margin:0;font-size:clamp(42px,3.95vw,60px);font-stretch:150%;letter-spacing:-.025em}#v-inicio h1 span{white-space:nowrap}#v-inicio h1 .d{display:inline}
+  #v-inicio h1{grid-row:2;margin:34px 0 0;font-size:clamp(42px,3.95vw,60px);font-stretch:150%;letter-spacing:-.025em}#v-inicio h1 span{white-space:nowrap}#v-inicio h1 .d{display:inline}
   .libres{grid-row:3;margin-top:30px;max-width:540px}
   .par{grid-template-columns:1.15fr 1fr;gap:6px}.tres{min-height:92px}.hr{min-height:92px;font-size:16px}.hr b{font-size:29px}
   #v-inicio .pie{grid-row:5}.fila{grid-row:6;grid-column:1/-1;margin-top:30px}.fila h2{font-size:38px;margin-bottom:16px}.fila div{margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:16px}.fila button{width:auto}
+  .vende{grid-row:7;grid-column:1/-1;margin-top:40px;grid-template-columns:1.2fr 1fr}.vende img{height:100%;max-height:300px;aspect-ratio:auto}.vende div{align-content:center;padding:26px 34px;gap:12px}.vende h2{font-size:38px}
+  .opi{grid-row:8;grid-column:1/-1}.opi h2{font-size:38px}.opi>div{margin:0;padding:0 0 8px}
+  .prods{grid-template-columns:repeat(4,1fr);gap:28px 20px}.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:start}.tarj{margin-top:8px}
+  .mio{min-height:70px}
   .gale{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow:visible}.gale img{width:100%;height:auto;aspect-ratio:4/5}.gale img:first-child{width:100%;grid-column:1/-1;aspect-ratio:16/11}
   #v-fijo .dos>div:first-child{display:flex;flex-direction:column}.conf{display:contents}.conf h2{font-size:clamp(34px,3.3vw,46px)}.conf img{order:9;width:100%;height:240px;object-position:50% 62%}
   .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:start}
@@ -189,15 +221,16 @@ main{flex:1;display:grid;width:min(1240px,100%);margin-inline:auto;padding:0 20p
   .acc{max-width:360px}
   .aviso{bottom:32px}
 }
-@media (min-width:900px) and (max-width:1149px){header .abre{display:none}.par .bt{padding:0 10px;font-size:16.5px}}
+@media (min-width:900px) and (max-width:1149px){header .abre{display:none}header .yo{margin-left:auto}header nav a{padding:0 9px;font-size:16px}.par .bt{padding:0 10px;font-size:16.5px}}
 </style>
 <script>
+window.__web=fetch("/api/web");window.__web.catch(function(){});
 (function(){var d=document.documentElement,q=location.search;try{var h=location.hash;
-if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessionStorage.getItem("cacho_intro")&&!matchMedia("(prefers-reduced-motion:reduce)").matches)))d.classList.add("intro")}catch(e){}})();
+if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessionStorage.getItem("cacho_intro")&&!matchMedia("(prefers-reduced-motion:reduce)").matches))){d.classList.add("intro");setTimeout(function(){if(!document.body.classList.contains("entro")&&!window.x3d){d.classList.remove("intro");document.body.classList.add("entro")}},9000)}}catch(e){}})();
 </script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-tijera" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="i-fijo" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-msj" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol><symbol id="i-ir" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /></symbol><symbol id="i-foto" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-fuera" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5" /> <path d="M2 21a8 8 0 0 1 11.531-7.18" /> <path d="m21.5 16.5-5 5" /> <circle cx="10" cy="8" r="5" /></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-candado" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-plata" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-aj" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-tijera" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol><symbol id="i-fijo" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-msj" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol><symbol id="i-ir" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /></symbol><symbol id="i-foto" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-fuera" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5" /> <path d="M2 21a8 8 0 0 1 11.531-7.18" /> <path d="m21.5 16.5-5 5" /> <circle cx="10" cy="8" r="5" /></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-candado" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-plata" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-aj" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-yo" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /></symbol><symbol id="i-campana" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M22 8c0-2.3-.8-4.3-2-6" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /> <path d="M4 2C2.8 3.7 2 5.7 2 8" /></symbol><symbol id="i-estrella" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-bolsa" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" /></symbol><symbol id="i-remera" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23" /></symbol><symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></symbol><symbol id="i-regalo" viewBox="0 0 24 24"><path d="M12 7v14" /> <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /> <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" /> <rect x="3" y="7" width="18" height="4" rx="1" /></symbol><symbol id="i-salir" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol><symbol id="i-hist" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol><symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol><symbol id="i-curso" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol><symbol id="i-comp" viewBox="0 0 24 24"><path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-gorra" viewBox="0 0 24 24"><path d="M3 15.5v-2a8 8 0 0 1 16 0v1"/><path d="M3 15.5c3-1.6 8-2 12-1.2 3.4.7 6.2 2 6.9 3 .5.9-.6 1.6-1.8 1.3C14.600 17.200 8 16.600 3 18z"/><path d="M11 5.500V4"/><path d="M11 5.500c2.200 1.900 3.200 5 3.200 8.500"/></symbol></svg>
 <a class="salto" href="#reservar">Ir a reservar</a>
 <div class="velo" id="velo"></div>
 <canvas id="pelo" aria-hidden="true"></canvas>
@@ -207,9 +240,10 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
 <header>
   <a class="marca" href="#inicio" aria-label="Cacho Barber, ir al inicio"><img src="img/logo.svg" width="1190" height="282" alt="Cacho Barber"></a>
   <nav aria-label="Secciones">
-    <a href="#cortes">Cortes</a><a href="#fijo">Turno fijo</a><a href="#curso">Curso</a><a href="#local">El local</a><a class="bt" href="#reservar">Reservar turno</a>
+    <a href="#cortes">Cortes</a><a href="#fijo">Turno fijo</a><a href="#tienda">Tienda</a><a href="#curso">Curso</a><a href="#local">El local</a><a class="bt" href="#reservar">Reservar turno</a>
   </nav>
   <p class="abre" id="abre"></p>
+  <a class="yo" href="#cuenta" aria-label="Mi cuenta"><svg class="ico" aria-hidden="true"><use href="#i-yo"/></svg></a>
 </header>
 
 <main id="main">
@@ -220,14 +254,17 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
     </div>
     <h1><span>Más que <br class="d">un corte,</span> <span>un estilo <br class="d">de vida</span></h1>
     <div class="libres">
+      <div id="mio"></div>
       <p id="libTxt"></p>
       <div class="tres" id="tres"></div>
       <div class="par"><a class="bt lleno" href="#reservar">Ver todos los horarios</a><a class="bt b2 lleno" href="#fijo">Quiero un turno fijo</a></div>
       <div class="his" id="his" aria-label="Historias"></div>
     </div>
     <div class="fila"><h2>Cortes de Cacho</h2><div id="fila"></div></div>
+    <section class="vende" id="vende" hidden><img src="img/estante.webp" width="600" height="410" alt="Gorras y máquinas en el estante de la barbería" loading="lazy"><div><h2>Gorras y ropa</h2><p>Apartalas acá, las pagás cuando venís.</p><a class="bt b2 lleno" href="#tienda">Ver qué hay</a></div></section>
+    <section class="opi" id="opi" aria-label="Opiniones"></section>
     <div class="pie">
-      <a href="#curso">Curso de barbería</a><button data-cancelar="arrepentimiento">Botón de arrepentimiento</button><button data-cancelar="baja">Botón de baja de servicio</button><a href="legal.html">Términos y privacidad</a>
+      <a href="#cuenta">Mi cuenta</a><a href="#curso">Curso de barbería</a><button data-cancelar="arrepentimiento">Botón de arrepentimiento</button><button data-cancelar="baja">Botón de baja de servicio</button><a href="legal.html">Términos y privacidad</a>
     </div>
   </section>
 
@@ -252,11 +289,21 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
     </div>
   </section>
 
+  <section class="v" id="v-tienda" data-v="tienda">
+    <h2>Gorras y ropa</h2>
+    <p class="baj">Tocá Apartar y te lo guarda Cacho. Pagás en el local.</p>
+    <div id="apart"></div>
+    <div class="prods" id="prods"></div>
+  </section>
+
+  <section class="v" id="v-cuenta" data-v="cuenta"><div id="cta"></div></section>
+
   <section class="v" id="v-curso" data-v="curso">
     <div class="dos">
       <div><h2>Aprendé barbería, uno a uno</h2>
         <p class="dato">Dos meses de clases con Cacho, en su barbería. Desde cero: técnicas, estilos, manejo de máquinas y cómo conseguir clientes.</p>
-        <div class="acc"><a class="bt lleno" target="_blank" rel="noopener" id="waCurso"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>Preguntar por un cupo</a></div></div>
+        <div id="cursoD"></div>
+        <a class="bt b2 lleno" style="margin-top:10px" target="_blank" rel="noopener" id="waCurso"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>Hacerle una pregunta</a></div>
       <img class="foto" src="img/cacho2.webp" width="1400" height="990" alt="Cacho en su barbería" loading="lazy">
     </div>
   </section>
@@ -268,7 +315,7 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
         <p class="dato">Marcos Juárez, Córdoba. <span id="hs"></span> Tenés Play 5 y música para la espera.</p>
         <div class="acc"><a class="bt lleno" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Cacho+Barber%2C+Av.+Belgrano+1525%2C+Marcos+Ju%C3%A1rez"><svg class="ico" aria-hidden="true"><use href="#i-ir"/></svg>Cómo llegar</a>
         <a class="bt b2 lleno" target="_blank" rel="noopener" id="waLocal"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>WhatsApp</a>
-        <a class="ln" style="justify-self:center" href="#curso">Curso de barbería uno a uno</a></div></div>
+        <a class="ln" style="justify-self:center" target="_blank" rel="noopener" id="gg">Opiniones en Google</a></div></div>
     </div>
   </section>
 </main>
@@ -284,52 +331,87 @@ if(q.indexOf("cancelar")<0&&(q.indexOf("intro")>-1||(!(h&&h!=="#inicio")&&!sessi
 <dialog id="visor" aria-label="Historias"></dialog>
 <div class="aviso" id="aviso" role="status"></div>
 
-<script src="js/turnos.js"></script>
-<script>
-const $ = (s, r = document) => r.querySelector(s), C = Cacho, $$ = (s, r = document) => [...r.querySelectorAll(s)];
+<script type="module">
+import { crear } from "./js/logica.js?v=5";
+import { yo, setYo, guardado, guardar, api, estadoAvisos, pedirAvisos, conBoton } from "./js/red.js?v=5";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NADA = { turnos: [], fijos: [], ocup: {}, fijoLibre: {}, productos: [], resenas: [], tarjeta: {}, curso: {} };
+let S = guardado("cacho_web"), Y = yo().token ? guardado("cacho_cuenta") : null, av = "no", fallo = false;
+const C = crear(() => S || NADA); if (S && S.v.split("|")[1] !== C.hoy()) S = null;
 const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const MI = "cacho_yo";
-const yo = () => { try { return JSON.parse(localStorage.getItem(MI)) || {}; } catch (e) { return {}; } };
-const setYo = o => { try { localStorage.setItem(MI, JSON.stringify({ ...yo(), ...o })); } catch (e) {} };
-const st = { serv: yo().serv || "corte", k: null, corte: null, dow: null };
-function avisar(t) { const a = $("#aviso"); a.textContent = t; a.classList.add("si"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("si"), 3200); }
+const st = { serv: yo().serv || "corte", k: null, corte: null, dow: null, fr: "todo" };
+const aviso = $("#aviso");
+function avisar(t) { (hoja.open ? hoja : document.body).append(aviso); aviso.textContent = t; aviso.offsetWidth; aviso.classList.add("si"); clearTimeout(avisar.t); avisar.t = setTimeout(() => aviso.classList.remove("si"), 3600); }
+
+/* ---------- datos del servidor ---------- */
+async function cargar(q) {
+  try { const n = await (q || api("web" + (S ? "?v=" + encodeURIComponent(S.v) : ""))); fallo = false; if (n) { S = n; guardar("cacho_web", n); } } catch (e) { fallo = !S; }
+  if (!hoja.open) pintar();
+}
+async function cargarY() {
+  if (!yo().token) return; try { Y = await api("cuenta"); guardar("cacho_cuenta", Y); } catch (e) { if (e.st === 401) { Y = null; setYo({ token: null }); guardar("cacho_cuenta", null); } }
+  if (!hoja.open) pintar();
+}
+const todo = () => Promise.all([cargar(), cargarY()]);
 
 /* ---------- secciones ---------- */
-const ORDEN = ["inicio", "cortes", "reservar", "fijo", "curso", "local"];
+const ORDEN = ["inicio", "cortes", "reservar", "fijo", "tienda", "curso", "local", "cuenta"];
 let actual = "inicio", tresD = null;
 function ir(v, primera) {
   if (!ORDEN.includes(v)) v = "inicio";
   const atras = ORDEN.indexOf(v) < ORDEN.indexOf(actual); actual = v;
   $$("[data-v]").forEach(s => { s.classList.toggle("on", s.dataset.v === v); s.classList.toggle("atras", atras); });
-  $$(".barra a, header nav a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $$(".barra a, header a[href^='#']:not(.marca)").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (tresD) tresD.ver(v === "inicio");
   if (!primera) scrollTo(0, 0);
+  if (v === "cuenta" && !primera) cargarY();
   pintar();
 }
 addEventListener("hashchange", () => ir(location.hash.slice(1)));
 
 /* ---------- inicio ---------- */
-function pintarInicio() {
-  const p = C.proximos(3), y = yo();
-  $("#libTxt").innerHTML = (y.nombre ? `${C.esc(y.nombre.split(" ")[0])}, estos están libres` : "Estos turnos están libres") + `<svg class="flecha" viewBox="0 0 54 30" aria-hidden="true"><path d="M3 6C18 1 38 4 44 24M34 18l10 7 6-11"/></svg>`;
-  $("#tres").innerHTML = p.map(t => `<button class="hr" data-t="${t.k}|${t.m}"><span>${C.nombreDia(t.k, 1)}</span><b class="num">${C.hora(t.m)}</b></button>`).join("");
+const vale = t => t.k > C.hoy() || (t.k === C.hoy() && t.m + 30 > C.minutos());
+const deCorte = t => t.serv === "corte" && t.corte ? C.CORTES[t.corte] : C.servicio(t.serv).n + (t.corte ? ", " + C.CORTES[t.corte].toLowerCase() : "");
+/* mismo servicio, mismo día de la semana y la hora más parecida que haya libre */
+function igual(u) {
+  const dow = C.fecha(u.k).getDay(), cerca = l => l.reduce((a, b) => Math.abs(b - u.m) < Math.abs(a - u.m) ? b : a), ds = [];
+  for (let i = 0; i < 22; i++) { const k = C.mas(C.hoy(), i), l = C.libres(k); if (l.length) ds.push({ k, m: cerca(l) }); }
+  return ds.find(d => C.fecha(d.k).getDay() === dow) || ds[0] || null;
 }
+function pintarInicio() {
+  const y = yo(), of = Y && Y.ofertas[0], p = Y && Y.prox.find(vale), u = Y && !p && Y.antes[0], r = S && u && igual(u);
+  $("#mio").innerHTML = of ? `<a class="mio" href="/turno?o=${of.id}">${ico("campana")}<span>Se liberó ${C.nombreDia(of.k).toLowerCase()} ${C.hora(of.m)}<small>Tocá para quedártelo</small></span>${ico("der")}</a>`
+    : p ? `<a class="mio" href="/turno?c=${p.id}">${ico("cal")}<span>Tu turno: ${C.nombreDia(p.k).toLowerCase()} ${C.hora(p.m)}<small>${p.conf ? "Confirmado" : deCorte(p)}</small></span>${ico("der")}</a>`
+    : r ? `<button class="mio" data-repetir="${u.id}">${ico("deshacer")}<span>Repetir tu último corte<small>${deCorte(u)}, ${C.nombreDia(r.k).toLowerCase()} ${C.hora(r.m)}</small></span>${ico("der")}</button>` : "";
+  $("#libTxt").innerHTML = fallo ? "No pudimos cargar los horarios." : (y.nombre ? `${C.esc(y.nombre.split(" ")[0])}, estos están libres` : "Estos turnos están libres") + `<svg class="flecha" viewBox="0 0 54 30" aria-hidden="true"><path d="M3 6C18 1 38 4 44 24M34 18l10 7 6-11"/></svg>`;
+  $("#tres").innerHTML = fallo ? `<button class="bt lleno" style="grid-column:1/-1" data-otravez>Probar de nuevo</button>` : S ? C.proximos(3).map(t => `<button class="hr" data-t="${t.k}|${t.m}"><span>${C.nombreDia(t.k, 1)}</span><b class="num">${C.hora(t.m)}</b></button>`).join("") : `<i class="hr esq"></i>`.repeat(3);
+  $("#vende").hidden = !(S && S.productos.length);
+  $("#opi").innerHTML = S && S.resenas.length ? `<h2>Lo que dicen</h2><div>${S.resenas.map(o => `<figure class="res">${estrellas(o.estrellas)}${o.texto ? `<blockquote>${C.esc(o.texto)}</blockquote>` : ""}<figcaption>${C.esc(o.nombre)}</figcaption></figure>`).join("")}</div><p class="chico">Las elige Cacho entre las que dejan sus clientes. <a href="${GOOGLE}" target="_blank" rel="noopener">Todas las opiniones, en Google</a>.</p>` : "";
+}
+const GOOGLE = "https://www.google.com/maps/search/?api=1&query=CACHO%20BARBER%20Marcos%20Ju%C3%A1rez&query_place_id=ChIJBa2vYwB_yZUR0Qe1z-NuvCA";
+const estrellas = n => `<span class="est" role="img" aria-label="${n} de 5">${[1, 2, 3, 4, 5].map(i => `<svg class="ico ${i <= n ? "ll" : ""}" aria-hidden="true"><use href="#i-estrella"/></svg>`).join("")}</span>`;
 function pintarAbre() {
   const a = C.ahora(), hr = m => m % 60 ? C.hora(m) : m / 60, n = a.k && C.nombreDia(a.k);
   $("#abre").innerHTML = a.ab ? `Abierto<br>hasta las ${hr(a.m)}` : a.k ? `Cerrado<br>abre ${n === "Hoy" ? "hoy" : n === "Mañana" ? "mañana" : "el " + n.toLowerCase()} a las ${hr(a.m)}` : "Cerrado";
 }
 
 /* ---------- reservar ---------- */
+const FRANJAS = [["Mañana", m => m < 780], ["Tarde", m => m >= 780 && m < 1140], ["Noche", m => m >= 1140]];
+/* día completo en el que todavía se puede esperar un lugar */
+const espera = k => !C.cierra(k) && C.lugares(C.fecha(k).getDay()).some(m => k > C.hoy() || m > C.minutos() + 60);
 function pintarReservar() {
   $("#serv").innerHTML = C.SERV.map(s => `<button class="op" role="radio" aria-checked="${s.id === st.serv}" data-serv="${s.id}"><img src="img/s-${s.id}.webp" width="280" height="336" alt=""><span>${s.n}${s.d ? ` <small>${s.d}</small>` : ""}</span><b class="num">${C.pesos(C.precio(s.id))}</b></button>`).join("");
   $("#quiero").innerHTML = st.corte ? `<div class="quiero"><img src="img/${st.corte}.webp" width="44" height="52" alt=""><span>Querés un ${C.CORTES[st.corte].toLowerCase()}</span><button class="x" data-sincorte aria-label="Quitar este corte">${ico("x")}</button></div>` : "";
-  const h = C.hoy(), ds = []; for (let i = 0; i < 15; i++) { const k = C.mas(h, i), l = C.libres(k); if (!C.horario(C.fecha(k).getDay()).on || (i === 0 && !l.length)) continue; ds.push({ k, l }); }
-  if (!st.k || !ds.some(d => d.k === st.k && d.l.length)) st.k = (ds.find(d => d.l.length) || {}).k;
+  if (!S) { $("#dias").innerHTML = fallo ? "" : `<i class="dia esq"></i>`.repeat(5); $("#horas").innerHTML = fallo ? `<p class="dato">No pudimos cargar los horarios.</p><button class="bt" style="margin-top:12px" data-otravez>Probar de nuevo</button>` : ""; return; }
+  const h = C.hoy(), ds = []; for (let i = 0; i < 15; i++) { const k = C.mas(h, i), l = C.libres(k); if (!C.horario(C.fecha(k).getDay()).on || (i === 0 && !l.length && !espera(k))) continue; ds.push({ k, l, e: !l.length && espera(k) }); }
+  if (!st.k || !ds.some(d => d.k === st.k && (d.l.length || d.e))) st.k = (ds.find(d => d.l.length) || {}).k;
   const x = $("#dias").scrollLeft;
-  $("#dias").innerHTML = ds.map(d => `<button class="dia" data-k="${d.k}" aria-pressed="${d.k === st.k}" ${d.l.length ? "" : "disabled"}>${C.nombreDia(d.k, 1)}<small>${d.l.length ? d.l.length + (d.l.length === 1 ? " libre" : " libres") : C.cierra(d.k) ? "Cerrado" : "Completo"}</small></button>`).join("");
+  $("#dias").innerHTML = ds.map(d => `<button class="dia" data-k="${d.k}" aria-pressed="${d.k === st.k}" ${d.l.length || d.e ? "" : "disabled"}>${C.nombreDia(d.k, 1)}<small>${d.l.length ? d.l.length + (d.l.length === 1 ? " libre" : " libres") : d.e ? "Completo" : "Cerrado"}</small></button>`).join("");
   $("#dias").scrollLeft = x;
-  const l = st.k ? C.libres(st.k) : [], f = [["Mañana", m => m < 780], ["Tarde", m => m >= 780 && m < 1140], ["Noche", m => m >= 1140]];
-  $("#horas").innerHTML = f.map(([n, q]) => { const a = l.filter(q); return a.length ? `<div class="franja"><h3>${n}</h3><div class="horas num">${a.map(m => `<button data-t="${st.k}|${m}">${C.hora(m)}</button>`).join("")}</div></div>` : ""; }).join("") || `<p class="dato">No quedan turnos en estos días. Escribile a Cacho por WhatsApp.</p>`;
+  const l = st.k ? C.libres(st.k) : [], ya = Y && Y.espera.find(e => e.k === st.k);
+  $("#horas").innerHTML = l.length ? FRANJAS.map(([n, q]) => { const a = l.filter(q); return a.length ? `<div class="franja"><h3>${n}</h3><div class="horas num">${a.map(m => `<button data-t="${st.k}|${m}">${C.hora(m)}</button>`).join("")}</div></div>` : ""; }).join("") + (espera(st.k) && l.length < 5 ? `<button class="ln" style="margin-top:12px" data-espera="${st.k}">Ninguno me sirve, avisame si se libera otro</button>` : "")
+    : st.k ? `<div class="caja"><h3>${C.nombreDia(st.k)} está completo</h3><p>${ya ? "Ya estás en la lista. Si alguien cancela, te avisamos." : "Si alguien cancela, el lugar se le ofrece al primero de la lista."}</p>${ya ? "" : `<button class="bt lleno" data-espera="${st.k}">${ico("campana")}Avisame si se libera</button>`}</div>`
+    : `<p class="dato">No quedan turnos en estos días. Escribile a Cacho por WhatsApp.</p>`;
 }
 
 /* ---------- cortes ---------- */
@@ -338,45 +420,94 @@ $("#gal").innerHTML = Object.entries(C.CORTES).map(([k, n]) => `<button data-ver
 
 /* ---------- fijo ---------- */
 const DS = () => [1, 2, 3, 4, 5, 6, 0].filter(d => C.horario(d).on);
+const losDias = d => C.DIAS[d] + (d % 6 ? "" : "s");
 function pintarFijo() {
   $("#gana").innerHTML = [`Pagás ${C.pesos(C.precio("fijo"))} en vez de ${C.pesos(C.precio("corte"))}`, "Mismo día y misma hora, sin pedir turno", "En el mes de tu cumpleaños, un corte gratis"].map(t => `<li>${ico("ok")}${t}</li>`).join("");
-  if (st.dow == null) { st.dow = new Date().getDay(); }
+  if (st.dow == null) st.dow = C.fecha(C.hoy()).getDay();
   if (!DS().includes(st.dow)) st.dow = DS()[0];
   $("#sem").style.gridTemplateColumns = `repeat(${DS().length},1fr)`;
   $("#sem").innerHTML = DS().map(d => `<button data-dow="${d}" aria-pressed="${d === st.dow}">${C.DIAS3[d]}</button>`).join("");
+  if (!S) { $("#fhoras").innerHTML = fallo ? `<p class="dato">No pudimos cargar los horarios.</p><button class="bt" style="margin-top:12px" data-otravez>Probar de nuevo</button>` : ""; return; }
   const l = C.libresFijo(st.dow).horas;
-  $("#fhoras").innerHTML = l.length ? `<div class="franja" style="margin-top:14px"><h3>Todos los ${C.DIAS[st.dow]}${st.dow === 6 ? "s" : ""} a las</h3><div class="horas num">${l.map(m => `<button data-fm="${m}">${C.hora(m)}</button>`).join("")}</div></div>` : `<p class="dato">Los ${C.DIAS[st.dow]} están completos. Probá otro día.</p>`;
+  $("#fhoras").innerHTML = l.length ? `<div class="franja" style="margin-top:14px"><h3>Todos los ${losDias(st.dow)} a las</h3><div class="horas num">${l.map(m => `<button data-fm="${m}">${C.hora(m)}</button>`).join("")}</div></div>` : `<p class="dato">Los ${losDias(st.dow)} están completos. Probá otro día.</p>`;
 }
-function pintar() { pintarAbre(); $("#hs").textContent = C.textoHorario(); ({ inicio: pintarInicio, reservar: pintarReservar, fijo: pintarFijo }[actual] || (() => {}))(); }
+
+/* ---------- tienda ---------- */
+const DIBUJO = { gorra: "gorra", remera: "remera" };
+const fotoProd = p => p.foto ? `<img src="/api/foto/${p.id}" width="600" height="600" alt="" loading="lazy">` : `<span class="dib">${ico(DIBUJO[p.dibujo] || "bolsa")}</span>`;
+function pintarTienda() {
+  const l = S ? S.productos : [], mios = Y ? Y.pedidos : [];
+  $("#prods").innerHTML = l.map(p => `<article class="prod">${fotoProd(p)}<h3>${C.esc(p.nombre)}</h3><p class="num"><b>${C.pesos(p.precio)}</b>${p.ej ? "<small>Ejemplo</small>" : p.stock < 1 ? "<small>Agotado</small>" : p.stock < 3 ? `<small>${p.stock === 1 ? "Queda 1" : "Quedan " + p.stock}</small>` : ""}</p>${p.detalle ? `<p class="chico">${C.esc(p.detalle)}</p>` : ""}<button class="bt lleno" data-prod="${p.id}" ${p.stock < 1 ? "disabled" : ""}>Apartar</button></article>`).join("") || (S ? `<p class="dato">Por ahora no hay nada cargado.</p>` : "");
+  $("#apart").innerHTML = mios.length ? `<h3 class="sec">Lo que tenés apartado</h3>${filasPedidos(mios)}` : "";
+}
+const filasPedidos = l => `<div class="ops">${l.map(p => `<div class="op"><span>${C.esc(p.que)}<br><small>${C.pesos(p.precio)}, pagás en el local</small></span><button class="ln" style="margin-left:auto" data-soltar="${p.id}">Ya no lo quiero</button></div>`).join("")}</div>`;
+function hojaProd(id) {
+  const p = S.productos.find(x => x.id === id); if (!p) return; if (p.ej) return avisar("Es de ejemplo. Cacho carga los suyos desde el panel.");
+  abrir(`${cab("Apartar " + C.esc(p.nombre))}<form class="ops" id="fp" novalidate style="gap:14px"><p>Te lo guarda Cacho. Lo pagás en el local: <b class="num">${C.pesos(p.precio)}</b>.</p>${campos(yo())}<p class="er g" hidden></p><button class="bt lleno">Apartar</button>${legal}</form>`);
+  enviar($("#fp"), async v => { await api("apartar", { prod: id, ...v }); setYo(v); await todo(); hoja.close(); pintar(); avisar(`Listo. ${p.nombre}, a tu nombre`); });
+}
+
+/* ---------- curso ---------- */
+function pintarCurso() {
+  const c = S ? S.curso : {}, d = c.inicio && C.fecha(c.inicio), mio = Y && Y.curso;
+  $("#cursoD").innerHTML = !S ? "" : `<dl class="ficha"><div><dt>Empieza</dt><dd>${d ? `${C.cap(C.DIAS[d.getDay()])} ${d.getDate()} de ${C.MESES[d.getMonth()]}` : "Fecha a confirmar"}</dd></div><div><dt>Lugares</dt><dd>${c.quedan == null ? "Uno a uno" : c.quedan === 0 ? "Completo" : c.quedan === 1 ? "Queda 1" : "Quedan " + c.quedan}</dd></div></dl>${c.ej ? `<p class="chico">Fecha y lugares de ejemplo.</p>` : ""}
+    ${mio ? `<p class="caja" style="margin:0"><b>Ya estás anotado.</b><br>Cacho te escribe por WhatsApp.</p>` : c.on && c.quedan !== 0 ? `<button class="bt lleno" data-curso>Anotarme al curso</button>` : ""}`;
+}
+function hojaCurso() {
+  abrir(`${cab("Anotarme al curso")}<form class="ops" id="fu" novalidate style="gap:14px"><p>No se paga nada ahora. Cacho te escribe para contarte precio y horarios.</p>${campos(yo())}<p class="er g" hidden></p><button class="bt lleno">Anotarme</button>${legal}</form>`);
+  enviar($("#fu"), async v => { await api("curso", v); setYo(v); await todo(); pintar(); abrir(`${cab("Ya estás anotado")}<p>Cacho te escribe por WhatsApp al ${C.esc(v.tel)}.</p><button class="bt lleno" data-cerrar>Entendido</button>`); });
+}
+
+/* ---------- mi cuenta ---------- */
+const sellos = (n, t) => `<div class="tarj"><div class="tarj-c"><b class="disp">${n >= t.cada ? "¡Te lo ganaste!" : n ? `${n} de ${t.cada}` : "Tu tarjeta"}</b><span>${C.esc(t.premio)}</span></div><ol style="--n:${t.cada > 10 ? 6 : 5}" aria-label="${n} de ${t.cada} cortes">${Array.from({ length: t.cada }, (_, i) => `<li class="${i < n ? "ya" : ""}">${ico(i === t.cada - 1 ? "regalo" : "tijera")}</li>`).join("")}</ol><p>${n >= t.cada ? "Pedíselo a Cacho en tu próximo turno." : n ? `${t.cada - n === 1 ? "Falta 1 corte" : `Faltan ${t.cada - n} cortes`}.` : `Cada ${t.cada} cortes. Se suman solos.`}</p></div>`;
+const fila = (href, a, b, d = "") => `<a class="op" href="${href}"><span>${a}${b ? `<br><small>${b}</small>` : ""}</span>${d}${ico("der")}</a>`;
+function pintarCuenta() {
+  const t = S && S.tarjeta && S.tarjeta.on ? S.tarjeta : null, y = yo();
+  if (!Y) { $("#cta").innerHTML = `<div class="cols"><div><h2>Mi cuenta</h2><p class="dato">${y.token ? "Cargando tus turnos." : "Se arma sola con tu primer turno, sin contraseña. Acá ves tus turnos, repetís tu corte y juntás para el premio."}</p>${y.token ? "" : `<div class="acc"><a class="bt lleno" href="#reservar">Reservar turno</a><a class="ln" style="justify-self:center" target="_blank" rel="noopener" href="${C.waLink(C.TEL, "Hola Cacho! Cambié de celular. ¿Me mandás el enlace de mi cuenta?")}">Cambié de celular</a></div>`}</div><div>${t ? sellos(0, t) : ""}</div></div>`; return; }
+  const fr = { todo: "a cualquier hora", tarde: "a la tarde", manana: "a la mañana" }, px = Y.prox.filter(vale), of = Y.ofertas;
+  $("#cta").innerHTML = `<div class="cols"><div><h2>Hola, ${C.esc(Y.nombre.split(" ")[0])}</h2>
+    ${of.length || px.length || Y.fijos.length || Y.espera.length ? `<div class="ops" style="margin-top:16px">${of.map(o => fila("/turno?o=" + o.id, `Se liberó ${C.nombreDia(o.k).toLowerCase()} ${C.hora(o.m)}`, "Tocá para quedártelo")).join("")}${px.map(p => fila("/turno?c=" + p.id, `${C.nombreDia(p.k)}, ${C.hora(p.m)}`, deCorte(p) + (p.conf ? ". Confirmado" : ""))).join("")}${Y.fijos.map(f => `<button class="op" data-mifijo="${f.id}"><span>Todos los ${losDias(f.dow)}, ${C.hora(f.m)}<br><small>Turno fijo</small></span>${ico("der")}</button>`).join("")}${Y.espera.filter(e => e.estado === "espera").map(e => `<div class="op"><span>${C.nombreDia(e.k)}, ${fr[e.franja]}<br><small>En lista de espera</small></span></div>`).join("")}</div>` : `<p class="dato">No tenés turnos pedidos.</p>`}
+    ${px.length ? "" : `<a class="bt lleno" style="margin-top:14px" href="#reservar">Reservar turno</a>`}
+    ${Y.antes.length ? `<h3 class="sec">Repetir un corte</h3><div class="ops">${Y.antes.filter((a, i, l) => l.findIndex(b => b.serv === a.serv && b.corte === a.corte) === i).slice(0, 3).map(a => `<button class="op" data-repetir="${a.id}"><span>${deCorte(a)}<br><small>${C.fecha(a.k).getDate()} de ${C.MESES[C.fecha(a.k).getMonth()]}</small></span><b style="text-decoration:underline">Repetir</b></button>`).join("")}</div>` : ""}
+    ${Y.pedidos.length ? `<h3 class="sec">Apartado para vos</h3>${filasPedidos(Y.pedidos)}` : ""}${Y.curso ? `<h3 class="sec">Curso de barbería</h3><p>Estás anotado. Cacho te escribe por WhatsApp.</p>` : ""}</div>
+    <div>${t ? sellos(Math.min(Y.sellos, t.cada), t) : ""}${av === "si" ? `<button class="bt b2 lleno" style="margin-top:14px" data-avisos>${ico("campana")}Avisarme en este celular</button><p class="chico" style="margin-top:8px">El día antes de tu turno y si se libera un lugar.</p>` : ""}
+    <div class="pie" style="margin-top:18px"><button data-otro>Cerrar en este celular</button><button data-borrar>Borrar mis datos</button></div></div></div>`;
+}
+function hojaMiFijo(id) {
+  const f = Y.fijos.find(x => x.id === id), ds = []; for (let k = f.desde > C.hoy() ? f.desde : C.hoy(); ds.length < 4; k = C.mas(k, 1)) if (C.fecha(k).getDay() === f.dow && (k > C.hoy() || f.m > C.minutos())) ds.push(k);
+  abrir(`${cab(`${C.cap(losDias(f.dow))}, ${C.hora(f.m)}`)}<p>¿Una semana no podés? Tocala y liberala o cambiale la hora.</p><div class="ops">${ds.map(k => f.saltos.includes(k) ? `<div class="op" style="opacity:.6"><span>${C.nombreDia(k)}</span><b>No vas</b></div>` : fila(`/turno?c=${id}@${k}`, `${C.nombreDia(k)} de ${C.MESES[C.fecha(k).getMonth()]}`, "")).join("")}</div><button class="ln" style="justify-self:center" data-anular="${id}">Dar de baja el turno fijo</button>`);
+}
+function hojaRepetir(id) { const u = Y && Y.antes.find(a => a.id === id), r = u && igual(u); if (!r) return avisar("No quedan turnos en estos días"); st.serv = u.serv; st.corte = u.corte || null; hojaTurno(r.k, r.m); }
+
+function pintar() { pintarAbre(); $("#hs").textContent = C.textoHorario(); ({ inicio: pintarInicio, reservar: pintarReservar, fijo: pintarFijo, tienda: pintarTienda, curso: pintarCurso, cuenta: pintarCuenta }[actual] || (() => {}))(); }
 
 /* ---------- hoja ---------- */
 const hoja = $("#hoja");
 function abrir(html) { hoja.innerHTML = `<div class="hoja">${html}</div>`; hoja.scrollTop = 0; if (!hoja.open) hoja.showModal(); }
 const cab = t => `<div class="hoja-c"><h2 id="hojaT">${t}</h2><button class="x" data-cerrar aria-label="Cerrar">${ico("x")}</button></div>`;
 hoja.addEventListener("click", e => { if (e.target === hoja) hoja.close(); });
+hoja.addEventListener("close", () => { document.body.append(aviso); pintar(); });
 hoja.addEventListener("input", e => { const s = e.target.parentElement.querySelector(".er"); if (s) { s.hidden = true; e.target.removeAttribute("aria-invalid"); } });
 const campos = (y, extra = "") => `<label class="cp">Nombre<input name="nombre" autocomplete="name" value="${C.esc(y.nombre || "")}" required maxlength="40"><span class="er" hidden></span></label>
   <label class="cp">WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="3472 123456" value="${C.esc(y.tel || "")}" required maxlength="20"><span class="er" hidden></span></label>${extra}`;
-const legal = `<p class="chico">Pagás en el local. Al confirmar aceptás los <a href="legal.html" target="_blank">términos y la política de privacidad</a>.</p>`;
-
+const legal = `<p class="chico">Al confirmar aceptás los <a href="legal.html" target="_blank">términos y la política de privacidad</a>.</p>`;
+/* valida, manda y si algo sale mal lo dice ahí mismo */
+function enviar(f, fn) {
+  f.onsubmit = e => { e.preventDefault(); const v = validar(f), g = $(".er.g", f); if (!v) return; if (g) g.hidden = true;
+    conBoton($("button.bt.lleno:not([type=button])", f), async () => { try { await fn(v); } catch (x) { if (x.st === 409) { cargar(); } if (g && f.isConnected) { g.textContent = x.message; g.hidden = false; g.scrollIntoView({ block: "nearest" }); } else avisar(x.message); } }); };
+}
 function hojaTurno(k, m) {
   const s = C.servicio(st.serv), y = yo();
-  const cuando = `${C.nombreDia(k)}, ${C.hora(m)}`;
-  abrir(`${cab(cuando)}
+  abrir(`${cab(`${C.nombreDia(k)}, ${C.hora(m)}`)}
     <form class="ops" id="ft" novalidate style="gap:14px">
       <button type="button" class="op" id="cam"><span>${s.n}${st.corte ? ` <small>${C.CORTES[st.corte]}</small>` : ""}</span><b class="num">${C.pesos(C.precio(s.id))}</b><span style="text-decoration:underline;font-size:15px">Cambiar</span></button>
       <div class="ops" id="lser" hidden>${C.SERV.map(x => `<button type="button" class="op" role="radio" aria-checked="${x.id === st.serv}" data-hs="${x.id}"><span>${x.n}</span><b class="num">${C.pesos(C.precio(x.id))}</b></button>`).join("")}</div>
-      ${campos(y)}
-      <button class="bt lleno">Confirmar turno</button>${legal}
+      ${campos(y)}<p class="er g" hidden></p>
+      <button class="bt lleno">Confirmar turno</button><p class="chico">Pagás en el local. Al confirmar aceptás los <a href="legal.html" target="_blank">términos y la política de privacidad</a>.</p>
     </form>`);
   $("#cam").onclick = () => { $("#cam").hidden = true; $("#lser").hidden = false; };
   $$("[data-hs]", hoja).forEach(b => b.onclick = () => { guardarCampos(); st.serv = b.dataset.hs; hojaTurno(k, m); });
-  $("#ft").onsubmit = e => {
-    e.preventDefault(); const v = validar(e.target); if (!v) return;
-    const r = C.reservar({ k, m, serv: st.serv, corte: st.corte, ...v });
-    if (!r) { hoja.close(); avisar("Ese horario se acaba de ocupar. Elegí otro."); pintar(); return; }
-    setYo({ ...v, serv: st.serv, ult: r.id }); st.corte = null; pintar(); listo(r);
-  };
+  enviar($("#ft"), async v => { const r = await api("reservar", { k, m, serv: st.serv, corte: st.corte, ...v }); setYo({ ...v, serv: st.serv }); st.corte = null; listo(r.turno); todo(); });
 }
 function guardarCampos() { const f = $("form", hoja); if (f) setYo({ nombre: f.nombre.value.trim(), tel: f.tel.value.trim() }); }
 function validar(f) {
@@ -385,33 +516,41 @@ function validar(f) {
   er(f.nombre, nombre.length < 2 ? "Poné tu nombre para anotarte." : ""); er(f.tel, C.telWa(tel) ? "" : "Revisá el número: va con característica, por ejemplo 3472 123456.");
   if (mal) { mal.focus(); return null; } return { nombre, tel };
 }
-const esPrueba = C.OFICIAL ? "" : `<p class="chico"><b>Es una prueba.</b> Este turno no le llega a Cacho.</p>`;
+const esPrueba = C.OFICIAL ? "" : `<p class="chico"><b>Es una prueba.</b> Todavía no es la web oficial de Cacho.</p>`;
+const btAvisos = t => av === "si" ? `<button class="bt lleno" data-avisos>${ico("campana")}${t}</button>` : "";
 function listo(r) {
-  const s = C.servicio(r.serv), d = C.fecha(r.k);
+  const s = C.servicio(r.serv), d = C.fecha(r.k), pr = S.productos.filter(p => !p.ej && p.stock > 0).slice(0, 6), b2 = av === "si" ? "b2" : "";
   abrir(`${cab("Listo, " + C.esc(r.nombre.split(" ")[0]))}
     <div class="disp" style="font-size:clamp(38px,12vw,54px);line-height:1">${C.nombreDia(r.k)}<br>${C.hora(r.m)}</div>
     <p>${s.n}${r.corte ? ", " + C.CORTES[r.corte].toLowerCase() : ""}. ${C.pesos(C.precio(r.serv))} en el local.<br>Belgrano 1525. Código <b class="num">${r.id}</b></p>${esPrueba}
-    <button class="bt lleno" id="ag">Guardar en mi calendario</button>
-    ${d.getDay() ? `<button class="bt b2 lleno" id="af" style="min-height:66px">Dejarlo fijo todas las semanas</button>` : ""}
-    <button class="ln" style="justify-self:center" data-anular="${r.id}">Cancelar este turno</button>`);
+    ${btAvisos("Recordámelo el día antes")}<button class="bt ${b2} lleno" id="ag">Guardar en mi calendario</button>
+    ${pr.length ? `<div><h3 class="sec" style="margin:4px 0 8px">¿Te apartamos algo?</h3><div class="mini">${pr.map(p => `<button data-llevo="${p.id}">${fotoProd(p)}<b>${C.esc(p.nombre)}</b><span class="num">${C.pesos(p.precio)}</span></button>`).join("")}</div></div>` : ""}
+    <div class="dosln">${d.getDay() ? `<button class="ln" id="af">Dejarlo fijo todas las semanas</button>` : ""}<a class="ln" href="/turno?c=${r.id}">Cambiar o cancelar</a></div>`);
   $("#ag").onclick = () => calendario(r, s.n);
   const af = $("#af"); if (af) af.onclick = () => { st.dow = d.getDay(); hoja.close(); location.hash = "#fijo"; pintar(); };
+  $$("[data-llevo]", hoja).forEach(b => b.onclick = () => conBoton(b, async () => { const y = yo(); try { await api("apartar", { prod: b.dataset.llevo, turno: r.id, nombre: y.nombre, tel: y.tel }); $("span:last-child", b).textContent = "Apartado"; b.classList.add("ya"); b.onclick = null; todo(); } catch (e) { avisar(e.message); } }));
+}
+function hojaEspera(k) {
+  const v = yo(), dib = () => {
+    const l = C.lugares(C.fecha(k).getDay()), ops = [["todo", "Cualquier hora"], ...(l.some(m => m < 780) && !(k === C.hoy() && C.minutos() > 700) ? [["manana", "Mañana"]] : []), ["tarde", "Tarde"]];
+    abrir(`${cab(C.nombreDia(k))}<form class="ops" id="fe" novalidate style="gap:14px"><p>Si alguien cancela, te guardamos el lugar un rato para que lo tomes.</p><div class="ops" style="grid-template-columns:repeat(${ops.length},1fr)" role="radiogroup" aria-label="Cuándo podés">${ops.map(([i, n]) => `<button type="button" class="op" style="justify-content:center;padding:4px;text-align:center" role="radio" aria-checked="${i === st.fr}" data-fr="${i}">${n}</button>`).join("")}</div>${campos(v)}<p class="er g" hidden></p><button class="bt lleno">Avisame si se libera</button>${legal}</form>`);
+    $$("[data-fr]", hoja).forEach(b => b.onclick = () => { st.fr = b.dataset.fr; $$("[data-fr]", hoja).forEach(x => x.setAttribute("aria-checked", x === b)); });
+    enviar($("#fe"), async w => { const r = await api("espera", { k, franja: st.fr, serv: st.serv, corte: st.corte, ...w }); setYo(w); await cargarY(); abrir(`${cab("Estás en la lista")}<div class="disp" style="font-size:clamp(34px,10.5vw,48px);line-height:1">${C.nombreDia(k)}<br>${r.espera.lugar === 1 ? "primero" : "puesto " + r.espera.lugar}</div><p>${av === "ya" ? "Si se libera un lugar, te llega un aviso a este celular." : av === "si" ? "Activá los avisos y te enterás al instante. Si no, Cacho te escribe por WhatsApp." : "Si se libera un lugar, Cacho te escribe por WhatsApp."}</p>${esPrueba}${btAvisos("Avisarme en este celular") || `<button class="bt lleno" data-cerrar>Entendido</button>`}`); });
+  }; dib();
 }
 function hojaFijo(m) {
   const y = yo(), dia = C.DIAS[st.dow];
   abrir(`${cab(`${C.cap(dia)}, ${C.hora(m)}`)}
     <form class="ops" id="ff" novalidate style="gap:14px"><p>Todas las semanas, a ${C.pesos(C.precio("fijo"))} el corte.</p>
     ${campos(y, `<label class="cp">Mes de tu cumpleaños, para el corte gratis<select name="cumple"><option value="">Prefiero no decirlo</option>${C.MESES.map((n, i) => `<option value="${i + 1}" ${y.cumple == i + 1 ? "selected" : ""}>${C.cap(n)}</option>`).join("")}</select></label>`)}
-    <button class="bt lleno">Pedir mi lugar</button>${legal}</form>`);
-  $("#ff").onsubmit = e => {
-    e.preventDefault(); const v = validar(e.target); if (!v) return; const cumple = +e.target.cumple.value || null;
-    const r = C.pedirFijo({ dow: st.dow, m, ...v, cumple }); if (!r) { hoja.close(); avisar("Ese lugar se acaba de ocupar. Elegí otro."); pintar(); return; }
-    setYo({ ...v, cumple, ult: r.id }); pintar();
+    <p class="er g" hidden></p><button class="bt lleno">Pedir mi lugar</button>${legal}</form>`);
+  enviar($("#ff"), async v => {
+    const cumple = +$("#ff").cumple.value || null, { fijo: r } = await api("fijo", { dow: st.dow, m, ...v, cumple }); setYo({ ...v, cumple });
     abrir(`${cab("Ese lugar es tuyo")}<div class="disp" style="font-size:clamp(34px,10.5vw,48px);line-height:1">${C.cap(dia)}<br>${C.hora(m)}</div>
-      <p>Arrancás el ${C.fecha(r.desde).getDate()} de ${C.MESES[C.fecha(r.desde).getMonth()]} y sigue todas las semanas. Si una no podés, avisás y listo. Código <b>${r.id}</b></p>${esPrueba}
-      <button class="bt lleno" id="ag">Guardar en mi calendario</button><button class="ln" style="justify-self:center" data-anular="${r.id}">Dar de baja el turno fijo</button>`);
-    $("#ag").onclick = () => calendario({ k: r.desde, m, id: r.id }, "Corte", true);
-  };
+      <p>Arrancás el ${C.fecha(r.desde).getDate()} de ${C.MESES[C.fecha(r.desde).getMonth()]} y sigue todas las semanas. Si una no podés, la liberás desde Mi cuenta. Código <b>${r.id}</b></p>${esPrueba}
+      ${btAvisos("Recordámelo el día antes")}<button class="bt ${av === "si" ? "b2" : ""} lleno" id="ag">Guardar en mi calendario</button><button class="ln" style="justify-self:center" data-anular="${r.id}">Dar de baja el turno fijo</button>`);
+    $("#ag").onclick = () => calendario({ k: r.desde, m, id: r.id }, "Corte", true); todo();
+  });
 }
 function calendario(r, n, semanal) {
   const p = x => String(x).padStart(2, "0"), f = m => r.k.replace(/-/g, "") + "T" + p(Math.floor(m / 60)) + p(m % 60) + "00";
@@ -419,20 +558,25 @@ function calendario(r, n, semanal) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/calendar" })); a.download = "turno-cacho.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 function hojaCancelar(tipo) {
-  const s = C.leer(), y = yo(), tel = C.telWa(y.tel || ""), h = C.hoy(), baja = tipo === "baja";
-  const mios = tel ? (baja ? s.fijos : s.turnos.filter(t => t.k >= h).concat(s.fijos)).filter(t => C.telWa(t.tel) === tel) : [];
+  const baja = tipo === "baja", mios = Y ? (baja ? Y.fijos : Y.prox.filter(vale).concat(Y.fijos)) : [];
   abrir(`${cab(baja ? "Baja de servicio" : "Cancelar turno")}
     ${mios.length ? `<div class="ops">${mios.map(t => `<button class="op" data-anular="${t.id}"><span>${t.dow != null ? "Fijo, " + C.DIAS[t.dow] : C.nombreDia(t.k)}, ${C.hora(t.m)}</span><b style="text-decoration:underline">${t.dow != null ? "Dar de baja" : "Cancelar"}</b></button>`).join("")}</div><p>¿No está acá? Ponelo con el código.</p>` : `<p>${baja ? "Das de baja tu turno fijo cuando quieras, sin costo." : "Cancelás cuando quieras, sin costo."} Poné el código que te dimos al reservar.</p>`}
-    <form class="ops" id="fc" novalidate style="gap:14px"><label class="cp">Código<input name="cod" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${baja ? "FJ-12345" : "CB-12345"}" maxlength="12"><span class="er" hidden></span></label><button class="bt lleno">${baja ? "Dar de baja" : "Cancelar turno"}</button></form>
+    <form class="ops" id="fc" novalidate style="gap:14px"><label class="cp">Código<input name="cod" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${baja ? "FJ-123456" : "CB-123456"}" maxlength="12"><span class="er" hidden></span></label><button class="bt lleno">${baja ? "Dar de baja" : "Cancelar turno"}</button></form>
     <a class="ln" style="justify-self:center" target="_blank" rel="noopener" href="${C.waLink(C.TEL, baja ? "Hola Cacho, quiero dar de baja mi turno fijo." : "Hola Cacho, quiero cancelar mi turno.")}">No tengo el código</a>`);
-  $("#fc").onsubmit = e => { e.preventDefault(); const i = e.target.cod, ok = anular(i.value.trim().toUpperCase()); if (!ok) { const s = i.nextElementSibling; s.textContent = "No encontramos ese código. Fijate que esté completo."; s.hidden = false; i.setAttribute("aria-invalid", true); i.focus(); } };
+  $("#fc").onsubmit = e => { e.preventDefault(); const i = e.target.cod, b = $("button", e.target); conBoton(b, async () => { try { await anular(i.value.trim().toUpperCase()); } catch (x) { const s = i.nextElementSibling; s.textContent = x.message; s.hidden = false; i.setAttribute("aria-invalid", true); i.focus(); } }); };
 }
-function anular(id) {
-  const q = C.cancelar(id); if (!q) return false; pintar();
-  abrir(`${cab(q.dow != null ? "Turno fijo dado de baja" : "Turno cancelado")}<p>${q.dow != null ? "Todos los " + C.DIAS[q.dow] : C.nombreDia(q.k)}, ${C.hora(q.m)}. El horario ya quedó libre.</p><p>Constancia <b class="num">${C.codigo("BA")}</b></p><button class="bt lleno" data-cerrar>Entendido</button><button class="ln" style="justify-self:center" id="volver">Me equivoqué, quiero conservarlo</button>`);
-  $("#volver").onclick = () => { C.cambiar(s => (q.dow != null ? s.fijos : s.turnos).push(q)); hoja.close(); pintar(); avisar("Listo, sigue siendo tuyo"); };
-  return true;
+async function anular(id) {
+  const { turno: q, constancia } = await api("cancelar", { id }); todo();
+  abrir(`${cab(q.dow != null && !q.k ? "Turno fijo dado de baja" : "Turno cancelado")}<p>${q.dow != null && !q.k ? "Todos los " + losDias(q.dow) : C.nombreDia(q.k)}, ${C.hora(q.m)}. El horario ya quedó libre.</p><p>Constancia <b class="num">${constancia}</b></p><button class="bt lleno" data-cerrar>Entendido</button><button class="ln" style="justify-self:center" id="volver">Me equivoqué, quiero conservarlo</button>`);
+  const v = $("#volver"); v.onclick = () => conBoton(v, async () => { try { await api("volver", { id: q.id }); hoja.close(); avisar("Listo, sigue siendo tuyo"); todo(); } catch (e) { avisar(e.message); } });
 }
+async function tocarAvisos(b) {
+  await conBoton(b, async () => {
+    try { av = await pedirAvisos(); } catch (e) { return avisar(e.message); }
+    if (av === "ya") { b.remove(); avisar("Listo, te avisamos en este celular"); cargarY(); } else if (av === "bloqueado") { b.remove(); avisar("Tu navegador tiene los avisos bloqueados. Cacho te escribe por WhatsApp."); } else { b.remove(); avisar("Este navegador no permite avisos. Cacho te escribe por WhatsApp."); }
+  });
+}
+function seguro(b, t) { if (b.dataset.ok) return true; b.dataset.ok = 1; b.textContent = t; b.style.color = "var(--rojo)"; return false; }
 
 /* ---------- historias ---------- */
 const HIS = () => [
@@ -461,7 +605,7 @@ visor.addEventListener("click", e => {
 visor.addEventListener("close", () => { visor.innerHTML = ""; pintarHis(); });
 
 /* ---------- toques ---------- */
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const b = e.target.closest("button,[data-t]"); if (!b) return; const d = b.dataset;
   if (visor.contains(b)) return;
   if (d.his) return historia(+d.his, 0);
@@ -469,37 +613,53 @@ document.addEventListener("click", e => {
   if (d.t) { const [k, m] = d.t.split("|"); hojaTurno(k, +m); }
   else if (d.serv) { st.serv = d.serv; setYo({ serv: d.serv }); pintarReservar(); $(`[data-serv="${d.serv}"]`).focus({ preventScroll: true }); }
   else if (d.k) { st.k = d.k; pintarReservar(); $(`[data-k="${d.k}"]`).focus({ preventScroll: true }); }
-  else if (d.corte) { st.corte = d.corte; location.hash = "#reservar"; }
+  else if (d.espera) hojaEspera(d.espera);
+  else if (d.repetir) hojaRepetir(d.repetir);
+  else if (d.prod) hojaProd(d.prod);
+  else if (d.soltar) conBoton(b, async () => { try { await api("soltar", { id: d.soltar }); await todo(); avisar("Listo, ya no está apartado"); } catch (x) { avisar(x.message); } });
+  else if ("curso" in d) hojaCurso();
+  else if ("avisos" in d) tocarAvisos(b);
+  else if ("otravez" in d) conBoton(b, () => cargar());
+  else if (d.mifijo) hojaMiFijo(d.mifijo);
+  else if ("otro" in d) { if (!seguro(b, "Tocá de nuevo para cerrar")) return; guardar("cacho_yo", null); guardar("cacho_cuenta", null); Y = null; pintar(); }
+  else if ("borrar" in d) abrir(`${cab("Borrar mis datos")}<p>Se borran tu nombre, tu número y tus sellos. Si tenés turnos pedidos, se cancelan. No tiene vuelta.</p><button class="bt lleno" data-borraya>Borrar todo</button><button class="ln" style="justify-self:center" data-cerrar>Mejor no</button>`);
+  else if ("borraya" in d) conBoton(b, async () => { try { await api("borrar-cuenta", {}); guardar("cacho_yo", null); guardar("cacho_cuenta", null); Y = null; hoja.close(); location.hash = "#inicio"; avisar("Listo, borramos tus datos"); cargar(); } catch (x) { avisar(x.message); } });
   else if ("sincorte" in d) { st.corte = null; pintarReservar(); }
   else if (d.dow) { st.dow = +d.dow; pintarFijo(); $(`[data-dow="${d.dow}"]`).focus({ preventScroll: true }); }
   else if (d.fm) hojaFijo(+d.fm);
   else if ("cerrar" in d) hoja.close();
   else if (d.cancelar) hojaCancelar(d.cancelar);
-  else if (d.anular) anular(d.anular);
+  else if (d.anular) conBoton(b, () => anular(d.anular).catch(x => avisar(x.message)));
 });
-$("#waCurso").href = C.waLink(C.TEL, "Hola Cacho! Quiero saber por el próximo cupo del curso de barbería uno a uno.");
-$("#waLocal").href = C.waLink(C.TEL, "Hola Cacho! Te escribo desde la web.");
-if (C.OFICIAL) { $("#tira").remove(); $('meta[name="robots"]').remove(); const s = document.createElement("script"); s.type = "application/ld+json"; s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BarberShop", name: "Cacho Barber", slogan: "Más que un corte, un estilo de vida", telephone: "+54 9 3472 43-9576", url: location.origin, image: location.origin + "/img/local.webp", priceRange: "$$", address: { "@type": "PostalAddress", streetAddress: "Av. Belgrano 1525", addressLocality: "Marcos Juárez", addressRegion: "Córdoba", addressCountry: "AR" }, openingHoursSpecification: [0, 1, 2, 3, 4, 5, 6].filter(d => C.horario(d).on).flatMap(d => C.tramos(C.horario(d)).map(([a, b]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d], opens: C.hora(a).padStart(5, "0"), closes: C.hora(b).padStart(5, "0") }))), sameAs: ["https://www.instagram.com/cachobarber_/"] }); document.head.append(s); }
-pintarHis(); C.oir(pintar); setInterval(() => { if (!document.hidden && !hoja.open) pintar(); }, 60000);
+$("#waCurso").href = C.waLink(C.TEL, "Hola Cacho! Quiero saber por el próximo curso de barbería uno a uno.");
+$("#waLocal").href = C.waLink(C.TEL, "Hola Cacho! Te escribo desde la web."); $("#gg").href = GOOGLE;
+if (C.OFICIAL) { $("#tira").remove(); $('meta[name="robots"]').remove(); }
+pintarHis(); const q0 = new URLSearchParams(location.search);
 ir(location.hash.slice(1), true);
-const qc = new URLSearchParams(location.search).get("cancelar"); if (qc) { history.replaceState(null, "", location.pathname + "#inicio"); hojaCancelar(qc); }
-</script>
-<script type="module">
-const d = document.documentElement, conPelo = d.classList.contains("intro"), velo = document.getElementById("velo"), quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const entrar = () => { d.classList.remove("intro"); document.body.classList.add("entro"); try { sessionStorage.setItem("cacho_intro", 1); } catch (e) {} };
+cargar(window.__web && window.__web.then(r => r.ok ? r.json() : Promise.reject(r))).then(() => { if (C.OFICIAL) datosGoogle(); }); cargarY();
+estadoAvisos().then(e => { av = e; if (actual === "cuenta") pintar(); });
+setInterval(() => { if (!document.hidden && !hoja.open) { cargar(); if (Y) cargarY(); } }, 45000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !hoja.open) todo(); });
+if (q0.has("cancelar")) { history.replaceState(null, "", location.pathname + "#inicio"); hojaCancelar(q0.get("cancelar")); }
+if (q0.has("cuenta")) { const t = q0.get("cuenta"); history.replaceState(null, "", location.pathname + "#cuenta"); ir("cuenta", true); api("enlace", { t }).then(r => { setYo({ nombre: r.nombre, tel: r.tel }); return cargarY(); }).then(() => avisar("Ya entraste a tu cuenta")).catch(e => avisar(e.message)); }
+function datosGoogle() { const s = document.createElement("script"); s.type = "application/ld+json"; s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BarberShop", name: "Cacho Barber", slogan: "Más que un corte, un estilo de vida", telephone: "+54 9 3472 43-9576", url: location.origin, image: location.origin + "/img/local.webp", priceRange: "$$", hasMap: GOOGLE, address: { "@type": "PostalAddress", streetAddress: "Av. Belgrano 1525", addressLocality: "Marcos Juárez", addressRegion: "Córdoba", postalCode: "X2580", addressCountry: "AR" }, geo: { "@type": "GeoCoordinates", latitude: -32.69435, longitude: -62.11243 }, openingHoursSpecification: [0, 1, 2, 3, 4, 5, 6].filter(d => C.horario(d).on).flatMap(d => C.tramos(C.horario(d)).map(([a, b]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d], opens: C.hora(a).padStart(5, "0"), closes: C.hora(b).padStart(5, "0") }))), sameAs: ["https://www.instagram.com/cachobarber_/"] }); document.head.append(s); }
+
+/* ---------- máquina en 3D ---------- */
+const doc = document.documentElement, conPelo = doc.classList.contains("intro"), velo = $("#velo"), quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const entrar = () => { doc.classList.remove("intro"); document.body.classList.add("entro"); try { sessionStorage.setItem("cacho_intro", 1); } catch (e) {} };
 if (!conPelo) document.body.classList.add("entro");
 // si el celular tarda o no puede con el 3D, se entra igual
-let listo = false; const tope = setTimeout(() => { if (!listo) entrar(); }, 4500);
-document.getElementById("saltar").onclick = () => { if (tresD) tresD.saltar(); entrar(); };
-const cargar = async () => {
+let arranco = false; const tope = setTimeout(() => { if (!arranco) entrar(); }, 4500);
+$("#saltar").onclick = () => { if (tresD) tresD.saltar(); entrar(); };
+const cargar3d = async () => {
   try {
     const { arrancar } = await import("./js/intro.js?v=2");
-    const x = await arrancar({ canvas: document.getElementById("pelo"), conPelo: d.classList.contains("intro"), sigue: () => d.classList.contains("intro"), muelle: document.getElementById("muelle"), alPrimerCuadro() { listo = true; clearTimeout(tope); velo.style.display = "none"; }, alTerminar: entrar });
+    const x = await arrancar({ canvas: $("#pelo"), conPelo: doc.classList.contains("intro"), sigue: () => doc.classList.contains("intro"), muelle: $("#muelle"), alPrimerCuadro() { arranco = true; clearTimeout(tope); velo.style.display = "none"; }, alTerminar: entrar });
     tresD = x; x.ver(actual === "inicio"); window.x3d = x;
-    document.getElementById("otra").onclick = () => { if (quieto || !x.repetir()) return x.zumbar(); scrollTo(0, 0); d.classList.add("intro"); document.body.classList.remove("entro"); };
+    $("#otra").onclick = () => { if (quieto || !x.repetir()) return x.zumbar(); scrollTo(0, 0); doc.classList.add("intro"); document.body.classList.remove("entro"); };
   } catch (e) { console.error(e); entrar(); }
 };
-if (conPelo) cargar(); else (window.requestIdleCallback || setTimeout)(cargar, { timeout: 1500 });
+if (conPelo) cargar3d(); else (window.requestIdleCallback || setTimeout)(cargar3d, { timeout: 1500 });
 </script>
 </body>
 </html>

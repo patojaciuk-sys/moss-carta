@@ -1,9 +1,8 @@
-/* Lógica compartida entre la web y el panel. Hoy guarda en el dispositivo (demo);
-   para pasar a producción se reemplazan leer() y guardar() por la base de datos. */
-const Cacho = (() => {
-  const OFICIAL = false;                       // true recién cuando Cacho apruebe la web
+/* Reglas de la barbería: horarios, turnos libres, precios. Las usan la web, el panel y el servidor,
+   así los tres calculan siempre lo mismo. "leer" devuelve el estado que tiene cada uno. */
+export const OFICIAL = false;                  // true recién cuando Cacho apruebe la web
+export function crear(leer) {
   const TEL = "5493472439576";
-  const KEY = "cacho_v4";
   const PASO = 30;
   /* Horario real, tomado de su web actual (dic 2026): de lunes a viernes corta de 12 a 14, los sábados
      de 11:30 a 14 y los miércoles tampoco da el turno de las 16. "ult" es el último turno del día. */
@@ -22,19 +21,17 @@ const Cacho = (() => {
   ];
   const CORTES = { burst: "Burst fade", buzz: "Buzz cut", mid: "Mid fade", mullet: "Mullet", modern: "Modern mullet", text: "Texturizado" };
 
-  const vacio = () => ({ turnos: [], fijos: [], precios: {}, cerrados: [], libres: [], cobrados: {}, ejemplo: true, horario: {} });
-  function leer() { try { return Object.assign(vacio(), JSON.parse(localStorage.getItem(KEY))); } catch (e) { return vacio(); } }
-  function guardar(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
-  function cambiar(fn) { const s = leer(); fn(s); guardar(s); return s; }
-
   const dosd = n => String(n).padStart(2, "0");
   const hora = m => Math.floor(m / 60) + ":" + dosd(m % 60);
   const clave = d => d.getFullYear() + "-" + dosd(d.getMonth() + 1) + "-" + dosd(d.getDate());
   const fecha = k => { const [y, m, d] = k.split("-"); return new Date(+y, m - 1, +d); };
   const mas = (k, n) => { const d = fecha(k); d.setDate(d.getDate() + n); return clave(d); };
-  const hoy = () => clave(new Date());
+  /* siempre la hora de Argentina, esté donde esté el celular o el servidor */
+  const reloj = () => new Date(Date.now() - 108e5);
+  const hoy = () => reloj().toISOString().slice(0, 10);
+  const minutos = () => reloj().getUTCHours() * 60 + reloj().getUTCMinutes();
   const pesos = n => "$" + Math.round(n).toLocaleString("es-AR");
-  const precio = id => leer().precios[id] ?? BASE[id];
+  const precio = (id, s = leer()) => (s.precios || {})[id] ?? BASE[id];
   const servicio = id => id === "fijo" ? { id: "fijo", n: "Corte, cliente fijo" } : SERV.find(s => s.id === id) || SERV[0];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -63,7 +60,7 @@ const Cacho = (() => {
   }
   /* cómo está ahora: abierto, en el corte del mediodía o cerrado */
   function ahora() {
-    const s = leer(), n = new Date(), m = n.getHours() * 60 + n.getMinutes(), k = hoy(), h = horario(n.getDay(), s);
+    const s = leer(), m = minutos(), k = hoy(), h = horario(fecha(k).getDay(), s);
     if (!cierra(k, s)) { const t = tramos(h); for (const [a, b] of t) { if (m < a) return { ab: false, k, m: a }; if (m < b) return { ab: true, m: b }; } }
     for (let i = 1; i < 40; i++) { const x = mas(k, i); if (!cierra(x, s)) return { ab: false, k: x, m: horario(fecha(x).getDay(), s).ini }; }
     return { ab: false };
@@ -82,7 +79,7 @@ const Cacho = (() => {
         out.push({ id: "ej" + k + m, k, m, nombre: GENTE[Math.floor(azar(m + "n" + k) * GENTE.length)], serv: r < .5 ? "corte" : r < .72 ? "barba2" : r < .84 ? "fijo" : r < .94 ? "escolar" : "barba", ej: true });
       }
     }
-    return out.filter(t => !s.libres.includes(t.id));
+    return out.filter(t => !(s.libres || []).includes(t.id));
   }
   function delDia(k, s = leer()) {
     const dow = fecha(k).getDay();
@@ -91,11 +88,11 @@ const Cacho = (() => {
     return reales.concat(ejemplos(k, s).filter(t => !usados.has(t.m))).sort((a, b) => a.m - b.m);
   }
   const feriado = (k, s) => FERIADO.includes(k.slice(5)) && !(s.abiertos || []).includes(k);
-  const cierra = (k, s = leer()) => !lugares(fecha(k).getDay(), s).length || feriado(k, s) || s.cerrados.includes(k);
+  const cierra = (k, s = leer()) => !lugares(fecha(k).getDay(), s).length || feriado(k, s) || (s.cerrados || []).includes(k);
   function libres(k, s = leer()) {
     if (cierra(k, s) || k < hoy()) return [];
-    const n = new Date(), min = k === hoy() ? n.getHours() * 60 + n.getMinutes() + 15 : 0;
-    const oc = new Set(delDia(k, s).map(t => t.m));
+    const min = k === hoy() ? minutos() + 15 : 0;
+    const oc = new Set(s.ocup ? s.ocup[k] || [] : delDia(k, s).map(t => t.m).concat((s.retenidos || []).filter(o => o.k === k).map(o => o.m)));
     return lugares(fecha(k).getDay(), s).filter(m => m >= min && !oc.has(m));
   }
   function proximos(n) {
@@ -109,34 +106,15 @@ const Cacho = (() => {
     return out;
   }
   /* un horario sirve como fijo si está libre las próximas 4 semanas */
-  function libresFijo(dow) {
-    const s = leer(); let k = hoy(); while (fecha(k).getDay() !== dow || k === hoy()) k = mas(k, 1);
+  function libresFijo(dow, s = leer()) {
+    if (s.fijoLibre) return s.fijoLibre[dow] || { desde: hoy(), horas: [] };
+    let k = hoy(); while (fecha(k).getDay() !== dow || k === hoy()) k = mas(k, 1);
     const sem = [0, 7, 14, 21].map(d => mas(k, d)), out = [];
-    for (const m of lugares(dow, s)) {
-      const choca = sem.some(x => (cierra(x, s) && !FERIADO.includes(x.slice(5))) || delDia(x, s).some(t => t.m === m && !(t.ej && azar(dow + "f" + m) > .5)));
-      if (!choca) out.push(m);
-    }
+    const no = new Set(sem.flatMap(x => delDia(x, s).filter(t => !(t.ej && azar(dow + "f" + t.m) > .5)).map(t => t.m)));
+    if (!sem.some(x => cierra(x, s) && !FERIADO.includes(x.slice(5)))) for (const m of lugares(dow, s)) if (!no.has(m)) out.push(m);
     return { desde: k, horas: out };
   }
-  const codigo = p => p + "-" + Array.from({ length: 5 }, () => "ACDEFGHJKLMNPRTUVWXY34679"[Math.floor(Math.random() * 25)]).join("");
-  function reservar(t) {
-    if (!libres(t.k).includes(t.m)) return null;
-    const r = { id: codigo("CB"), at: Date.now(), ...t }; cambiar(s => s.turnos.push(r)); return r;
-  }
-  function pedirFijo(f) {
-    const l = libresFijo(f.dow); if (!l.horas.includes(f.m)) return null;
-    const r = { id: codigo("FJ"), at: Date.now(), desde: l.desde, ...f };
-    cambiar(s => { s.fijos.push(r); for (let i = 0; i < 26; i++) s.libres.push("ej" + mas(l.desde, i * 7) + f.m); });
-    return r;
-  }
-  function cancelar(id) {
-    let q = null;
-    cambiar(s => {
-      const i = s.turnos.findIndex(t => t.id === id); if (i > -1) { q = s.turnos.splice(i, 1)[0]; return; }
-      const j = s.fijos.findIndex(f => f.id === id); if (j > -1) q = s.fijos.splice(j, 1)[0];
-    });
-    return q;
-  }
+  const codigo = p => p + "-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "ACDEFGHJKLMNPRTUVWXY34679"[b % 25]).join("");
   const soloNum = t => String(t).replace(/\D/g, "");
   /* 3472 15 123456, 03472..., +54 9 3472... => formato que entiende WhatsApp */
   function telWa(t) {
@@ -145,6 +123,5 @@ const Cacho = (() => {
     return n.length === 10 ? "549" + n : null;
   }
   const waLink = (tel, txt) => "https://wa.me/" + tel + (txt ? "?text=" + encodeURIComponent(txt) : "");
-  function oir(fn) { addEventListener("storage", e => { if (e.key === KEY || e.key === null) fn(); }); }
-  return { OFICIAL, TEL, DIAS, DIAS3, MESES, SERV, CORTES, BASE, leer, guardar, cambiar, hora, clave, fecha, mas, hoy, pesos, precio, servicio, esc, cap, nombreDia, delDia, cierra, libres, libresFijo, proximos, reservar, pedirFijo, cancelar, codigo, soloNum, telWa, waLink, oir, HORARIO, horario, lugares, textoHorario, tramos, ahora, PASO };
-})();
+  return { OFICIAL, TEL, DIAS, DIAS3, MESES, SERV, CORTES, BASE, leer, hora, clave, fecha, mas, hoy, minutos, pesos, precio, servicio, esc, cap, nombreDia, delDia, cierra, libres, libresFijo, proximos, codigo, soloNum, telWa, waLink, HORARIO, horario, lugares, textoHorario, tramos, ahora, PASO };
+}
