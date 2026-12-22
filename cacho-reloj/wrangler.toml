@@ -1,0 +1,10 @@
+name = "cacho-reloj"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+WEB = "https://cachobarber.pages.dev"
+
+[triggers]
+crons = ["*/10 * * * *"]
