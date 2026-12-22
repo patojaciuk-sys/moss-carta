@@ -9,7 +9,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 a,button,input,select,label{touch-action:manipulation}
 [hidden]{display:none!important}
-html{color-scheme:light;-webkit-text-size-adjust:100%;background:var(--papel)}
+html{color-scheme:light;scroll-padding:20px 0 110px;-webkit-text-size-adjust:100%;background:var(--papel)}
 body{color:var(--tinta);background:var(--papel) url(../img/papel.webp);font:400 16px/1.5 Poppins,PoppinsR,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--lila);color:var(--tinta)}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
@@ -57,7 +57,16 @@ dialog::backdrop{background:#0c0b0d99;animation:fund .25s ease}
 .op:active{transform:scale(.985)}
 .aviso{position:fixed;left:50%;bottom:calc(104px + var(--sab));z-index:60;background:var(--tinta);color:#fff;font-weight:500;padding:14px 20px;border-radius:12px;max-width:calc(100% - 32px);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .35s var(--out),opacity .2s ease}
 .aviso.si{transform:translate(-50%,0);opacity:1}
-.tira{background:var(--tinta);color:#fff;font-size:12.5px;line-height:1.35;text-align:center;padding:6px 14px}
+.tira{background:var(--tinta);color:#fff;font-size:12.5px;line-height:1.35;padding:3px 16px;display:flex;align-items:center;justify-content:center;gap:4px 18px;min-height:46px}
+.tira a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid #ffffff8c;border-radius:9px;font-weight:600;font-size:13.5px;text-decoration:none;transition:transform .16s var(--out)}
+.tira a:active{transform:scale(.97)}
+@media (max-width:699px){.tira{justify-content:space-between}}
+@media (hover:hover) and (pointer:fine){.tira a:hover{background:#fff;color:var(--tinta)}}
+/* opción de dos: un turno / todas las semanas */
+.modo{display:grid;grid-template-columns:1fr 1.25fr;gap:0;margin-top:14px;border:2px solid var(--tinta);border-radius:14px;background:var(--blanco);padding:4px}
+.modo a{min-height:50px;display:grid;place-items:center;text-align:center;line-height:1.2;font-weight:600;font-size:15.5px;text-decoration:none;border-radius:9px;transition:transform .16s var(--out)}
+.modo a[aria-current]{background:var(--tinta);color:#fff}
+.modo a:active{transform:scale(.98)}
 .salto{position:fixed;left:16px;top:-80px;z-index:95;background:var(--tinta);color:#fff;padding:14px 20px;border-radius:10px;font-weight:600}.salto:focus{top:12px}
 @media (pointer:coarse){html:has(dialog[open]){overflow:hidden}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}dialog[open],.v.on{animation:fund .15s ease!important}}

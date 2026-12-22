@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c0b0d">
 <link rel="icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="js/estilo.css">
+<link rel="stylesheet" href="js/estilo.css?v=3">
 <style>
 .caja{width:min(720px,100%);margin-inline:auto;padding:16px 20px 60px}
 .arr{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
@@ -21,7 +21,7 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
 </style>
 </head>
 <body>
-<p class="tira" id="tira">Propuesta, no es la web oficial. Turnos de prueba.</p>
+<div class="tira" id="tira"><span>Propuesta, no es la web oficial. Turnos de prueba.</span></div>
 <div class="caja">
   <div class="arr"><a href="./" aria-label="Cacho Barber, volver al inicio"><img src="img/logo.svg" width="1190" height="282" alt="Cacho Barber"></a><a class="ln" href="./">Volver</a></div>
   <h1>Términos y privacidad</h1>
@@ -69,7 +69,7 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <p>Primero escribile a Cacho. Si no se resuelve, podés reclamar en <a target="_blank" rel="noopener" href="https://www.argentina.gob.ar/iniciar-un-reclamo-ante-defensa-de-las-y-los-consumidores">Defensa de las y los Consumidores. Para reclamos ingrese aquí</a>.</p>
 </div>
 <div class="aviso" id="aviso" role="status"></div>
-<script src="js/turnos.js"></script>
+<script src="js/turnos.js?v=3"></script>
 <script>
 document.getElementById("wa").href = Cacho.waLink(Cacho.TEL, "Hola Cacho! Tengo una consulta sobre mis datos o mi turno.");
 if (Cacho.OFICIAL) { document.getElementById("tira").remove(); document.getElementById("demo").remove(); }
