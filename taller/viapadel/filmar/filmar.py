@@ -123,11 +123,10 @@ if toma_ == 'falta':   # cuatro paletas apoyadas en la red; se filma con 1, 2, 3
             for c in q.children_recursive: c.hide_render = True
         vuelo('v-falta', cam, h, 18, (.5, -4.2, 1.6))
     else:
-        hondo('falta', h, 1.5, 30)
         for n in (4, 3, 2, 1):
             for q in P[n:]:
                 for c in q.children_recursive: c.hide_render = True
-            foto(f'falta{n}', h)
+            foto(f'falta{n}', h); hondo(f'falta{n}', h, 1.5, 30)
 if toma_ == 'torneos':
     lugar_noche(); tarjetas((0, -1.9, .3), [((-1.1, -2.8, .6), 1.5, 1.5, (1, .72, .40), 2.4), ((.9, -2.7, .6), .5, 1.6, (1, .84, .62), 1.7), ((.1, -3.4, 1.7), 3., 1.4, (1, .82, .62), .7), ((-.2, -3.6, .2), 5., .9, (.30, .18, .09), .3), ((1.2, -1.5, .5), .5, 1.2, (.5, .7, 1), 1.2)], ilumina=True); h = round(ancho * .8 / 2) * 2; copa((.0, -1.9, .010)); pelota((.21, -2.02, .043), 16000); paleta((-.30, -1.55, .035), (math.radians(-84), 0, math.radians(28)), **COLORES[0]); l = D.lights.new('k', 'AREA'); l.energy = 0; l.size = 1.3; l.color = (1, .80, .54); o = pone(D.objects.new('k', l)); o.visible_glossy = False; o.location = (-1.0, -2.9, 1.1); o.rotation_euler = (o.location - Vector((0, -1.9, .22))).to_track_quat('Z', 'Y').to_euler()
     l2 = D.lights.new('k2', 'AREA'); l2.energy = 5; l2.size = .3; l2.color = (.6, .75, 1); o = pone(D.objects.new('k2', l2)); o.visible_glossy = False; o.location = (1.0, -1.1, .9); o.rotation_euler = (o.location - Vector((0, -1.9, .25))).to_track_quat('Z', 'Y').to_euler()

@@ -6,12 +6,12 @@ vec2 busca(sampler2D h,vec2 u,vec2 p,float f){float l=1.;vec2 q=u;for(int i=0;i<
 vec3 vinilo(vec3 c,vec2 q){vec3 t=H*vec3(q,1.);vec2 w=t.xy/t.z;if(w.x<0.||w.x>1.||w.y<0.||w.y>1.||t.z<=0.)return c;float a=texture2D(T,w).a;float l=dot(c,vec3(.3,.6,.1));return mix(c,vec3(.80,.93,.16)*(.70+l*.75),a*tx);}
 void main(){vec2 s=vec2(v.x,1.-v.y);vec2 qa=busca(hA,cA.xy+s*cA.zw,pA,fA);vec3 a=texture2D(A,qa).rgb;if(tx>0.)a=vinilo(a,qa);if(m>0.){vec2 qb=busca(hB,cB.xy+s*cB.zw,pB,fB);a=mix(a,texture2D(B,qb).rgb,m);}gl_FragColor=vec4(a*luz,1.);}`;
 export const SOL = [[-1, 118], [4, 115.5], [12, 111], [22, 104.5], [35, 97], [48, 88], [62, 74], [78, 30], [78, 330], [64, 287], [50, 273], [36, 263], [24, 256.5], [14, 251], [7, 246.5], [2, 243]];
-const PALETAS = [[.1476, .3102], [.3717, .31], [.5986, .3097], [.8284, .3094]], BANDA = [[.3586, .4652], [.6007, .4627], [.6015, .5603], [.3588, .5635]];
+const PALETAS = [[.1697, .3221], [.3797, .3218], [.5924, .3216], [.8079, .3213]], BANDA = [[.3531, .4246], [.6057, .4223], [.6066, .5244], [.3533, .5276]];
 /* foto, profundidad, punto que siempre se tiene que ver, cuánto se mueve y a qué profundidad queda quieta */
 const TOMA = {
-  inicio: { f: "inicio", h: "inicio", c: [.5, 0], arriba: 1, k: .018, q: .22 }, dia: { f: "dia17", h: "dia", r: 5 / 3, c: [.5, .52], k: .030, q: .35 }, falta: { f: "falta3", h: "falta", c: [.5, .47], k: .030, q: .62 },
-  torneos: { f: "torneos", h: "torneos", c: [.47, .50], k: .040, q: .66 }, cuenta: { f: "cuenta", h: "cuenta", c: [.5, .52], k: .036, q: .62 },
-  birra: { f: "birra", h: "birra", c: [.5, .52], k: .040, q: .46 }, gaseosa: { f: "gaseosa", h: "gaseosa", c: [.5, .52], k: .040, q: .46 }, picada: { f: "picada", h: "picada", c: [.5, .55], k: .036, q: .5 },
+  inicio: { f: "inicio", h: "inicio", c: [.5, 0], arriba: 1, k: .015, q: .22 }, dia: { f: "dia17", h: "dia", r: 5 / 3, c: [.5, .52], k: .024, q: .35 }, falta: { f: "falta3", c: [.5, .47], k: .017, q: .62 },
+  torneos: { f: "torneos", h: "torneos", c: [.47, .50], k: .027, q: .66 }, cuenta: { f: "cuenta", h: "cuenta", c: [.5, .52], k: .022, q: .62 },
+  birra: { f: "birra", h: "birra", c: [.5, .52], k: .026, q: .46 }, gaseosa: { f: "gaseosa", h: "gaseosa", c: [.5, .52], k: .026, q: .46 }, picada: { f: "picada", h: "picada", c: [.5, .55], k: .026, q: .5 },
 };
 const VUELO = { reservar: "v-reservar", falta: "v-falta", torneos: "v-torneos", cuenta: "v-cuenta", bar: "v-bar" };
 const muelle = (v, w) => ({ v, a: v, d: 0, w, paso(t) { const x = this.v - this.a, e = Math.exp(-this.w * t), y = (this.d + this.w * x) * t; this.v = this.a + (x + y) * e; this.d = (this.d - this.w * y) * e; } });
@@ -28,9 +28,9 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
   let vis = { x: 0, y: 0, w: 390, h: 300 }, dpr = 1, act = null, sig = null, tm = 0, u = 0, dur = .5, zoom = 0, pide = 0, parado = true, tapado = false, ult = 0, sec = "", horaI = 17, jug = 3, plato = "birra", oyen = null, letras = null, letrasT = null, cola = [], desde = 0, vuela = false, luego = null, tope = 2.5, lentos = 0, vistos = 0;
   /* "vivo" es el vaivén de la cámara: a los segundos se queda quieta y deja de gastar batería */
   const px = muelle(0, 7), py = muelle(0, 7), ix = muelle(0, 5), vivo = muelle(0, 1.3);
-  const cubre = (o, z = 1) => { // qué pedazo de la foto entra en la parte visible
+  const cubre = (o, z = 1) => { // qué pedazo de la foto entra en la parte visible; con la cámara en movimiento se acerca apenas, así no asoma el borde
     const t = o.t, r = o.im.w / o.im.h; let w = vis.w, h = vis.h; if (t.arriba) { const H = vis.y + vis.h, e = Math.max(w, H * r) / z, a = e / r; return [.5 - w / e / 2, vis.y / a * z, w / e, h / a]; }
-    const e = Math.max(w, h * r) * z, a = e / r, cw = w / e, ch = h / a, lim = (c, s) => Math.max(0, Math.min(1 - s, c - s / 2)); return [lim(t.c[0], cw), lim(t.c[1], ch), cw, ch];
+    const e = Math.max(w, h * r) * z * (1 + vivo.v * o.t.k * 1.9), a = e / r, cw = w / e, ch = h / a, lim = (c, s) => Math.max(0, Math.min(1 - s, c - s / 2)); return [lim(t.c[0], cw), lim(t.c[1], ch), cw, ch];
   };
   const corr = o => { const k = o.t.k * (quieto ? 0 : 1), s = vivo.v; return [(px.v + ix.v + Math.sin(tm * .42) * .42 * s) * k, (py.v + Math.cos(tm * .33) * .26 * s) * k]; };
   function banda() { // de la foto de la paleta al nombre: transformación de perspectiva
@@ -56,7 +56,7 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
   function talla() { dpr = Math.min(tope, devicePixelRatio || 1); const w = Math.round(vis.w * dpr), h = Math.round(vis.h * dpr); if (lienzo.width === w && lienzo.height === h) return false; lienzo.width = w; lienzo.height = h; g.viewport(0, 0, w, h); dibuja(); return true; }
   const mueve = igual => { if (!igual) desde = tm; if (!pide && !tapado && !parado) { ult = performance.now(); pide = requestAnimationFrame(cuadro); } };
   function va(o, d = .5, z = 0) { if (!act || quieto && !act) { act = o; mueve(); return dibuja(); } if (sig) { act = sig; } sig = o; u = 0; dur = quieto ? .22 : d; zoom = quieto ? 0 : z; mueve(); }
-  const arma = async (n, foto) => { const t = TOMA[n], [im, ho] = await Promise.all([trae(foto || t.f), trae(t.h + "-hondo")]); return { t, im, ho, n: foto || t.f }; };
+  const arma = async (n, foto) => { const t = TOMA[n], [im, ho] = await Promise.all([trae(foto || t.f), trae((t.h || foto || t.f) + "-hondo")]); return { t, im, ho, n: foto || t.f }; };
   /* qué foto corresponde ahora */
   const cual = () => sec === "reservar" ? ["dia", "dia" + String(horaI).padStart(2, "0")] : sec === "falta" ? ["falta", "falta" + jug] : sec === "bar" ? [plato] : [sec === "torneos" || sec === "cuenta" ? sec : "inicio"];
   let turno = 0;
@@ -85,7 +85,7 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
     async listo() { await pinta(0); if (!act) throw new Error("no llegó la foto"); },
     corre() { parado = false; mueve(); }, pausa(x) { tapado = x; if (!x) mueve(); },
     /* adelanta lo que se va a usar, sin apuro */
-    adelanta() { if (saver) return; const l = quieto ? [] : Object.values(VUELO), f = ["dia17", "dia-hondo", "falta3", "falta-hondo", "torneos", "torneos-hondo", "birra", "birra-hondo", "cuenta", "cuenta-hondo"]; (async () => { for (const x of f) await trae(x).catch(() => { }); for (const x of l) await rollo(x); })(); },
+    adelanta() { if (saver) return; const l = quieto ? [] : Object.values(VUELO), f = ["dia17", "dia-hondo", "falta3", "falta3-hondo", "torneos", "torneos-hondo", "birra", "birra-hondo", "cuenta", "cuenta-hondo"]; (async () => { for (const x of f) await trae(x).catch(() => { }); for (const x of l) await rollo(x); })(); },
     /* antes de abrir el bar o de confirmar, se trae lo que va a hacer falta */
     prepara(...l) { if (!saver) for (const x of l) quieto || rollo(x); },
     ventana(v) { vis = { ...v, w: Math.max(80, v.w), h: Math.max(60, v.h) }; for (const q of [lienzo, peli]) if (q === lienzo || !vuela) Object.assign(q.style, { left: vis.x + "px", top: vis.y + "px", width: vis.w + "px", height: vis.h + "px" }); if (talla()) oyen?.(); },
@@ -100,7 +100,7 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
     jugadores(n) { n = Math.max(1, Math.min(4, n)); if (n === jug) return; jug = n; if (sec === "falta") { corta(); pinta(.3); } },
     servir(x) { if (x === plato) return; plato = x; if (sec === "bar") { corta(); pasa("l-" + x); } },
     nombre(t) { letras = t || ""; if (!letras) return; const c = document.createElement("canvas"); c.width = 768; c.height = 176; const q = c.getContext("2d"); let s = 168; const f = () => q.font = `${s}px "Tilt Warp",Arial`; f(); while (q.measureText(letras).width > 740 && s > 40) { s -= 6; f(); } q.textAlign = "center"; q.textBaseline = "middle"; q.fillStyle = "#fff"; q.fillText(letras, 384, 96); letrasT = sube(c, letrasT || undefined); mueve(); },
-    girar(x, y, suelta) { px.w = py.w = suelta ? 5 : 14; px.a = suelta ? 0 : Math.max(-1.6, Math.min(1.6, x)); py.a = suelta ? 0 : Math.max(-1, Math.min(1, y)); mueve(); }, inclina(x) { if (Math.abs(x - ix.a) > .04) { ix.a = x; mueve(1); } },
+    girar(x, y, suelta) { px.w = py.w = suelta ? 5 : 14; px.a = suelta ? 0 : Math.max(-1.1, Math.min(1.1, x)); py.a = suelta ? 0 : Math.max(-.7, Math.min(.7, y)); mueve(); }, inclina(x) { if (Math.abs(x - ix.a) > .04) { ix.a = x; mueve(1); } },
     lugar(i) { const o = act; if (!o || o.t !== TOMA.falta) return null; const [x, y, w, h] = cubre(o), p = corr(o), f = .06; return [vis.x + (PALETAS[i][0] - x - p[0] * f) / w * vis.w, vis.y + (PALETAS[i][1] - y - p[1] * f) / h * vis.h]; },
     cadaCuadro(f) { oyen = f; }, get filmando() { return vuela; },
   };

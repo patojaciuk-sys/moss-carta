@@ -77,6 +77,7 @@ function pinta(cambio) {
   if (sec === "reservar" && !recien) { const b = $(".dia[aria-checked=true]"); if (cambio && b) $(".dias").scrollLeft = b.offsetLeft - parseFloat(getComputedStyle($(".dias")).paddingLeft); resumen(s); rueda(null); }
   if (sec === "falta") enganchaGiro(cambio);
   if (sec === "cuenta" && $("#fyo")) formu($("#fyo"), f => { guardaYo(f); e3?.nombre(D.yo().nombre); pinta(1); });
+  if (sec === "cuenta") $("#fyo [name=nombre]")?.addEventListener("input", x => e3?.nombre(x.target.value.trim().split(/\s+/)[0].slice(0, 12)));   /* el nombre aparece en la paleta mientras lo escribe */
   mide(); escena(s, cambio);
 }
 function ruta() { const h = location.hash.slice(1); const n = SECC.includes(h) ? h : "inicio"; if (n === sec) return; if (n !== "reservar") { recien = null; quiereFalta = 0; } sec = n; pinta(1); }
