@@ -98,5 +98,6 @@ Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, 
 
 **Lo que falta para mostrarla y entregarla**
 - Proyecto de Cloudflare Pages con `viapadel/` como raíz.
+- Con la dirección ya definida, poner completa la de `og:image` en `index.html`: sin eso WhatsApp no muestra la foto al compartir el link.
 - Del dueño: logo, fotos de la cancha y del bar, precio, horario, carta, torneos, cómo se cancela y los datos para `legal.html`.
 - Probar en un iPhone de verdad.
