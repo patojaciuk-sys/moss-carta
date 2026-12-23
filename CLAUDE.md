@@ -4,7 +4,7 @@ Mati les hace webs a locales y se las vende. Este repo junta las webs y las herr
 
 ## Cómo trabajar con Mati
 - Español rioplatense, mensajes cortos y sin tecnicismos. Contar qué quedó y qué falta, no los pasos.
-- Avanzar sin pedir permiso en lo que se puede deshacer. Preguntar antes de borrar datos, pagar o mandar un mensaje a alguien.
+- Hacer todo sin preguntar, también publicar en `main` y crear proyectos en Cloudflare: Mati lo pidió así. Preguntar solo antes de borrar datos, pagar o mandar un mensaje a alguien.
 - Publicar es parte del trabajo: probar, `git push` a `main`, esperar el despliegue y mirar la web publicada en tamaño celular antes de decir "listo".
 - Decir con claridad lo que no se pudo probar (por ejemplo, un iPhone de verdad).
 
