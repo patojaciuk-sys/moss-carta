@@ -9,7 +9,7 @@ const mira = () => {
   const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); let t; const ya = new Set();
   while (t = w.nextNode()) {
     const e = t.parentElement; if (!t.data.trim() || ya.has(e) || /SCRIPT|STYLE|OPTION/.test(e.tagName) || !ve(e)) continue; ya.add(e); const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); let b = e;
-    if (!e.closest('.dias,.giro') && (q.right > innerWidth + 1 || q.left < -1)) o.push('texto afuera ' + n(e)); const c = e.closest('button,a,.bt,.sg button'); if (c && !c.closest('.dias')) { const r = c.getBoundingClientRect(); if (q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 2) o.push('texto se sale ' + n(c)); }
+    if (!e.closest('.dias') && (q.right > innerWidth + 1 || q.left < -1)) o.push('texto afuera ' + n(e)); const c = e.closest('button,a,.bt,.sg button'); if (c && !c.closest('.dias')) { const r = c.getBoundingClientRect(); if (q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 2) o.push('texto se sale ' + n(c)); }
     let f = null; while (b) { const s = num(getComputedStyle(b).backgroundColor); if (s.length && (s.length < 4 || s[3] > .9)) { f = s; break; } b = b.parentElement; } if (!f || e.closest(':disabled')) continue; const s = getComputedStyle(e), k = num(s.color), A = lum(k), B = lum(f), x = (Math.max(A, B) + .05) / (Math.min(A, B) + .05), gr = parseFloat(s.fontSize) >= 24 || parseFloat(s.fontSize) >= 18.6 && +s.fontWeight >= 700; if (x < (gr ? 3 : 4.5)) o.push(`contraste ${x.toFixed(1)} ${n(e)}`);
   }
   return [...new Set(o)];

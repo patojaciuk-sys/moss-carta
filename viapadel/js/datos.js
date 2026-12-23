@@ -1,6 +1,6 @@
 /* Dónde se guardan los datos. En la muestra, en este mismo celular: la web y el panel los comparten.
    Cuando el club la apruebe, esto pasa a hablar con el servidor y el resto no cambia. */
-import { BASE, TORNEOS, hoy, mas, codigo } from "./logica.js?v=1";
+import { BASE, TORNEOS, hoy, mas, codigo } from "./logica.js?v=2";
 const LL = "viapadel-1", YO = "viapadel-yo", L = x => Array.isArray(x) ? x : [], O = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
 const lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const esDia = k => typeof k === "string" && /^\d{4}-\d\d-\d\d$/.test(k), num = (x, d) => Number.isFinite(x) ? x : d;

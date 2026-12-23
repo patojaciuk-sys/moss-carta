@@ -1,64 +1,68 @@
-import * as L from "./logica.js?v=1";
-import * as D from "./datos.js?v=1";
-import { $, $$, ico, quieto, hoja, abre, cierra, aviso, cabeza, revisa, formu, sg, alHoja, hunde } from "./comun.js?v=1";
+import * as L from "./logica.js?v=2";
+import * as D from "./datos.js?v=2";
+import { $, $$, ico, quieto, hoja, abre, cierra, aviso, cabeza, revisa, formu, sg, alHoja, hunde } from "./comun.js?v=2";
 const { hora, nombreDia, enFrase, pesos, esc, CLUB } = L, compu = matchMedia("(min-width:900px)");
-const panel = $("#panel"), cont = $("#cont"), lienzo = $("#escena"), luz = $("#luz"), SECC = ["inicio", "reservar", "falta", "torneos", "bar", "cuenta"];
-let e3 = null, sec = "", dia = null, elegida = null, recien = null, quiereFalta = 0, cat = "cerveza", carro = {}, par = 0, lista = [];
+const panel = $("#panel"), cont = $("#cont"), lienzo = $("#escena"), SECC = ["inicio", "reservar", "falta", "torneos", "bar", "cuenta"];
+let e3 = null, sec = "", dia = null, elegida = null, recien = null, quiereFalta = 0, cat = "cerveza", carro = {}, lista = [];
 
 const campos = () => { const y = D.yo(); return `<label class="cp">Tu nombre<input name="nombre" autocomplete="given-name" maxlength="30" value="${esc(y.nombre)}" required></label><label class="cp">Tu WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="3472 55 1234" maxlength="22" value="${esc(y.tel)}" required></label>`; };
 const acepto = `<p class="chico">Al confirmar aceptás los <a href="legal.html">términos y la privacidad</a>.</p>`;
 const guardaYo = f => D.cambiaYo(y => { y.nombre = f.elements.nombre.value.trim(); y.tel = f.elements.tel.value.trim(); });
-alHoja(() => tapado()); hunde(".bt,.vivo,.dia,.cant button");
+alHoja(() => tapado()); hunde(".bt,.cant button");
 
 /* ---------- secciones ---------- */
 const primerLibre = (s, n = 3) => { const o = []; for (let i = 0; i < 14 && o.length < n; i++) { const k = L.mas(L.hoy(), i); for (const m of L.libres(k, s)) if (o.length < n) o.push({ k, m }); } return o; };
 const V = {
   inicio(s) {
-    const h = L.libres(L.hoy(), s).length, p = primerLibre(s), f = L.partidos(s)[0], k = p[0]?.k, n = k ? L.libres(k, s).length : 0;
+    const h = L.libres(L.hoy(), s).length, p = primerLibre(s), f = L.partidos(s)[0], k = p[0]?.k, n = k ? L.libres(k, s).length : 0, to = D.torneos(s)[0];
     const t = !k ? "Pronto abrimos más turnos" : h ? (h === 1 ? "Hoy queda un turno" : `Hoy quedan ${h}\u00a0turnos`) : k === L.mas(L.hoy(), 1) ? (n === 1 ? "Mañana queda un turno" : `Mañana hay ${n}\u00a0turnos libres`) : `${nombreDia(k)} hay lugar`;
-    return `<h1 class="gira">${t}</h1>
-      <div class="tres">${p.map(x => `<button data-k="${x.k}" data-m="${x.m}"><b class="num">${hora(x.m)}</b>${p.every(q => q.k === k) ? L.luzDe(x.k, x.m) : nombreDia(x.k, 1)}</button>`).join("")}</div>
+    return `<h1>${t}</h1>
+      <div class="prox">${p.map(x => `<button data-k="${x.k}" data-m="${x.m}"><span class="h">${hora(x.m)}</span><span class="g">${x.k === k && h ? `hasta las ${hora(x.m + s.ajustes.dura)}` : nombreDia(x.k)}, ${L.luzDe(x.k, x.m, s.ajustes.dura)}</span>${ico("ir")}</button>`).join("")}</div>
       <button class="bt" data-ir="reservar">Reservar la cancha</button>
-      ${f ? `<button class="vivo" data-ir="falta">${ico("falta")}<span><b>${f.faltan === 1 ? "Falta uno" : `Faltan ${f.faltan}`}</b> ${enFrase(f.k, f.m)}<br>${f.nivel}, ${f.rama.toLowerCase()}</span>${ico("ir")}</button>` : ""}
-      <div class="lk"><a class="ln" href="${CLUB.mapa}" target="_blank" rel="noopener">${ico("mapa")}${CLUB.calle}</a><a class="ln" href="${L.wa(CLUB.tel)}" target="_blank" rel="noopener">${ico("msj")}WhatsApp</a><a class="ln" href="https://www.instagram.com/${CLUB.ig}/" target="_blank" rel="noopener">${ico("foto")}Instagram</a></div>
-      <div class="lk f"><a class="ln" href="legal.html">Términos y privacidad</a><button class="ln" data-arre>Botón de arrepentimiento</button><button class="ln" data-baja>Botón de baja</button></div>`;
+      <div class="info">${f ? `<button data-ir="falta"><span>${f.faltan === 1 ? "Falta uno" : `Faltan ${f.faltan}`}</span><span>${L.cap(enFrase(f.k, f.m))}, ${f.nivel}</span>${ico("ir")}</button>` : ""}
+      <button data-ir="torneos"><span>Torneos</span><span>${to ? esc(to.n) : "Sin fecha por ahora"}</span>${ico("ir")}</button>
+      <a href="${CLUB.mapa}" target="_blank" rel="noopener"><span>Cómo llegar</span><span>${CLUB.calle}</span>${ico("ir")}</a>
+      <a href="${L.wa(CLUB.tel)}" target="_blank" rel="noopener"><span>WhatsApp</span><span class="num">${CLUB.telLindo}</span>${ico("ir")}</a>
+      <a href="https://www.instagram.com/${CLUB.ig}/" target="_blank" rel="noopener"><span>Instagram</span><span>@${CLUB.ig}</span>${ico("ir")}</a></div>
+      <div class="lk"><a class="ln" href="legal.html">Términos y privacidad</a><button class="ln" data-arre>Botón de arrepentimiento</button><button class="ln" data-baja>Botón de baja</button></div>`;
   },
   reservar(s) {
-    if (recien) { const t = recien; return `<h1 class="gira">Listo, ${esc(t.nombre)}</h1><p><b>${L.diaLargo(t.k)}, de ${hora(t.m)} a ${hora(t.m + s.ajustes.dura)}.</b><br>${CLUB.calle}. ${t.faltan ? "Ya está publicado en Falta uno." : "Los esperamos."}</p>
+    if (recien) { const t = recien; return `<h1>Listo, ${esc(t.nombre)}</h1><p><b>${L.diaLargo(t.k)}, de ${hora(t.m)} a ${hora(t.m + s.ajustes.dura)}.</b><br>${CLUB.calle}. ${t.faltan ? "Ya está publicado en Falta uno." : "Los esperamos."}</p>
       <div class="ok"><a class="bt" target="_blank" rel="noopener" href="${L.wa("", `Jugamos al pádel ${enFrase(t.k, t.m)} en Via Padel + Bar, ${CLUB.calle}. Son ${pesos(t.precio / 4)} cada uno.`)}">Avisarle al grupo</a><button class="bt li" data-ics="${t.id}">Guardarlo en el calendario</button><button class="bt li" data-ir="cuenta">Ver mis turnos</button></div>`; }
     if (!dia || dia < L.hoy()) dia = primerLibre(s, 1)[0]?.k || L.hoy();
     const l = L.libres(dia, s), cerr = L.cierra(dia, s), oc = new Set(L.delDia(dia, s).filter(t => !t.bloqueo).map(t => t.m)); if (elegida != null && !l.includes(elegida)) elegida = null;
-    const ds = Array.from({ length: 14 }, (_, i) => { const k = L.mas(L.hoy(), i), n = L.libres(k, s).length, d = L.fecha(k); return `<button class="dia" role="radio" data-dia="${k}" aria-checked="${k === dia}" ${n ? "" : "disabled"}>${i ? L.D3[d.getDay()] : "Hoy"}<b class="num">${d.getDate()}</b>${n ? n + (n > 1 ? " libres" : " libre") : L.cierra(k, s) ? "Cerrado" : "Lleno"}</button>`; }).join("");
-    const lug = L.lugares(s.ajustes), hs = lug.map(m => l.includes(m) ? `<button role="radio" class="num" data-hora="${m}" aria-checked="${m === elegida}">${hora(m)}</button>` : oc.has(m) && L.cuando({ k: dia, m }) > L.ahora() ? `<button class="oc num" data-espera="${m}" aria-label="${hora(m)} ocupado. Avisame si se libera"><s>${hora(m)}</s>Avisame</button>` : `<button class="oc pa num" disabled><s>${hora(m)}</s></button>`).join("") + "<span class=rel></span>".repeat((4 - lug.length % 4) % 4);
-    return `<h1 class="gira">${quiereFalta ? "Elegí hora y publicalo" : "¿Cuándo juegan?"}</h1><div class="dias" role="radiogroup" aria-label="Día">${ds}</div>
+    const ds = Array.from({ length: 14 }, (_, i) => { const k = L.mas(L.hoy(), i), n = L.libres(k, s).length, d = L.fecha(k); return `<button class="dia" role="radio" data-dia="${k}" aria-checked="${k === dia}" ${n ? "" : "disabled"}>${i ? L.D3[d.getDay()] : "Hoy"}<b class="h">${d.getDate()}</b>${n ? n + (n > 1 ? " libres" : " libre") : L.cierra(k, s) ? "cerrado" : "lleno"}</button>`; }).join("");
+    const lug = L.lugares(s.ajustes), cel = m => l.includes(m) ? `<button role="radio" class="h" data-hora="${m}" aria-checked="${m === elegida}">${hora(m)}</button>` : oc.has(m) && L.cuando({ k: dia, m }) > L.ahora() ? `<button class="oc h" data-espera="${m}" aria-label="${hora(m)} ocupado. Avisame si se libera">${hora(m)}</button>` : `<button class="oc pa h" disabled>${hora(m)}</button>`;
+    const hs = [["Mañana", 0, 720], ["Tarde", 720, 1170], ["Noche", 1170, 9999]].map(([t, a, b]) => { const q = lug.filter(m => m >= a && m < b); return q.length ? `<div class="fr"><span>${t}</span>${q.map(cel).join("")}</div>` : ""; }).join("");
+    return `<h1>${quiereFalta ? "Elegí hora y publicalo" : "¿Cuándo juegan?"}</h1><div class="dias" role="radiogroup" aria-label="Día">${ds}</div>
       ${cerr || !l.length ? `<p class="vacio">${cerr ? "Ese día la cancha está cerrada." : "Ese día ya no quedan turnos."}</p>` : ""}
-      <div class="horas" role="radiogroup" aria-label="Hora de inicio">${hs}<i id="pel" hidden></i></div>
+      <div class="horas" role="radiogroup" aria-label="Hora de inicio">${hs}<i id="pel" hidden></i></div><p class="chico" id="luz"></p>
       <div class="pie" ${elegida == null ? "hidden" : ""}><button class="bt" data-seguir><span id="res"></span></button></div>`;
   },
   falta(s) {
-    lista = L.partidos(s); par = Math.min(par, Math.max(0, lista.length - 1)); const mios = D.yo().partidos;
-    if (!lista.length) return `<h1 class="gira">Por ahora están todos completos</h1><p>Si a ustedes les falta alguien, publicalo y se suma el que quiera.</p><button class="bt n" data-publicar>Publicar mi partido</button>`;
-    return `<h1 class="gira">Sumate a un partido</h1><div class="giro" tabindex="0" aria-label="Partidos a los que les falta gente">${lista.map((t, i) => `<article class="par"><div><h3>${t.faltan === 1 ? "Falta uno" : `Faltan ${t.faltan}`}</h3><p class="num">${L.cap(enFrase(t.k, t.m))}<br>${t.nivel}, ${t.rama.toLowerCase()}. ${pesos(t.precio / 4)} cada uno</p></div><div class="j">${t.jug.map(j => `<span><i></i>${esc(j)}</span>`).join("")}${`<span class="v"><i></i>Libre</span>`.repeat(t.faltan)}</div>${mios.includes(t.id) ? `<button class="bt li" data-ir="cuenta">Ya estás adentro</button>` : `<button class="bt" data-sumar="${i}">Me sumo</button>`}</article>`).join("")}</div><button class="bt li" data-publicar>Nos falta alguien a nosotros</button>`;
+    lista = L.partidos(s); const y = D.yo(), mios = y.partidos, con = t => { const n = t.jug.filter(x => x !== "Invitado"), r = t.jug.length - n.length, l = n.map(esc).concat(r ? [r > 1 ? `${r} más` : "uno más"] : []); return l.join(", ").replace(/, ([^,]*)$/, " y $1"); };
+    if (!lista.length) return `<h1>Por ahora están todos completos</h1><p class="g">Si a ustedes les falta alguien, publicalo y se suma el que quiera.</p><button class="bt" data-publicar>Publicar nuestro partido</button>`;
+    return `<h1>Sumate a un partido</h1><div class="filas">${lista.map((t, i) => `<article class="par"><div class="cu">${nombreDia(t.k, 1)}<b class="h">${hora(t.m)}</b><span class="num">${pesos(t.precio / 4)}</span></div><div><h2>${t.faltan === 1 ? "Falta uno" : `Faltan ${t.faltan}`}</h2><p>${t.nivel}, ${t.rama.toLowerCase()}<br>${t.jug.length > 1 ? "Juegan" : "Juega"} ${con(t)}</p></div>${mios.includes(t.id) || y.mis.includes(t.id) ? `<button class="bt li ch" data-ir="cuenta">${mios.includes(t.id) ? "Ya estás" : "Es tuyo"}</button>` : `<button class="bt ch" data-sumar="${i}">Me sumo</button>`}</article>`).join("")}</div><button class="bt li" data-publicar>Publicar nuestro partido</button>`;
   },
   torneos(s) {
     const t = D.torneos(s), mios = D.yo().torneos;
-    return `<h1 class="gira">Torneos</h1>${t.map(x => `<article class="tor"><div><h3>${esc(x.n)}</h3><p>${L.diaLargo(x.k)}. ${esc(x.cat)}<br>${pesos(x.precio)} la pareja</p></div><div><div class="cupo" aria-hidden="true" style="--n:${Math.min(8, x.cupo / 2)}">${Array.from({ length: x.cupo }, (_, i) => `<i${i < x.van ? "" : ' class="v"'}></i>`).join("")}</div><p>${x.van >= x.cupo ? "Está completo" : `Hay ${x.van} parejas, quedan ${x.cupo - x.van} lugares`}</p></div>${mios.includes(x.id) ? `<button class="bt li" data-ir="cuenta">Ya están anotados</button>` : x.van >= x.cupo ? "" : `<button class="bt" data-anotar="${x.id}">Anotar una pareja</button>`}</article>`).join("") || `<p class="vacio">Todavía no hay torneos con fecha.</p>`}${s.ejemplo ? `<p class="chico" style="color:#d5dbf7">Los torneos de esta muestra son de ejemplo.</p>` : ""}`;
+    return `<h1>Torneos</h1><div class="filas">${t.map(x => { const d = L.fecha(x.k), q = x.cupo - x.van; return `<article class="tor"><div class="cu"><b class="h">${d.getDate()}</b>${L.MESES[d.getMonth()]}</div><div><h2>${esc(x.n)}</h2><p>${L.cap(L.DIAS[d.getDay()])}. ${esc(x.cat)}<br>${pesos(x.precio)} la pareja<br><b>${q <= 0 ? "Está completo" : q === 1 ? "Queda un lugar" : `Quedan ${q} lugares`}</b> de ${x.cupo}</p>${mios.includes(x.id) ? `<button class="bt li" data-ir="cuenta">Ya están anotados</button>` : q <= 0 ? "" : `<button class="bt" data-anotar="${x.id}">Anotar una pareja</button>`}</div></article>`; }).join("")}</div>${t.length ? "" : `<p class="vacio">Todavía no hay torneos con fecha.</p>`}${s.ejemplo ? `<p class="chico">Los torneos de esta muestra son de ejemplo.</p>` : ""}`;
   },
   bar(s) {
     const c = L.CARTA.find(x => x.id === cat), n = Object.values(carro).reduce((a, b) => a + b, 0);
-    return `<h1 class="gira">Pedí desde la cancha</h1>${sg("cat", L.CARTA.map(x => [x.id, x.n]), cat, "Qué querés")}<div>${c.l.map(([id, t, p]) => `<div class="it"><div><b>${t}</b><span class="num">${pesos(p)}</span></div><div class="cant">${carro[id] ? `<button class="me" data-q="${id}" aria-label="Sacar ${t}">${ico("menos")}</button><output class="num">${carro[id]}</output>` : ""}<button data-p="${id}" aria-label="Agregar ${t}">${ico("mas")}</button></div></div>`).join("")}</div>
-      ${cat === "cerveza" ? `<p class="chico">Solo para mayores de 18.</p>` : ""}${s.ejemplo ? `<p class="chico">Carta y precios de ejemplo.</p>` : ""}${n ? `<div class="pie"><button class="bt n" data-pedir>Pedir ${n} ${n > 1 ? "cosas" : "cosa"}, ${pesos(total())}</button></div>` : ""}`;
+    return `<h1>Pedí desde la cancha</h1>${sg("cat", L.CARTA.map(x => [x.id, x.n]), cat, "Qué querés")}<div class="carta">${c.l.map(([id, t, p]) => `<div class="it"><b>${t}</b><span class="h">${pesos(p)}</span><div class="cant">${carro[id] ? `<button data-q="${id}" aria-label="Sacar ${t}">${ico("menos")}</button><output class="h">${carro[id]}</output>` : ""}<button data-p="${id}"${carro[id] ? ' class="ya"' : ""} aria-label="Agregar ${t}">${ico("mas")}</button></div></div>`).join("")}</div>
+      ${cat === "cerveza" ? `<p class="chico">Solo para mayores de 18.</p>` : ""}${s.ejemplo ? `<p class="chico">Carta y precios de ejemplo.</p>` : ""}${n ? `<div class="pie"><button class="bt" data-pedir>Pedir ${n} ${n > 1 ? "cosas" : "cosa"}, ${pesos(total())}</button></div>` : ""}`;
   },
   cuenta(s) {
     const y = D.yo(), a = L.ahora(), T = s.turnos.filter(t => y.mis.includes(t.id) && L.cuando(t) > a - 54e5).sort((p, q) => L.cuando(p) - L.cuando(q)), P = L.partidos(s, 99).concat(diasAdelante(s)).filter((t, i, z) => y.partidos.includes(t.id) && z.findIndex(q => q.id === t.id) === i), I = s.inscriptos.filter(i => y.torneos.includes(i.torneo) && i.mio), O = s.pedidos.filter(p => y.pedidos.includes(p.id) && p.estado !== "entregado");
     const nada = !T.length && !P.length && !I.length && !O.length;
-    return `<h1 class="gira">${y.nombre ? `Hola, ${esc(y.nombre)}` : "Ponele tu nombre a la paleta"}</h1>
+    return `<h1>${y.nombre ? `Hola, ${esc(y.nombre)}` : "Ponele tu nombre a la paleta"}</h1>
       ${y.nombre ? "" : `<form class="ok" id="fyo">${campos()}<button class="bt">Guardar</button></form>`}
-      ${T.map(t => `<article class="tu"><div><h3>${nombreDia(t.k)}, ${hora(t.m)}</h3><p>${L.cierra(t.k, s) ? "Ese día la cancha está cerrada. El club te escribe para darte otra hora." : `Terminan a las ${hora(t.m + (t.dura || s.ajustes.dura))}.`} ${t.faltan ? `Todavía falta${t.faltan > 1 ? "n " + t.faltan : " uno"}.` : "Están los cuatro."}</p></div><div class="acc"><a class="bt n" target="_blank" rel="noopener" href="${L.wa("", `Jugamos al pádel ${enFrase(t.k, t.m)} en Via Padel + Bar, ${CLUB.calle}.`)}">Compartir</a><button class="bt li" data-cancelar="${t.id}">Cancelar</button></div></article>`).join("")}
-      ${P.map(t => `<article class="tu"><div><h3>${nombreDia(t.k)}, ${hora(t.m)}</h3><p>Te sumaste al partido de ${esc(t.jug[0])}.</p></div><button class="bt li" data-bajarme="${t.id}">Bajarme del partido</button></article>`).join("")}
-      ${I.map(i => `<article class="tu"><div><h3>${esc(i.nt)}</h3><p>${esc(i.a)} y ${esc(i.b)}.</p></div><button class="bt li" data-desanotar="${i.id}">Sacar la inscripción</button></article>`).join("")}
-      ${O.map(o => `<article class="tu"><div><h3>Pedido del bar</h3><p>${o.l.map(q => `${q.n} ${esc(q.t)}`).join(", ")}. ${o.estado === "listo" ? "Ya está listo." : "Lo están preparando."}</p></div></article>`).join("")}
-      ${y.nombre && nada ? `<p class="vacio">Todavía no tenés turnos.</p>` : ""}${y.nombre ? `<button class="bt" data-ir="reservar">Reservar la cancha</button><div class="lk"><button class="ln" data-datos>Cambiar mis datos</button><button class="ln" data-baja>Borrar mis datos</button></div>` : ""}${L.OFICIAL ? "" : `<a class="bt li" href="panel.html">Ver el panel del dueño</a>`}`;
+      ${T.map(t => `<article class="tu"><div><h2>${nombreDia(t.k)}, ${hora(t.m)}</h2><p>${L.cierra(t.k, s) ? "Ese día la cancha está cerrada. El club te escribe para darte otra hora." : `Terminan a las ${hora(t.m + (t.dura || s.ajustes.dura))}.`} ${t.faltan ? `Todavía falta${t.faltan > 1 ? "n " + t.faltan : " uno"}.` : "Están los cuatro."}</p></div><div class="acc"><a class="bt" target="_blank" rel="noopener" href="${L.wa("", `Jugamos al pádel ${enFrase(t.k, t.m)} en Via Padel + Bar, ${CLUB.calle}.`)}">Compartir</a><button class="bt li" data-cancelar="${t.id}">Cancelar</button></div></article>`).join("")}
+      ${P.map(t => `<article class="tu"><div><h2>${nombreDia(t.k)}, ${hora(t.m)}</h2><p>Te sumaste al partido de ${esc(t.jug[0])}.</p></div><button class="bt li" data-bajarme="${t.id}">Bajarme del partido</button></article>`).join("")}
+      ${I.map(i => `<article class="tu"><div><h2>${esc(i.nt)}</h2><p>${esc(i.a)} y ${esc(i.b)}.</p></div><button class="bt li" data-desanotar="${i.id}">Sacar la inscripción</button></article>`).join("")}
+      ${O.map(o => `<article class="tu"><div><h2>Pedido del bar</h2><p>${o.l.map(q => `${q.n} ${esc(q.t)}`).join(", ")}. ${o.estado === "listo" ? "Ya está listo." : "Lo están preparando."}</p></div></article>`).join("")}
+      ${y.nombre && nada ? `<p class="vacio">Todavía no tenés turnos.</p>` : ""}${y.nombre ? `<button class="bt${T.length ? " li" : ""}" data-ir="reservar">${T.length ? "Reservar otro turno" : "Reservar la cancha"}</button><div class="lk"><button class="ln" data-datos>Cambiar mis datos</button><button class="ln" data-baja>Borrar mis datos</button></div>` : ""}${L.OFICIAL ? "" : `<a class="bt li" href="panel.html">Ver el panel del dueño</a>`}`;
   },
 };
 const diasAdelante = s => Array.from({ length: 8 }, (_, i) => L.delDia(L.mas(L.hoy(), i), s)).flat().filter(t => !t.bloqueo && L.cuando(t) > L.ahora());
@@ -66,16 +70,15 @@ const total = () => L.CARTA.flatMap(c => c.l).reduce((a, [id, , p]) => a + (carr
 
 /* ---------- dibujar ---------- */
 function pinta(cambio) {
-  const s = D.leer(), antes = panel.offsetTop - scrollY, foco = !cambio && document.activeElement?.closest?.("#cont button") ? document.activeElement : null, busca = foco && Object.entries(foco.dataset)[0], x = $(".dias")?.scrollLeft, g = $(".giro")?.scrollLeft;
+  const s = D.leer(), antes = panel.offsetTop - scrollY, foco = !cambio && document.activeElement?.closest?.("#cont button") ? document.activeElement : null, busca = foco && Object.entries(foco.dataset)[0], x = $(".dias")?.scrollLeft;
   cont.innerHTML = V[sec](s); panel.dataset.s = sec;
   if (cambio) {
     scrollTo(0, 0); cont.classList.remove("entra"); void cont.offsetWidth; cont.classList.add("entra"); const d = antes - panel.offsetTop;
     if (!quieto && !compu.matches && Math.abs(d) > 4 && !document.body.classList.contains("entrando")) panel.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 460, easing: "cubic-bezier(.32,.72,0,1)" });
-  } else { if (x != null && $(".dias")) $(".dias").scrollLeft = x; if (g != null && $(".giro")) $(".giro").scrollLeft = g; if (busca) $(`#cont [data-${busca[0]}="${CSS.escape(busca[1])}"]`)?.focus({ preventScroll: true }); }
+  } else { if (x != null && $(".dias")) $(".dias").scrollLeft = x; if (busca) $(`#cont [data-${busca[0]}="${CSS.escape(busca[1])}"]`)?.focus({ preventScroll: true }); }
   $$("[data-ir]").forEach(b => b.closest(".barra,.cab") && (b.dataset.ir === sec ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
-  $("#marca").hidden = sec !== "inicio"; $("#volver").hidden = sec === "inicio";
+  $("#marca").hidden = $("#dir").hidden = sec !== "inicio"; $("#volver").hidden = sec === "inicio";
   if (sec === "reservar" && !recien) { const b = $(".dia[aria-checked=true]"); if (cambio && b) $(".dias").scrollLeft = b.offsetLeft - parseFloat(getComputedStyle($(".dias")).paddingLeft); resumen(s); rueda(null); }
-  if (sec === "falta") enganchaGiro(cambio);
   if (sec === "cuenta" && $("#fyo")) formu($("#fyo"), f => { guardaYo(f); e3?.nombre(D.yo().nombre); pinta(1); });
   if (sec === "cuenta") $("#fyo [name=nombre]")?.addEventListener("input", x => e3?.nombre(x.target.value.trim().split(/\s+/)[0].slice(0, 12)));   /* el nombre aparece en la paleta mientras lo escribe */
   mide(); escena(s, cambio);
@@ -88,31 +91,19 @@ addEventListener("hashchange", ruta);
 function escena(s = D.leer(), cambio) {
   if (!e3) return; let l = [-20, 250];
   if (sec === "reservar" && !recien) { const m = elegida ?? L.libres(dia, s)[0]; if (m != null) { const q = L.sol(dia, m + 15); l = [q.e, q.a]; } }
-  if (sec === "falta" && lista[par]) { const t = lista[par], hay = Math.min(4, t.jug.length); e3.jugadores(hay); }
-  if (cambio) e3.ver(recien && sec === "reservar" ? "listo" : sec, l); if (sec === "reservar" && !recien) { e3.hora(...l); if (cambio) e3.dias(); } if (cambio && sec === "bar") e3.prepara("l-birra", "l-gaseosa", "l-picada"); nombres();
+  if (cambio) e3.ver(recien && sec === "reservar" ? "listo" : sec, l); if (sec === "reservar" && !recien) { e3.hora(...l); if (cambio) e3.dias(); }
 }
-const cart = [0, 1, 2, 3].map(() => { const d = document.createElement("div"); d.className = "nom"; d.hidden = true; $("#sobre").append(d); return d; });
-function nombres() { const t = sec === "falta" && lista[par]; cart.forEach((d, i) => { d.hidden = !t; if (!t) return; const n = t.jug[i]; d.textContent = n || "Libre"; d.classList.toggle("libre", !n); }); }
-function siguenNombres() { if (sec !== "falta" || !lista[par]) return; cart.forEach((d, i) => { const p = e3.filmando ? null : e3.lugar(i); d.style.opacity = p ? 1 : 0; if (p) d.style.transform = `translate(${p[0].toFixed(1)}px,${Math.max(vis.y + 32, p[1]).toFixed(1)}px) translate(-50%,-100%)`; }); }
 function resumen(s = D.leer()) {
-  const p = $(".pie"); if (!p) return; const m = elegida; p.hidden = m == null; luz.hidden = m == null; if (m == null) return;
-  const q = L.luzDe(dia, m, s.ajustes.dura); $("#res").innerHTML = `Reservar ${enFrase(dia, m)}<small>${pesos(s.ajustes.precio)} la cancha, ${pesos(s.ajustes.precio / 4)} cada uno</small>`;
-  luz.innerHTML = ico(q === "con luces" ? "foco" : q.endsWith("el sol") ? "baja" : "sol") + `A las ${hora(m)}, ${q}`;
+  const p = $(".pie"); if (!p) return; const m = elegida; p.hidden = m == null; $("#luz").textContent = m == null ? ($("[data-espera]") ? "Las tachadas están ocupadas. Tocá una y te avisamos si se libera." : "") : `De ${hora(m)} a ${hora(m + s.ajustes.dura)}, ${L.luzDe(dia, m, s.ajustes.dura)}.`; if (m == null) return;
+  $("#res").innerHTML = `Reservar ${enFrase(dia, m)}<small>${pesos(s.ajustes.precio)} la cancha, ${pesos(s.ajustes.precio / 4)} cada uno</small>`;
 }
 /* la pelotita pica de una hora a la otra */
 function rueda(desde) {
   const p = $("#pel"), b = $(".horas [aria-checked=true]"); if (!p) return; if (!b) { p.hidden = true; return; }
-  p.hidden = false; const w = p.offsetWidth + 3, c = q => [q.offsetLeft + q.offsetWidth - w, q.offsetTop + 3], [x, y] = c(b); p.style.transform = `translate(${x}px,${y}px)`; if (!desde || quieto) return;
+  p.hidden = false; const w = p.offsetWidth - 5, c = q => [q.offsetLeft + q.offsetWidth - w, q.offsetTop - 5], [x, y] = c(b); p.style.transform = `translate(${x}px,${y}px)`; if (!desde || quieto) return;
   const [a, z] = c(desde), alto = Math.min(z, y) - 26 - Math.abs(a - x) * .08, f = []; for (let i = 0; i <= 14; i++) { const t = i / 14, u = 1 - t; f.push({ transform: `translate(${a + (x - a) * t}px,${u * u * z + 2 * u * t * (2 * alto - (z + y) / 2) + t * t * y}px) rotate(${Math.sign(x - a || 1) * 400 * t - Math.sign(x - a || 1) * 400}deg)` }); }
   p.getAnimations().forEach(k => k.cancel()); p.animate(f, { duration: 340, easing: "linear" });
 }
-/* las tarjetas giran en 3D según qué tan lejos están del centro */
-function enganchaGiro(cambio) {
-  const g = $(".giro"); if (!g) return; const T = $$(".par", g); let pide = 0;
-  const mira = () => { pide = 0; const c = g.scrollLeft + g.clientWidth / 2; let mej = 0, dm = 1e9; T.forEach((t, i) => { const d = (t.offsetLeft + t.offsetWidth / 2 - c) / g.clientWidth; if (Math.abs(d) < dm) { dm = Math.abs(d); mej = i; } if (!quieto) t.style.transform = `rotateY(${Math.max(-52, Math.min(52, d * -48)).toFixed(1)}deg) scale(${(1 - Math.min(.12, Math.abs(d) * .12)).toFixed(3)})`; }); if (mej !== par) { par = mej; escena(undefined); } };
-  g.addEventListener("scroll", () => pide ||= requestAnimationFrame(mira), { passive: true }); if (cambio && par) g.scrollLeft = T[par].offsetLeft - (g.clientWidth - T[par].offsetWidth) / 2; mira();
-}
-
 /* ---------- acciones ---------- */
 document.addEventListener("click", x => {
   const b = x.target.closest("button,[data-ir]"); if (!b) return; const d = b.dataset, s = D.leer();
@@ -152,7 +143,7 @@ function hojaReserva(s) {
     const jug = [nombre]; for (let i = 1; i < 4 - faltan; i++) jug.push("Invitado");
     const t = { id, k, m, nombre, tel: f.elements.tel.value.trim(), jug, faltan, nivel: f.elements.nivel.value, rama: f.elements.rama.value, precio: s.ajustes.precio, pago: null, dura: s.ajustes.dura, creado: Date.now() };
     D.cambia(q => { q.turnos.push(t); D.aviso(q, "turno", `${nombre} reservó ${enFrase(k, m)}${faltan ? `. Le falta${faltan > 1 ? "n " + faltan : " uno"}` : ""}`, id); }); guardaYo(f); D.cambiaYo(y => y.mis.push(id));
-    recien = t; elegida = null; quiereFalta = 0; luz.hidden = true; await cierra(); pinta(1); e3?.nombre(nombre); navigator.vibrate?.([18, 60, 30]);
+    recien = t; elegida = null; quiereFalta = 0; await cierra(); pinta(1); e3?.nombre(nombre); navigator.vibrate?.([18, 60, 30]);
   });
 }
 function hojaEspera(m) {
@@ -166,9 +157,7 @@ function hojaSumar(t) {
     const ok = D.cambia(q => { const v = L.partidos(q, 99).find(z => z.id === t.id); if (!v) return false; if (t.ej) (q.sumados[t.id] ||= []).push(n); else { const r = q.turnos.find(z => z.id === t.id); r.jug.push(n); r.faltan--; } D.aviso(q, "falta", `${n} se sumó al partido de ${t.jug[0]}, ${enFrase(t.k, t.m)}`, t.id); return true; });
     if (!ok) { await cierra(); pinta(); return aviso("Ese partido se acaba de completar.", 1); }
     guardaYo(f); D.cambiaYo(y => y.partidos.push(t.id)); await cierra();
-    /* aparece la paleta que faltaba antes de que la tarjeta se vaya */
-    const q = { ...t, jug: t.jug.concat(n), faltan: t.faltan - 1 }; lista[par] = q; nombres(); e3?.jugadores(q.jug.length); e3?.nombre(n);
-    aviso(q.faltan ? `Listo, ${n}. Todavía falta${q.faltan > 1 ? "n " + q.faltan : " uno"}` : `Listo, ${n}. Ya son cuatro`); setTimeout(() => { if (sec === "falta" && !hoja.open) pinta(); }, quieto ? 600 : 3600);
+    const q = t.faltan - 1; e3?.nombre(n); pinta(); aviso(q ? `Listo, ${n}. Todavía falta${q > 1 ? "n " + q : " uno"}` : `Listo, ${n}. Ya son cuatro`);
   });
 }
 function hojaTorneo(id) {
@@ -197,11 +186,13 @@ function calendario(t, s) {
 /* ---------- escenario ---------- */
 let vis = { x: 0, y: 84, w: 390, h: 300 };
 function mide() {
-  const w = document.documentElement.clientWidth, h = innerHeight, cab = $(".cab").offsetHeight, top = compu.matches ? h : panel.offsetTop; vis = { x: 0, y: cab, w: compu.matches ? w - 460 : w, h: top - cab };
-  luz.style.top = top - 52 + "px"; if (sec !== "reservar" || recien || elegida == null) luz.hidden = true; e3?.ventana(vis); foto(!e3);
+  const w = document.documentElement.clientWidth, h = innerHeight, cab = sec === "inicio" && !compu.matches ? $(".prop")?.offsetHeight || 0 : $(".cab").offsetHeight /* si la tira tapa la escena, el navegador a veces la recorta del otro lado */, top = compu.matches ? h : panel.offsetTop; vis = { x: 0, y: cab, w: compu.matches ? w - 460 : w, h: top - cab };
+  e3?.ventana(vis); foto(!e3); libre();
 }
+/* en el inicio lo de arriba va sobre la foto; al bajar vuelve a ser una barra blanca */
+const libre = () => document.body.classList.toggle("libre", sec === "inicio" && !compu.matches && scrollY < vis.h - 84);
 const tapado = () => e3?.pausa(hoja.open || document.hidden || (!compu.matches && scrollY > vis.h - 30));
-addEventListener("resize", () => mide()); addEventListener("scroll", tapado, { passive: true }); document.addEventListener("visibilitychange", tapado); new ResizeObserver(() => mide()).observe(panel);
+addEventListener("resize", () => mide()); addEventListener("scroll", () => { tapado(); libre(); }, { passive: true }); document.addEventListener("visibilitychange", tapado); new ResizeObserver(() => mide()).observe(panel);
 let ar = null; const suelta = () => { ar = null; e3?.girar(0, 0, 1); };
 lienzo.addEventListener("pointerdown", x => { ar = { x: x.clientX, y: x.clientY }; lienzo.setPointerCapture(x.pointerId); });
 lienzo.addEventListener("pointermove", x => { if (ar) e3?.girar((x.clientX - ar.x) / vis.w * -3.4, (x.clientY - ar.y) / vis.h * -1.6); else if (x.pointerType === "mouse") e3?.girar((x.clientX / vis.w - .5) * -1.5, ((x.clientY - vis.y) / vis.h - .5) * -.8); });
@@ -219,11 +210,11 @@ function rueda3(desde) {
 }
 function entrada() { if (quieto) return; scrollTo(0, 0); entrando = true; document.body.classList.add("entrando"); rueda3(0); }
 E.addEventListener("click", saleE);
-const foto = si => { const f = $("#foto"); f.hidden = !si; if (si) { const n = { reservar: "dia17", falta: "falta3", torneos: "torneos", bar: "birra", cuenta: "cuenta" }[sec] || "inicio", u = "img/" + n + ".webp"; if (f.getAttribute("src") !== u) f.src = u; Object.assign(f.style, { left: vis.x + "px", top: vis.y + "px", width: vis.w + "px", height: vis.h + "px" }); } lienzo.style.visibility = si ? "hidden" : ""; };
+const foto = si => { const f = $("#foto"); f.hidden = !si; if (si) { const n = { reservar: "dia17", falta: "falta", torneos: "torneos", bar: "birra", cuenta: "cuenta" }[sec] || "inicio", u = "img/" + n + ".webp"; if (f.getAttribute("src") !== u) f.src = u; Object.assign(f.style, { left: vis.x + "px", top: vis.y + "px", width: vis.w + "px", height: vis.h + "px" }); } lienzo.style.visibility = si ? "hidden" : ""; };
 async function arranca() {
   if (entrando) rueda3(0);
   try {
-    const m = await import("./escena.js?v=1"), q = m.crear({ lienzo, peli: $("#vuelo"), quieto }); mide(); q.ventana(vis); q.ver(sec); q.cadaCuadro(siguenNombres);
+    const m = await import("./escena.js?v=2"), q = m.crear({ lienzo, peli: $("#vuelo"), quieto }); mide(); q.ventana(vis); q.ver(sec); 
     await q.listo(); e3 = q; escena(); mide(); q.corre(); tapado(); lienzo.addEventListener("webglcontextlost", () => { e3 = null; foto(1); }); await Promise.race([document.fonts.load('40px "Tilt Warp"'), new Promise(r => setTimeout(r, 1500))]); q.nombre(D.yo().nombre); setTimeout(() => q.adelanta(), entrando ? 4200 : 900); window.__e3 = q;
   } catch (er) { console.warn("sin 3D:", er.message); e3 = null; mide(); }
 }

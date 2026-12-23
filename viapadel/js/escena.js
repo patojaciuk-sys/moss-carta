@@ -6,11 +6,11 @@ vec2 busca(sampler2D h,vec2 u,vec2 p,float f){float l=1.;vec2 q=u;for(int i=0;i<
 vec3 vinilo(vec3 c,vec2 q){vec3 t=H*vec3(q,1.);vec2 w=t.xy/t.z;if(w.x<0.||w.x>1.||w.y<0.||w.y>1.||t.z<=0.)return c;float a=texture2D(T,w).a;float l=dot(c,vec3(.3,.6,.1));return mix(c,vec3(.80,.93,.16)*(.70+l*.75),a*tx);}
 void main(){vec2 s=vec2(v.x,1.-v.y);vec2 qa=busca(hA,cA.xy+s*cA.zw,pA,fA);vec3 a=texture2D(A,qa).rgb;if(tx>0.)a=vinilo(a,qa);if(m>0.){vec2 qb=busca(hB,cB.xy+s*cB.zw,pB,fB);a=mix(a,texture2D(B,qb).rgb,m);}gl_FragColor=vec4(a*luz,1.);}`;
 export const SOL = [[-1, 118], [4, 115.5], [12, 111], [22, 104.5], [35, 97], [48, 88], [62, 74], [78, 30], [78, 330], [64, 287], [50, 273], [36, 263], [24, 256.5], [14, 251], [7, 246.5], [2, 243]];
-const PALETAS = [[.1697, .3221], [.3797, .3218], [.5924, .3216], [.8079, .3213]], BANDA = [[.3531, .4246], [.6057, .4223], [.6066, .5244], [.3533, .5276]];
+const BANDA = [[.2901, .5073], [.5644, .4654], [.5759, .5383], [.2921, .5834]];
 /* foto, profundidad, punto que siempre se tiene que ver, cuánto se mueve y a qué profundidad queda quieta */
 const TOMA = {
-  inicio: { f: "inicio", h: "inicio", c: [.5, 0], arriba: 1, k: .015, q: .22 }, dia: { f: "dia17", h: "dia", r: 5 / 3, c: [.5, .52], k: .024, q: .35 }, falta: { f: "falta3", c: [.5, .47], k: .017, q: .62 },
-  torneos: { f: "torneos", h: "torneos", c: [.47, .50], k: .027, q: .66 }, cuenta: { f: "cuenta", h: "cuenta", c: [.5, .52], k: .022, q: .62 },
+  inicio: { f: "inicio", h: "inicio", c: [.5, 0], arriba: 1, k: .015, q: .22 }, dia: { f: "dia17", h: "dia", r: 5 / 3, c: [.5, .55], k: .024, q: .35 }, falta: { f: "falta", h: "falta", c: [.52, .56], k: .022, q: .6 },
+  torneos: { f: "torneos", h: "torneos", c: [.44, .56], k: .027, q: .66 }, cuenta: { f: "cuenta", h: "cuenta", c: [.5, .52], k: .022, q: .62 },
   birra: { f: "birra", h: "birra", c: [.5, .52], k: .026, q: .46 }, gaseosa: { f: "gaseosa", h: "gaseosa", c: [.5, .52], k: .026, q: .46 }, picada: { f: "picada", h: "picada", c: [.5, .55], k: .026, q: .5 },
 };
 const VUELO = { reservar: "v-reservar", falta: "v-falta", torneos: "v-torneos", cuenta: "v-cuenta", bar: "v-bar" };
@@ -25,7 +25,7 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
   const sube = (im, t = g.createTexture()) => { g.activeTexture(g.TEXTURE7); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
   const cache = {}; const trae = n => cache[n] ||= (async () => { const im = new Image(); im.decoding = "async"; im.src = ruta + n + ".webp"; await im.decode(); return { t: sube(im), w: im.naturalWidth, h: im.naturalHeight }; })().catch(e => { delete cache[n]; throw e; });
   const cine = {}, listas = {}; const rollo = n => cine[n] ||= fetch(ruta + n + ".mp4").then(r => r.ok ? r.blob() : Promise.reject(new Error(n))).then(b => listas[n] = URL.createObjectURL(b)).catch(() => { delete cine[n]; return null; });
-  let vis = { x: 0, y: 0, w: 390, h: 300 }, dpr = 1, act = null, sig = null, tm = 0, u = 0, dur = .5, zoom = 0, pide = 0, parado = true, tapado = false, ult = 0, sec = "", horaI = 17, jug = 3, plato = "birra", oyen = null, letras = null, letrasT = null, cola = [], desde = 0, vuela = false, luego = null, tope = 2.5, lentos = 0, vistos = 0;
+  let vis = { x: 0, y: 0, w: 390, h: 300 }, dpr = 1, act = null, sig = null, tm = 0, u = 0, dur = .5, zoom = 0, pide = 0, parado = true, tapado = false, ult = 0, sec = "", horaI = 17, plato = "birra", oyen = null, letras = null, letrasT = null, cola = [], desde = 0, vuela = false, luego = null, tope = 2.5, lentos = 0, vistos = 0;
   /* "vivo" es el vaivén de la cámara: a los segundos se queda quieta y deja de gastar batería */
   const px = muelle(0, 7), py = muelle(0, 7), ix = muelle(0, 5), vivo = muelle(0, 1.3);
   const cubre = (o, z = 1) => { // qué pedazo de la foto entra en la parte visible; con la cámara en movimiento se acerca apenas, así no asoma el borde
@@ -58,7 +58,7 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
   function va(o, d = .5, z = 0) { if (!act || quieto && !act) { act = o; mueve(); return dibuja(); } if (sig) { act = sig; } sig = o; u = 0; dur = quieto ? .22 : d; zoom = quieto ? 0 : z; mueve(); }
   const arma = async (n, foto) => { const t = TOMA[n], [im, ho] = await Promise.all([trae(foto || t.f), trae((t.h || foto || t.f) + "-hondo")]); return { t, im, ho, n: foto || t.f }; };
   /* qué foto corresponde ahora */
-  const cual = () => sec === "reservar" ? ["dia", "dia" + String(horaI).padStart(2, "0")] : sec === "falta" ? ["falta", "falta" + jug] : sec === "bar" ? [plato] : [sec === "torneos" || sec === "cuenta" ? sec : "inicio"];
+  const cual = () => sec === "reservar" ? ["dia", "dia" + String(horaI).padStart(2, "0")] : sec === "bar" ? [plato] : [["falta", "torneos", "cuenta"].includes(sec) ? sec : "inicio"];
   let turno = 0;
   /* la filmación se recorta igual que la foto, así el paso de una a otra no salta */
   const encuadra = ({ c, r = 1.25 }) => { const e = Math.max(vis.w, vis.h * r), w = vis.w / e, h = vis.h / (e / r), p = (c, s) => s > .999 ? 50 : Math.max(0, Math.min(1 - s, c - s / 2)) / (1 - s) * 100; return p(c[0], w).toFixed(2) + "% " + p(c[1], h).toFixed(2) + "%"; };
@@ -91,23 +91,21 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
     async listo() { await pinta(0); if (!act) throw new Error("no llegó la foto"); },
     corre() { parado = false; mueve(); }, pausa(x) { tapado = x; if (!x) mueve(); },
     /* adelanta lo que se va a usar, sin apuro */
-    adelanta() { if (saver) return; const l = quieto ? [] : Object.values(VUELO), f = ["dia17", "dia-hondo", "falta3", "falta3-hondo", "torneos", "torneos-hondo", "birra", "birra-hondo", "cuenta", "cuenta-hondo"]; (async () => { for (const x of f) await trae(x).catch(() => { }); for (const x of l) await rollo(x); })(); },
+    adelanta() { if (saver) return; const l = quieto ? [] : Object.values(VUELO), f = ["dia17", "dia-hondo", "falta", "falta-hondo", "torneos", "torneos-hondo", "birra", "birra-hondo", "cuenta", "cuenta-hondo"]; (async () => { for (const x of f) await trae(x).catch(() => { }); for (const x of l) await rollo(x); })(); },
     /* antes de abrir el bar o de confirmar, se trae lo que va a hacer falta */
     prepara(...l) { if (!saver) for (const x of l) quieto || rollo(x); },
     ventana(v) { vis = { ...v, w: Math.max(80, v.w), h: Math.max(60, v.h) }; for (const q of [lienzo, peli]) if (q === lienzo || !vuela) Object.assign(q.style, { left: vis.x + "px", top: vis.y + "px", width: vis.w + "px", height: vis.h + "px" }); if (talla()) oyen?.(); },
     ver(n, luzN) {
       if (n === sec) return; const de = sec, [e, a] = luzN || [-20, 250]; sec = n; px.a = py.a = 0; corta();
-      const v = de === "inicio" && VUELO[n], toma = v && listas[v] && !quieto && (n !== "bar" || plato === "birra") && (n !== "falta" || jug === 3);
+      const v = de === "inicio" && VUELO[n], toma = v && listas[v] && !quieto && (n !== "bar" || plato === "birra");
       if (n === "reservar") horaI = toma ? 17 : cualSol(e, a); if (!de) return;
       n === "listo" ? pasa("entrada", 2.3) : toma ? pasa(v) : (v && !quieto && !saver && rollo(v), pinta(.5, 1)); if (toma && n === "reservar") hora(e, a);
     },
     hora,
     dias() { if (!saver) (async () => { for (const k of [4, 7, 9, 11, 13, 15, 16, 2, 5, 12, 14]) { await trae("dia" + String(k).padStart(2, "0")).catch(() => { }); } })(); },
-    jugadores(n) { n = Math.max(1, Math.min(4, n)); if (n === jug) return; jug = n; if (sec === "falta") { corta(); pinta(.3); } },
-    servir(x) { if (x === plato) return; plato = x; if (sec === "bar") { corta(); pasa("l-" + x); } },
+    servir(x) { if (x === plato) return; plato = x; if (sec === "bar") { corta(); pinta(.55, 1); } },
     nombre(t) { letras = t || ""; if (!letras) return; const c = document.createElement("canvas"); c.width = 768; c.height = 176; const q = c.getContext("2d"); let s = 168; const f = () => q.font = `${s}px "Tilt Warp",Arial`; f(); while (q.measureText(letras).width > 740 && s > 40) { s -= 6; f(); } q.textAlign = "center"; q.textBaseline = "middle"; q.fillStyle = "#fff"; q.fillText(letras, 384, 96); letrasT = sube(c, letrasT || undefined); mueve(); },
     girar(x, y, suelta) { px.w = py.w = suelta ? 5 : 14; px.a = suelta ? 0 : Math.max(-1.1, Math.min(1.1, x)); py.a = suelta ? 0 : Math.max(-.7, Math.min(.7, y)); mueve(); }, inclina(x) { if (Math.abs(x - ix.a) > .04) { ix.a = x; mueve(1); } },
-    lugar(i) { const o = act; if (!o || o.t !== TOMA.falta) return null; const [x, y, w, h] = cubre(o), p = corr(o), f = .06; return [vis.x + (PALETAS[i][0] - x - p[0] * f) / w * vis.w, vis.y + (PALETAS[i][1] - y - p[1] * f) / h * vis.h]; },
     cadaCuadro(f) { oyen = f; }, get filmando() { return vuela; },
   };
 }

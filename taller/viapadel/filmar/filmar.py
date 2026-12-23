@@ -96,61 +96,46 @@ def vuelo(n, cam, h, cuadros, medio, expo=.2, cada=None):
     for f in lista(cuadros):
         r = f'{dire}/{n}/{f:04d}.png'
         if os.path.exists(r): continue
-        s.frame_set(f); cada and cada(f); toma(r); print(n, f, flush=True)
+        s.frame_set(f); s.view_settings.exposure = mez(.2, expo, pose(f)[2]); cada and cada(f); toma(r); print(n, f, flush=True)
 modo = sys.argv[6] if len(sys.argv) > 6 else 'foto'   # foto | vuelo
 def cierre(n, h, cam, cerca, lejos, medio, cuadros=18, expo=.2):
     if modo == 'foto': foto(n, h, expo); hondo(n, h, cerca, lejos)
     else: vuelo(n, cam, h, cuadros, medio, expo)
 
-if toma_ == 'dia':   # la misma cancha con el sol de cada hora; 16 = anochece, 17 = de noche con las torres
+def luz(p, a, en, t, c=(1, .82, .6)):
+    l = D.lights.new('k', 'AREA'); l.energy = en; l.size = t; l.color = c; o = pone(D.objects.new('k', l)); o.location = p; o.rotation_euler = (Vector(p) - Vector(a)).to_track_quat('Z', 'Y').to_euler(); return o
+if toma_ == 'dia':   # la cancha desde adentro, a la altura de los ojos, con el sol de cada hora; 16 = anochece, 17 = de noche con las torres
     h = round(ancho * .6 / 2) * 2
     for i in ([17] if modo == 'vuelo' else lista(18)):
         e, a = SOL[min(i, 15)]
-        if i < 16: lugar_noche(False); cielo(e, a + 98, mez(.026, .055, suave(5, 40, e)) if e > 5 else .05); q = min(1., e / 30); ex = .6 + .78 * min(4., math.log2(4.3 / max(.2, (1.2 + 3.2 * max(0., q) ** .6) * math.sin(math.radians(max(1., e)))))) + (1.8 if e < 0 else 0)   # la cámara mira al sur: el sol va de costado y nunca pega de frente
-       
+        if i < 16: lugar_noche(False); cielo(e, a, .034 if e > 6 else .045); q = min(1., e / 30); ex = .95 + .7 * min(4., math.log2(4.3 / max(.2, (1.2 + 3.2 * max(0., q) ** .6) * math.sin(math.radians(max(1., e)))))) + (2.1 if e < 0 else .6 if e < 10 else 0)
         else: lugar_noche(True); ex = .2; cielo(0, 0, 3.2 if i == 16 else 1., noche=[(.10, .05, .045), (.035, .04, .09), (.010, .018, .055)] if i == 16 else NOCHE)
-        pelota((-1.4, -3.2, .043), 2000); cerco(); paleta((2.3, 9.80, .30), (math.radians(9), 0, .1), **COLORES[1]); paleta((2.75, 9.80, .30), (math.radians(9), 0, -.08), **COLORES[0]); barra()
-        cam = camara((-17.8, -5.2, 7.7), (.1, .1, .3), 47); revela(ancho, h, mu, ex)
-        if modo == 'vuelo': vuelo('v-reservar', cam, h, 18, (-9, -7.5, 8.5), .25); break
+        pelota((-1.4, -3.2, .043), 2000); cerco(); barra(); cam = camara((-3.7, -9.3, 1.62), (1.0, 2., 1.35), 27); revela(ancho, h, mu, ex)
+        if modo == 'vuelo': vuelo('v-reservar', cam, h, 18, (-.6, -8.6, 3.1), .2); break
         toma(f'{dire}/dia{i:02d}.png'); print('dia', i, flush=True)
-        if i == 7 or cuales and i == lista(18)[0]: hondo('dia', h, 9, 60)
-if toma_ == 'falta':   # cuatro paletas apoyadas en la red; se filma con 1, 2, 3 y 4
-    lugar_noche(); h = round(ancho * .8 / 2) * 2; X = (-.63, -.21, .21, .63); P = []
-    for i, x in enumerate(X): P.append(paleta((x, -.085, .322), (math.radians(-12), math.radians((-3, 2, -1.5, 4)[i]), math.radians((4, -3, 5, -6)[i])), **COLORES[i]))
-    pelota((-.40, -.42, .043), 16000); pelota((.98, -.18, .043), 8000); l = D.lights.new('k', 'AREA'); l.energy = 34; l.size = .5; l.color = (1, .9, .78); o = pone(D.objects.new('k', l)); o.location = (-2.3, -1.5, 1.9); o.rotation_euler = (o.location - Vector((0, 0, .3))).to_track_quat('Z', 'Y').to_euler()
-    cam = camara((.12, -2.5, .46), (.03, -.08, .31), 45, 2.44, 3.2); anota('falta', [(x, -.03, .505) for x in X])
-    if modo == 'vuelo':
-        for q in P[3:]:
-            for c in q.children_recursive: c.hide_render = True
-        vuelo('v-falta', cam, h, 18, (.5, -4.2, 1.6))
-    else:
-        for n in (4, 3, 2, 1):
-            for q in P[n:]:
-                for c in q.children_recursive: c.hide_render = True
-            foto(f'falta{n}', h); hondo(f'falta{n}', h, 1.5, 30)
-if toma_ == 'torneos':
-    lugar_noche(); tarjetas((0, -1.9, .3), [((-1.1, -2.8, .6), 1.5, 1.5, (1, .72, .40), 2.4), ((.9, -2.7, .6), .5, 1.6, (1, .84, .62), 1.7), ((.1, -3.4, 1.7), 3., 1.4, (1, .82, .62), .7), ((-.2, -3.6, .2), 5., .9, (.30, .18, .09), .3), ((1.2, -1.5, .5), .5, 1.2, (.5, .7, 1), 1.2)], ilumina=True); h = round(ancho * .8 / 2) * 2; copa((.0, -1.9, .010)); pelota((.21, -2.02, .043), 16000); paleta((-.30, -1.55, .035), (math.radians(-84), 0, math.radians(28)), **COLORES[0]); l = D.lights.new('k', 'AREA'); l.energy = 0; l.size = 1.3; l.color = (1, .80, .54); o = pone(D.objects.new('k', l)); o.visible_glossy = False; o.location = (-1.0, -2.9, 1.1); o.rotation_euler = (o.location - Vector((0, -1.9, .22))).to_track_quat('Z', 'Y').to_euler()
-    l2 = D.lights.new('k2', 'AREA'); l2.energy = 5; l2.size = .3; l2.color = (.6, .75, 1); o = pone(D.objects.new('k2', l2)); o.visible_glossy = False; o.location = (1.0, -1.1, .9); o.rotation_euler = (o.location - Vector((0, -1.9, .25))).to_track_quat('Z', 'Y').to_euler()
-    cierre('torneos' if modo == 'foto' else 'v-torneos', h, camara((-.30, -3.06, .25), (.03, -1.9, .215), 58, 1.19, 2.6), .9, 25, (.9, -4.9, 1.1))
-if toma_ == 'cuenta':
-    lugar_noche(); h = round(ancho * .8 / 2) * 2; g = paleta((0, -.085, .322), (math.radians(-12), 0, math.radians(7)), (.014, .016, .024), (.58, .74, .012), (.014, .016, .024), banda=True); pelota((.23, -.26, .043), 16000); l = D.lights.new('k', 'AREA'); l.energy = 11; l.size = .9; l.color = (1, .93, .84); o = pone(D.objects.new('k', l)); o.location = (-.9, -1.5, 1.5); o.rotation_euler = (o.location - Vector((0, 0, .35))).to_track_quat('Z', 'Y').to_euler()
-    cam = camara((.10, -1.24, .50), (.015, -.08, .345), 56, 1.16, 2.8); bpy.context.view_layer.update(); anota('cuenta', [g.matrix_world @ Vector(v) for v in ((-.094, -.0195, .054), (.094, -.0195, .054), (.094, -.0195, .011), (-.094, -.0195, .011))]); cierre('cuenta' if modo == 'foto' else 'v-cuenta', h, cam, .8, 25, (.5, -4., 1.4))
-if toma_ in ('birra', 'gaseosa', 'picada'):
-    lugar_noche(); h = round(ancho * .8 / 2) * 2; Z = barra((9.4, 0, 0), 6); tarjetas((9.38, .1, 1.17), [((9.9, .75, 1.35), .12, .5, (1, .82, .6), 3.), ((10.2, -.5, 1.6), .5, .3, (1, .8, .55), 1.2)]); en = (9.38, .1, Z); pic = toma_ == 'picada'
+        if i == 7 or cuales and i == lista(18)[0]: hondo('dia', h, 3, 60)
+if toma_ == 'falta':   # una paleta que espera, tirada en el césped
+    lugar_noche(); h = round(ancho * .8 / 2) * 2; paleta((.05, -1.30, .034), (math.radians(-85), 0, math.radians(-38)), **COLORES[0]); pelota((.27, -1.62, .043), 26000); luz((-1.1, -2.6, 1.3), (.1, -1.4, .05), 9, .7, (1, .9, .78))
+    cierre('falta' if modo == 'foto' else 'v-falta', h, camara((-.32, -2.28, .30), (.12, -1.34, .075), 46, .98, 3.2), .7, 25, (.6, -4.4, 1.3), 18, .35)
+if toma_ == 'torneos':   # la pelota sobre la línea, con el cartel atrás
+    lugar_noche(); h = round(ancho * .8 / 2) * 2; pelota((.0, -6.9, .043), 26000); pelota((.55, -6.2, .043), 12000)
+    cierre('torneos' if modo == 'foto' else 'v-torneos', h, camara((-.16, -7.42, .085), (.10, -6.7, .125), 50, .50, 2.6), .35, 25, (.6, -7.6, 1.5), 18, .35)
+if toma_ == 'cuenta':   # la paleta en el césped, de cerca, con lugar para el nombre
+    lugar_noche(); h = round(ancho * .8 / 2) * 2; g = paleta((0, -1.45, .034), (math.radians(-86), 0, math.radians(9)), (.014, .016, .024), (.58, .74, .012), (.014, .016, .024), banda=True); pelota((.23, -1.36, .043), 26000); luz((-.9, -2.3, 1.2), (0, -1.3, .05), 7, .8, (1, .92, .82))
+    cam = camara((.05, -2.16, .62), (.04, -1.37, .03), 50, .98, 3.5); bpy.context.view_layer.update(); anota('cuenta', [g.matrix_world @ Vector(v) for v in ((-.094, -.0195, .054), (.094, -.0195, .054), (.094, -.0195, .011), (-.094, -.0195, .011))]); cierre('cuenta' if modo == 'foto' else 'v-cuenta', h, cam, .5, 12, (.5, -4.2, 1.6), 18, .35)
+if toma_ in ('birra', 'gaseosa', 'picada'):   # la misma mesa, mirada desde tres lugares
+    lugar_noche(); h = round(ancho * .8 / 2) * 2; Z = barra((9.4, 0, 0), 6)
     for x, y0, y1, z in ((8.0, -3, 7, 1.62), (6.6, -4, 8, 1.92), (5.6, -5, 9, 2.25)): guirnalda((x, y0, z), (x, y1, z + .1), 17, .13, 16)
-    l = D.lights.new('k', 'AREA'); l.energy = 7; l.size = .5; l.color = (1, .74, .48); o = pone(D.objects.new('k', l)); o.location = (9.75, 1.25, Z + .9); o.rotation_euler = (o.location - Vector(en)).to_track_quat('Z', 'Y').to_euler()
-    l2 = D.lights.new('k2', 'AREA'); l2.energy = 8 if pic else 5; l2.size = .5; l2.color = (1, .9, .78); o = pone(D.objects.new('k2', l2)); o.location = (8.75, .5, Z + .75); o.rotation_euler = (o.location - Vector((9.38, .1, Z + .05))).to_track_quat('Z', 'Y').to_euler()
-    l3 = D.lights.new('k3', 'AREA'); l3.energy = 2.6; l3.size = .6; l3.color = (1, .9, .78); o = pone(D.objects.new('k3', l3)); o.visible_glossy = False; o.location = (10.25, .75, Z + .6); o.rotation_euler = (o.location - Vector((9.38, .1, Z + .1))).to_track_quat('Z', 'Y').to_euler()
-    r = {'birra': birra, 'gaseosa': gaseosa, 'picada': picada}[toma_](en); g = r[0] if isinstance(r, tuple) else r; tarjetas(en, [((9.27, .143, Z + .075), .085, .19, (1, .80, .46), 1.05 if toma_ == 'birra' else 1.2)], True) if not pic else 0; a = Vector(en) + Vector((0, 0, .078 if not pic else .025)); cam = camara((10.02, -.18, Z + .125) if not pic else (9.95, -.10, Z + .34), a, 62 if not pic else 60, None); cam.data.dof.use_dof = True; cam.data.dof.focus_distance = (a - cam.location).length - (.03 if not pic else 0); cam.data.dof.aperture_fstop = 2.6 if not pic else 4.5
-    if modo == 'foto': foto(toma_, h); hondo(toma_, h, .5, 14)
-    elif modo == 'llega':   # la dejan sobre la barra: se desliza y frena
-        C = 13
-        for f in range(-1, C + 1): u = min(1, max(-.05, f / (C - 1))); clave(g, f, Vector(en) + Vector((0, 1, 0)) * (-.37 * (1 - u) ** 2.2))
-        revela(ancho, h, mu, .2); s = bpy.context.scene; s.render.use_motion_blur = True; os.makedirs(f'{dire}/l-{toma_}', exist_ok=True)
-        for f in lista(C): s.frame_set(f); toma(f'{dire}/l-{toma_}/{f:04d}.png')
-    else: vuelo('v-bar', cam, h, 20, (8.2, -3.8, 3.2))
+    for q, en, t in (((9.95, 1.35, Z + 1.0), 9, .6), ((8.75, -.7, Z + .8), 6, .5), ((10.4, -.4, Z + .9), 4, .7)): luz(q, (9.36, .1, Z), en, t, (1, .80, .56))
+    picada((9.36, .34, Z)); birra((9.46, .02, Z)); birra((9.30, -.13, Z), True); gaseosa((9.27, .60, Z))
+    if toma_ == 'birra':   # cartulinas cálidas detrás de los vasos, como en publicidad: solo se ven a través del vidrio
+        for v, q in (((9.46, .02, Z + .075), (9.366, .094, Z + .075)), ((9.30, -.13, Z + .075), (9.189, -.085, Z + .075))): tarjetas(v, [(q, .09, .19, (1, .80, .46), 1.0)], True)
+    P, A, mm, fo = {'birra': ((10.02, -.42, Z + .27), (9.36, .13, Z + .06), 50, (9.42, -.02, Z + .08)), 'picada': ((9.92, -.06, Z + .33), (9.36, .33, Z + .025), 50, (9.38, .31, Z + .03)), 'gaseosa': ((9.86, .26, Z + .22), (9.28, .57, Z + .075), 50, (9.28, .59, Z + .08))}[toma_]
+    c = camara(P, A, mm, None); c.data.dof.use_dof = True; c.data.dof.focus_distance = (Vector(fo) - c.location).length; c.data.dof.aperture_fstop = 3.5
+    if modo == 'foto': foto(toma_, h, .45); hondo(toma_, h, .4, 14)
+    else: vuelo('v-bar', c, h, 20, (8.6, -4.2, 3.0), .45)
 if toma_ == 'inicio':   # último cuadro de la entrada en grande, solo la parte de arriba
-    lugar_noche(); pelota((-1.2, 7.9, .043), 3000); camara(FIN['p'], FIN['a'], FIN['mm'], 14, 9); h = round(ancho * 2.05 / 2) * 2; revela(ancho, h, mu, .2); r = bpy.context.scene.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - .5, 1; toma(f'{dire}/inicio.png'); hondo('inicio', h, 5, 60)
+    lugar_noche(); pelota((-1.2, 7.9, .043), 3000); camara(FIN['p'], FIN['a'], FIN['mm'], 14, 9); h = round(ancho * 2.05 / 2) * 2; revela(ancho, h, mu, .2); r = bpy.context.scene.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - .64, 1; toma(f'{dire}/inicio.png'); hondo('inicio', h, 5, 60)
 if toma_ == 'icono':   # la pelota sobre el césped, para el ícono
     lugar_noche(False); pelota((0, -7.02, .0445), 26000); l = D.lights.new('k', 'AREA'); l.energy = 10; l.size = .5; l.color = (1, .95, .86); o = pone(D.objects.new('k', l)); o.location = (-.45, -7.35, .6); o.rotation_euler = (o.location - Vector((0, -7.02, .04))).to_track_quat('Z', 'Y').to_euler()
     camara((.10, -7.30, .30), (.004, -7.02, .040), 88, .40, 8); revela(ancho, ancho, mu, .5); toma(f'{dire}/icono.png')

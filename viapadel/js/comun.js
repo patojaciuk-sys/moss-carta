@@ -1,5 +1,5 @@
 /* Lo que comparten la web y el panel: hojas, mensajes y formularios. */
-import { telWa } from "./logica.js?v=1";
+import { telWa } from "./logica.js?v=2";
 export const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
 export const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, quieto = matchMedia("(prefers-reduced-motion:reduce)").matches, hoja = $("#hoja");
 let cambio = () => { }; export const alHoja = f => { cambio = f; };

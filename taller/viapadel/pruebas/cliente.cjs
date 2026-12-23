@@ -4,7 +4,7 @@ corre('cliente', async ({ nueva }) => {
   const p = await nueva(), t = s => p.locator(s), dato = () => p.evaluate(() => JSON.parse(localStorage['viapadel-1'] || '{}')), cerrada = () => p.waitForFunction(() => !document.querySelector('#hoja').open);
   ok(/turno|lugar/.test(await t('h1').innerText()), 'el inicio dice cuántos turnos quedan'); ok(await t('#prop').innerText() === 'Propuesta, no es la web oficial', 'dice que es propuesta');
   // reservar desde una hora del inicio
-  await t('.tres button').nth(1).click(); await t('.horas [aria-checked=true]').waitFor(); ok(await t('#panel').getAttribute('data-s') === 'reservar', 'tocar una hora lleva a reservar con esa hora elegida');
+  await t('.prox button').nth(1).click(); await t('.horas [aria-checked=true]').waitFor(); ok(await t('#panel').getAttribute('data-s') === 'reservar', 'tocar una hora lleva a reservar con esa hora elegida');
   const lib = await t('.horas [data-hora]').count(); await t('[data-seguir]').click(); await t('#hoja button.bt').click(); ok(await t('.er').count() === 2, 'sin nombre ni número no deja seguir');
   await t('[name=nombre]').fill('Ana'); await t('[name=tel]').fill('123'); await t('#hoja .bt').last().click(); ok(await t('.er').count() === 1, 'número corto: lo marca');
   await t('[name=tel]').fill('3472 15 551234'); await p.goBack(); await cerrada(); ok(p.url().includes('#reservar'), 'atrás cierra la hoja y no sale de la web');
@@ -12,7 +12,7 @@ corre('cliente', async ({ nueva }) => {
   ok((await t('h1').innerText()).includes('Listo, Ana'), 'confirma el turno'); let d = await dato(); ok(d.turnos.length === 1 && d.turnos[0].faltan === 1 && d.turnos[0].jug.length === 3, 'quedó guardado con uno que falta', d.turnos); ok(d.avisos.length === 1, 'le llega el aviso al dueño');
   await t('.barra [data-ir=reservar]').click(); await p.evaluate(k => document.querySelector(`[data-dia="${k}"]`).click(), d.turnos[0].k); ok(await t('.horas [data-hora]').count() === lib - 1, 'esa hora ya no aparece libre');
   // falta uno
-  await t('.barra [data-ir=falta]').click(); await t('.par').first().waitFor(); const n = await t('.par').count(); ok(n > 1, 'hay partidos para sumarse', n); ok((await t('.giro').innerText()).includes('Ana'), 'el partido publicado aparece'); ok(!(await t('.giro').innerText()).includes('551234'), 'no muestra el teléfono');
+  await t('.barra [data-ir=falta]').click(); await t('.par').first().waitFor(); const n = await t('.par').count(); ok(n > 1, 'hay partidos para sumarse', n); ok((await t('.filas').innerText()).includes('Ana'), 'el partido publicado aparece'); ok(!(await t('.filas').innerText()).includes('551234'), 'no muestra el teléfono');
   const i = await p.evaluate(() => [...document.querySelectorAll('.par')].findIndex(x => /Falta uno/.test(x.innerText) && !/Ana/.test(x.innerText))); await p.evaluate(q => document.querySelector(`[data-sumar="${q}"]`).click(), i); await t('#hoja .bt').last().click(); await cerrada(); ok((await t('#aviso').innerText()).includes('cuatro'), 'al sumarse avisa que ya son cuatro', await t('#aviso').innerText());
   // torneo
   await t('.barra [data-ir=torneos]').click(); await t('[data-anotar]').first().click(); await t('[name=otro]').fill('Beto'); await t('#hoja .bt').last().click(); await cerrada(); ok(await t('.tor').first().locator('text=Ya están anotados').count() === 1, 'pareja anotada');

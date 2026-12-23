@@ -5,13 +5,13 @@
 <title>Panel | Via Padel + Bar</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0a1240">
+<meta name="theme-color" content="#12171f">
 <link rel="icon" href="img/icono.png"><link rel="apple-touch-icon" href="img/app-192.png">
-<link rel="preload" href="fonts/tilt-warp.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilo.css?v=1"><link rel="stylesheet" href="css/panel.css?v=1">
-<link rel="modulepreload" href="js/panel.js?v=1"><link rel="modulepreload" href="js/logica.js?v=1"><link rel="modulepreload" href="js/datos.js?v=1"><link rel="modulepreload" href="js/comun.js?v=1">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css?v=2"><link rel="stylesheet" href="css/panel.css?v=2">
+<link rel="modulepreload" href="js/panel.js?v=2"><link rel="modulepreload" href="js/logica.js?v=2"><link rel="modulepreload" href="js/datos.js?v=2"><link rel="modulepreload" href="js/comun.js?v=2">
 </head>
-<body>
+<body class="prop-si">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-cancha" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="1"/><path d="M5 12h14M5 7h14M5 17h14M12 7v10"/></symbol>
 <symbol id="i-hora" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/></symbol>
@@ -33,11 +33,11 @@
 </defs></svg>
 
 <p class="prop" id="prop">Muestra del panel. El de verdad pide contraseña</p>
-<header class="cab"><span class="marca" translate="no">Via Padel <i>+ Bar</i></span><button id="volver" hidden><svg class="ico"><use href="#i-volver"/></svg>Volver</button><a class="mia" href="./">Ver la web<svg class="ico"><use href="#i-ir"/></svg></a></header>
+<header class="cab"><span class="logo" translate="no">Via Padel + Bar</span><button id="volver" hidden><svg class="ico"><use href="#i-volver"/></svg>Volver</button><a class="mia" href="./">Ver la web<svg class="ico"><use href="#i-ir"/></svg></a></header>
 <main id="cont" tabindex="-1"><h1>Agenda</h1></main>
 <nav class="barra" aria-label="Secciones"><button data-ir="agenda"><svg class="ico"><use href="#i-cancha"/></svg>Agenda</button><button data-ir="avisos"><svg class="ico"><use href="#i-campana"/></svg>Avisos<b id="nuevos" class="num" hidden></b></button><button data-ir="fijos"><svg class="ico"><use href="#i-repite"/></svg>Fijos</button><button data-ir="caja"><svg class="ico"><use href="#i-caja"/></svg>Caja</button><button data-ir="ajustes"><svg class="ico"><use href="#i-ajustes"/></svg>Más</button></nav>
 <dialog id="hoja" aria-labelledby="ht"></dialog>
 <div class="aviso" id="aviso" role="status"></div>
-<script type="module" src="js/panel.js?v=1"></script>
+<script type="module" src="js/panel.js?v=2"></script>
 </body>
 </html>

@@ -93,17 +93,19 @@ def cesped(cerca=None):
     R = random.Random(4)
     # base con arena
     b = Mat('arena'); b.p((.02, .06, .2), .95); n1 = b.ruido(900, 2); n2 = b.ruido(1.3, 5)
-    b.u(b.mezcla(b.rampa(n1, (.56, 0.), (.8, 1.)), (.002, .016, .11), (.2, .17, .125)), b.b.inputs['Base Color']); bg = b.n('ShaderNodeNewGeometry'); bs = b.n('ShaderNodeSeparateXYZ'); b.u(bg.outputs['Position'], bs.inputs[0]); q = b.cuenta; by = q('ABSOLUTE', bs.outputs[1]); bl = q('MAXIMUM', q('COMPARE', by, 6.95, .026), q('MULTIPLY', q('COMPARE', bs.outputs[0], 0, .026), q('LESS_THAN', by, 7.15))); base = b.b.inputs['Base Color'].links[0].from_socket; b.u(b.mezcla(bl, base, (.6, .61, .6)), b.b.inputs['Base Color']); b.relieve(n1, .5, .002)
+    b.u(b.mezcla(b.rampa(n1, (.44, 0.), (.7, 1.)), (.004, .02, .10), (.27, .235, .18)), b.b.inputs['Base Color']); bg = b.n('ShaderNodeNewGeometry'); bs = b.n('ShaderNodeSeparateXYZ'); b.u(bg.outputs['Position'], bs.inputs[0]); q = b.cuenta; by = q('ABSOLUTE', bs.outputs[1]); bl = q('MAXIMUM', q('COMPARE', by, 6.95, .026), q('MULTIPLY', q('COMPARE', bs.outputs[0], 0, .026), q('LESS_THAN', by, 7.15))); base = b.b.inputs['Base Color'].links[0].from_socket; b.u(b.mezcla(bl, base, (.6, .61, .6)), b.b.inputs['Base Color']); b.relieve(n1, .5, .002)
     obj('base', malla('base', [(-5, -10, 0), (5, -10, 0), (5, 10, 0), (-5, 10, 0)], [(0, 1, 2, 3)], b.m))
     f = Mat('fibra'); f.p((.02, .1, .4), .62, Specular_IOR_Level=.1); g = f.n('ShaderNodeNewGeometry'); s = f.n('ShaderNodeSeparateXYZ'); f.u(g.outputs['Position'], s.inputs[0]); X, Y, Z = s.outputs
     entre = lambda v, c, w: f.cuenta('COMPARE', v, c, w / 2)
     ax, ay = f.cuenta('ABSOLUTE', X), f.cuenta('ABSOLUTE', Y)
     saque = f.cuenta('MULTIPLY', entre(ay, 6.95, .052), 1.); medio = f.cuenta('MULTIPLY', entre(X, 0, .052), f.cuenta('LESS_THAN', ay, 7.15)); linea = f.cuenta('MAXIMUM', saque, medio)
     tono = f.n('ShaderNodeTexNoise'); tono.inputs['Scale'].default_value = .55; tono.inputs['Detail'].default_value = 6; f.u(g.outputs['Position'], tono.inputs['Vector'])
-    azul = f.mezcla(f.rampa(tono.outputs[0], (.3, 0.), (.75, 1.)), (.002, .030, .235), (.005, .05, .32))
+    azul = f.mezcla(f.rampa(tono.outputs[0], (.3, 0.), (.75, 1.)), (.004, .034, .20), (.009, .055, .27))
     # la punta más clara y con polvo de arena
-    alto = f.rampa(f.cuenta('MULTIPLY', Z, 85.), (0., 0.), (1., 1.)); azul = f.mezcla(f.cuenta('MULTIPLY', alto, .16), azul, (.02, .10, .42))
-    f.u(f.mezcla(linea, azul, (.78, .79, .78)), f.b.inputs['Base Color'])
+    alto = f.rampa(f.cuenta('MULTIPLY', Z, 85.), (0., 0.), (1., 1.)); azul = f.mezcla(f.cuenta('MULTIPLY', alto, .16), azul, (.03, .11, .36))
+    # arena que asoma en parches, más donde se pisa: cerca de la red y en el fondo
+    ar = f.n('ShaderNodeTexNoise'); ar.inputs['Scale'].default_value = 1.7; ar.inputs['Detail'].default_value = 9; ar.inputs['Roughness'].default_value = .68; f.u(g.outputs['Position'], ar.inputs['Vector']); azul = f.mezcla(f.cuenta('MULTIPLY', f.rampa(ar.outputs[0], (.46, 0.), (.74, 1.)), .30), azul, (.24, .235, .215))
+    f.u(f.mezcla(linea, azul, (.66, .67, .665)), f.b.inputs['Base Color'])
     v, c = [], []; lado = .25
     for _ in range(1500):
         x, y, a = R.uniform(-lado / 2, lado / 2), R.uniform(-lado / 2, lado / 2), R.uniform(0, 6.283)
@@ -249,17 +251,19 @@ def guirnalda(a, b, n, caida, fuerza=14, r=.028):
     bu = torno('bulbo', [(0, -r * 2.5), (r * .6, -r * 2.3), (r, -r * 1.5), (r * .85, -r * .7), (r * .42, 0), (r * .42, r * .8), (0, r * .8)], lu.m, 20); bu.hide_render = True
     for i in range(n): t = (i + .5) / n; p = a.lerp(b, t) - Vector((0, 0, caida * 4 * t * (1 - t) + .03)); obj('bu', bu.data, p)
     return lu
-def arboles(y=26, n=26, semilla=2, xs=(-46, 46), alto=(5, 10)):
-    """cortina de árboles: copas hechas de miles de hojas"""
-    R = random.Random(semilla); h = Mat('hoja'); h.p((.045, .075, .02), .6); inf = h.n('ShaderNodeObjectInfo'); h.u(h.mezcla(inf.outputs['Random'], (.02, .04, .01), (.075, .1, .03)), h.b.inputs['Base Color']); tr = pintado('tronco', (.09, .065, .045), .9)
+def arboles(y=26, n=46, semilla=2, xs=(-50, 50), alto=(4.5, 10.5)):
+    """arboleda pareja del otro lado: copas irregulares que se tocan entre sí y matas abajo"""
+    R = random.Random(semilla); h = Mat('hoja'); h.p((.045, .075, .02), .6); inf = h.n('ShaderNodeObjectInfo'); h.u(h.mezcla(inf.outputs['Random'], (.022, .042, .012), (.085, .105, .035)), h.b.inputs['Base Color']); tr = pintado('tronco', (.09, .065, .045), .9)
     mods = []
-    for k in range(3):
-        v, f = [], []
-        for _ in range(9000):
-            b = R.randrange(7); bx, bz = math.cos(b * 2.4 + k) * .3 * (b > 0), .1 * b - .25; a, u = R.uniform(0, 6.283), R.uniform(-1, 1); q = math.sqrt(1 - u * u) * R.uniform(.72, 1.05) * .36; p = Vector((bx + q * math.cos(a), math.sin(b * 2.4 + k) * .3 * (b > 0) + q * math.sin(a), bz + u * .34)); d = Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized(); e = d.orthogonal() * .008; i = len(v); v += [p - e, p + d * .02 - e * .2, p + d * .04, p + d * .02 + e * 1.2 ]; f.append((i, i + 1, i + 2, i + 3))
+    for k in range(5):
+        v, f = [], []; gajos = [(Vector((R.gauss(0, .21), R.gauss(0, .2), R.gauss(0, .19))), R.uniform(.10, .25)) for _ in range(19)]
+        for _ in range(24000):
+            c, r = gajos[int(R.random() ** 1.2 * 19)]; d = Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized(); p = c + d * r * R.uniform(.45, 1.12); q = Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(-.3, 1))).normalized(); e = q.orthogonal() * R.uniform(.007, .013); i = len(v); t = R.uniform(.03, .055); v += [p - e, p + q * t * .5 - e * .2, p + q * t, p + q * t * .5 + e * 1.2]; f.append((i, i + 1, i + 2, i + 3))
         mods.append(malla('copa', v, f, h.m))
     for i in range(n):
-        x = xs[0] + (xs[1] - xs[0]) * (i + R.uniform(-.3, .3)) / n; H = R.uniform(*alto); yy = y + R.uniform(-2, 4); obj('copa', R.choice(mods), (x, yy, H * .58), (0, 0, R.uniform(0, 6.28)), (H * .55, H * .55, H * .75)); t = torno('tr', [(.02 * H, 0), (.012 * H, H * .5)], tr, 10); t.location = (x, yy, 0)
+        x = xs[0] + (xs[1] - xs[0]) * (i + R.uniform(-.6, .6)) / n; H = R.uniform(*alto) * (1 if R.random() < .75 else .7); yy = y + R.uniform(-1, 12); an = R.uniform(.62, 1.05); obj('copa', R.choice(mods), (x, yy, H * .6), (R.uniform(-.2, .2), R.uniform(-.2, .2), R.uniform(0, 6.28)), (H * an, H * an, H * R.uniform(.75, 1.)))
+        if R.random() < .5: t = torno('tr', [(.02 * H, 0), (.012 * H, H * .5)], tr, 10); t.location = (x, yy, 0)
+    for i in range(n): e = R.uniform(2.2, 4.6); obj('copa', R.choice(mods), (xs[0] + (xs[1] - xs[0]) * (i + R.uniform(-.5, .5)) / n, y + R.uniform(-3, 1), e * .3), (0, 0, R.uniform(0, 6.28)), (e * 1.3, e, e * R.uniform(.7, 1.)))
 
 def cerco(x=13.6, y0=-16, y1=18, alto=1.7):
     """ligustrina detrás de la vereda"""

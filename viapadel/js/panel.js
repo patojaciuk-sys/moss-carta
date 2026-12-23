@@ -1,7 +1,7 @@
 /* Panel del dueño: agenda, avisos, turnos fijos, caja y ajustes. */
-import * as L from "./logica.js?v=1";
-import * as D from "./datos.js?v=1";
-import { $, $$, ico, hoja, abre, cierra, aviso, cabeza, formu, sg, hunde } from "./comun.js?v=1";
+import * as L from "./logica.js?v=2";
+import * as D from "./datos.js?v=2";
+import { $, $$, ico, hoja, abre, cierra, aviso, cabeza, formu, sg, hunde } from "./comun.js?v=2";
 const { hora, pesos, esc, nombreDia, diaLargo, enFrase, hoy, mas, CLUB } = L, cont = $("#cont"), SECC = ["agenda", "avisos", "fijos", "caja", "ajustes"];
 let sec = "agenda", dia = hoy(), rango = "hoy", vistos = 0, todo = false;
 
@@ -24,10 +24,10 @@ const V = {
     const fil = l.map(t => ({ m: t.m, t })).concat(cer ? [] : L.lugares(s.ajustes).filter(m => !l.some(t => L.pisa(t, m, s))).map(m => ({ m }))).sort((a, b) => a.m - b.m), lib = cer ? 0 : L.libres(dia, s).length;
     const fila = ({ m, t }) => {
       const fin = m + (t?.dura || s.ajustes.dura), pasoYa = dia < h || dia === h && fin <= ya, c = (pasoYa ? " paso" : "") + (ya >= m && ya < fin ? " ya" : "");
-      if (!t) return `<li><button class="f libre${c}" data-libre="${m}"${pasoYa ? " disabled" : ""}><span class="h num">${hora(m)}</span><span><b>Libre</b></span>${pasoYa ? "<span></span>" : ico("mas")}</button></li>`;
-      if (t.bloqueo) return `<li><button class="f${c}" data-bloqueo="${esc(t.id)}"><span class="h num">${hora(m)}</span><span><b>Bloqueado</b><small>${esc(t.motivo || "Nadie puede reservar esta hora")}</small></span>${ico("ir")}</button></li>`;
+      if (!t) return `<li><button class="f libre${c}" data-libre="${m}"${pasoYa ? " disabled" : ""}><span class="h">${hora(m)}</span><span><b>Libre</b></span>${pasoYa ? "<span></span>" : ico("mas")}</button></li>`;
+      if (t.bloqueo) return `<li><button class="f${c}" data-bloqueo="${esc(t.id)}"><span class="h">${hora(m)}</span><span><b>Bloqueado</b><small>${esc(t.motivo || "Nadie puede reservar esta hora")}</small></span>${ico("ir")}</button></li>`;
       const bajo = [t.fijo ? "Turno fijo" : "", quien(t), t.faltan ? falta(t.faltan) : ""].filter(Boolean).map(L.cap).join(". ");
-      return `<li><button class="f${c}${pasoYa && !t.pago ? " falta" : ""}" data-turno="${esc(t.id)}"><span class="h num">${hora(m)}</span><span><b>${esc(t.nombre)}</b>${bajo ? `<small>${esc(bajo)}</small>` : ""}</span><span class="d num">${pesos(t.precio)}<small>${t.pago ? "Cobrado" : "Sin cobrar"}</small></span></button></li>`;
+      return `<li><button class="f${c}${pasoYa && !t.pago ? " falta" : ""}" data-turno="${esc(t.id)}"><span class="h">${hora(m)}</span><span><b>${esc(t.nombre)}</b>${bajo ? `<small>${esc(bajo)}</small>` : ""}</span><span class="d num">${pesos(t.precio)}<small>${t.pago ? "Cobrado" : "Sin cobrar"}</small></span></button></li>`;
     };
     const viejos = todo || dia !== h ? [] : fil.filter(({ m, t }) => m + (t?.dura || s.ajustes.dura) <= ya && (!t || t.bloqueo || t.pago)), cv = viejos.filter(f => f.t && !f.t.bloqueo).length, ver = fil.filter(f => !viejos.includes(f));
     return `<div class="dia"><button data-dia="-1" aria-label="Día anterior">${ico("ir")}</button><div class="fe"><h1>${nombreDia(dia)}</h1><span>${diaLargo(dia)}</span><input type="date" id="fecha" value="${dia}" aria-label="Elegir otra fecha"></div><button data-dia="1" aria-label="Día siguiente">${ico("ir")}</button></div>
@@ -38,7 +38,7 @@ ${!cer && dia >= h ? `<div class="pie"><button class="bt li" data-cerrar>${ico("
   avisos(s) {
     const pe = s.pedidos.filter(p => p.estado !== "entregado"), tel = v => v.ref && (hallado(s, v.ref)?.tel || s.espera.find(e => e.id === v.ref)?.tel) || "";
     const I = { turno: "cancha", cancelo: "x", falta: "falta", torneo: "copa", bar: "bar", espera: "hora", arrepentimiento: "x" };
-    return `<h1>Avisos</h1>${pe.length ? `<h2 class="t">Pedidos del bar</h2>${pe.map(p => `<article class="ped"><header><h3>${esc(p.nombre)}, ${esc(p.donde)}</h3><span class="num">${pesos(p.total)}</span></header><p>${p.l.map(z => `${z.n} ${esc(z.t.toLowerCase())}`).join("<br>")}</p><p class="chico">${L.cap(hace(p.t))}${p.estado === "listo" ? ". Listo para llevar" : ""}</p>${p.estado === "nuevo" ? `<button class="bt az" data-listo="${p.id}">Ya está listo</button>` : `<div class="cp">Entregar y cobrar<div class="dos"><button class="bt n" data-entrega="${p.id}" data-como="efectivo">Efectivo</button><button class="bt n" data-entrega="${p.id}" data-como="transferencia">Transfer.</button></div></div>`}</article>`).join("")}` : ""}
+    return `<h1>Avisos</h1>${pe.length ? `<h2 class="t">Pedidos del bar</h2>${pe.map(p => `<article class="ped"><header><h3>${esc(p.nombre)}, ${esc(p.donde)}</h3><span class="num">${pesos(p.total)}</span></header><p>${p.l.map(z => `${z.n} ${esc(z.t.toLowerCase())}`).join("<br>")}</p><p class="chico">${L.cap(hace(p.t))}${p.estado === "listo" ? ". Listo para llevar" : ""}</p>${p.estado === "nuevo" ? `<button class="bt az" data-listo="${p.id}">Ya está listo</button>` : `<div class="cp">Entregar y cobrar<div class="dos"><button class="bt" data-entrega="${p.id}" data-como="efectivo">Efectivo</button><button class="bt" data-entrega="${p.id}" data-como="transferencia">Transfer.</button></div></div>`}</article>`).join("")}` : ""}
 ${s.avisos.length ? `<h2 class="t">Lo último</h2>${s.avisos.slice(0, 40).map(v => `<div class="av${v.visto ? "" : " nuevo"}">${ico(I[v.tipo] || "campana")}<div><p>${esc(v.txt)}</p><small>${L.cap(hace(v.t))}</small></div>${v.tipo === "espera" ? waDe(tel(v), `Hola, te escribo de ${CLUB.nombre}. Se liberó la hora que querías. ¿La tomás?`, "Escribirle") : v.tipo === "turno" || v.tipo === "falta" ? waDe(tel(v), `Hola, te escribo de ${CLUB.nombre} por tu turno.`, "Escribirle") : ""}</div>`).join("")}` : `<p class="vacio">Acá aparecen las reservas, las cancelaciones y los pedidos del bar apenas entran. Probá reservar un turno desde la web.</p>`}`;
   },
   fijos(s) {
@@ -51,7 +51,7 @@ ${s.avisos.length ? `<h2 class="t">Lo último</h2>${s.avisos.slice(0, 40).map(v 
     return `<h1>Caja</h1><div style="margin-top:14px">${sg("rango", [["hoy", "Hoy"], ["semana", "Semana"], ["mes", "Mes"]], rango, "Período")}</div><p class="plata num">${pesos(T + B + O + G)}</p><p class="sub">cobrado ${rango === "hoy" ? "hoy" : rango === "semana" ? "desde el lunes" : "desde el 1"}</p>
 <table class="det num"><tbody><tr><th scope="row">Turnos (${cob.length})</th><td>${pesos(T)}</td></tr><tr><th scope="row">Pedidos del bar (${pc.length})</th><td>${pesos(B)}</td></tr>${O ? `<tr><th scope="row">Otras ventas</th><td>${pesos(O)}</td></tr>` : ""}${G ? `<tr><th scope="row">Gastos</th><td>-${pesos(-G)}</td></tr>` : ""}<tr class="tot"><th scope="row">Total</th><td>${pesos(T + B + O + G)}</td></tr><tr><th scope="row">En efectivo</th><td>${por("efectivo") < 0 ? "-" : ""}${pesos(Math.abs(por("efectivo")))}</td></tr><tr><th scope="row">Por transferencia</th><td>${por("transferencia") < 0 ? "-" : ""}${pesos(Math.abs(por("transferencia")))}</td></tr></tbody></table>
 <div class="pie"><button class="bt az" data-mov>${ico("mas")}Anotar venta o gasto</button></div>
-${deu.length ? `<h2 class="t">Jugaron y falta cobrar</h2><ul class="ren" style="margin-top:10px">${deu.map(t => `<li><button class="f falta" data-turno="${esc(t.id)}"><span class="h num">${hora(t.m)}</span><span><b>${esc(t.nombre)}</b><small>${nombreDia(t.k)}</small></span><span class="d num">${pesos(t.precio)}</span></button></li>`).join("")}</ul>` : ""}
+${deu.length ? `<h2 class="t">Jugaron y falta cobrar</h2><ul class="ren" style="margin-top:10px">${deu.map(t => `<li><button class="f falta" data-turno="${esc(t.id)}"><span class="h">${hora(t.m)}</span><span><b>${esc(t.nombre)}</b><small>${nombreDia(t.k)}</small></span><span class="d num">${pesos(t.precio)}</span></button></li>`).join("")}</ul>` : ""}
 ${mv.length ? `<h2 class="t">Ventas y gastos anotados</h2><ul class="lis">${mv.map(v => `<li><span>${esc(v.que)}<small>${nombreDia(v.k)}. ${PAGO[v.pago]}. ${v.monto < 0 ? "-" : ""}${pesos(Math.abs(v.monto))}</small></span><button class="wa" data-borramov="${v.id}">Borrar</button></li>`).join("")}</ul>` : ""}`;
   },
   ajustes(s) {
@@ -66,7 +66,7 @@ ${to.length || s.inscriptos.length ? `<h2 class="t">Anotados a torneos</h2>${s.i
 function hTurno(id) {
   const s = D.leer(), t = hallado(s, id); if (!t) return aviso("Ese turno ya no está", 1); const cer = L.cierra(t.k, s), pas = L.cuando(t) < L.ahora();
   abre(`<div class="hoja">${cabeza(esc(t.nombre), `${L.cap(enFrase(t.k, t.m))}${quien(t) ? ", " + esc(quien(t)) : ""}`)}${t.fijo ? `<p class="chico">Turno fijo de todas las semanas.</p>` : ""}${t.faltan ? `<p class="chico">${L.cap(falta(t.faltan))} y aparece en la web para que alguien se sume.</p>` : ""}
-${t.pago ? `<div class="cp">Cobrado: ${pesos(t.precio)}, ${PAGO[t.pago].toLowerCase()}<button class="ln" data-cobra="" data-id="${esc(t.id)}">Me equivoqué, no está cobrado</button></div>` : cer ? "" : `<div class="cp">Cobrar ${pesos(t.precio)}<div class="dos"><button class="bt n" data-cobra="efectivo" data-id="${esc(t.id)}">Efectivo</button><button class="bt n" data-cobra="transferencia" data-id="${esc(t.id)}">Transfer.</button></div></div>`}
+${t.pago ? `<div class="cp">Cobrado: ${pesos(t.precio)}, ${PAGO[t.pago].toLowerCase()}<button class="ln" data-cobra="" data-id="${esc(t.id)}">Me equivoqué, no está cobrado</button></div>` : cer ? "" : `<div class="cp">Cobrar ${pesos(t.precio)}<div class="dos"><button class="bt" data-cobra="efectivo" data-id="${esc(t.id)}">Efectivo</button><button class="bt" data-cobra="transferencia" data-id="${esc(t.id)}">Transfer.</button></div></div>`}
 ${t.tel ? `<div class="dos">${waDe(t.tel, cer ? `Hola ${t.nombre}, te escribo de ${CLUB.nombre}. ${L.cap(enFrase(t.k, t.m))} la cancha va a estar cerrada. ¿Te busco otro horario?` : `Hola ${t.nombre}, te esperamos ${enFrase(t.k, t.m)} en ${CLUB.nombre}.`, "WhatsApp")}<a class="wa" href="tel:+${L.telWa(t.tel) || ""}">Llamar</a></div>` : `<p class="chico">${t.ej ? "Es un turno de ejemplo, no tiene teléfono." : "No dejó teléfono."}</p>`}
 ${pas ? "" : `<div class="dos"><button class="bt li" data-mover="${esc(t.id)}">Mover</button><button class="bt li" data-cancelar="${esc(t.id)}">Cancelar</button></div>`}</div>`);
 }
@@ -114,7 +114,7 @@ const plata = t => { const n = +String(t).replace(/[^\d]/g, ""); return n > 0 &&
 /* ---------- moverse y dibujar ---------- */
 function globo(s) { const n = s.avisos.filter(v => !v.visto && v.tipo !== "bar").length + s.pedidos.filter(p => p.estado === "nuevo").length, b = $("#nuevos"); b.hidden = !n; b.textContent = n > 99 ? "99" : n; return n; }
 function pinta(arriba) {
-  const s = D.leer(), y = scrollY; cont.innerHTML = V[sec](s); $$(".barra button").forEach(b => b.dataset.ir === sec ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); $("#volver").hidden = sec === "agenda"; $(".cab .marca").hidden = sec !== "agenda"; scrollTo(0, arriba ? 0 : y);
+  const s = D.leer(), y = scrollY; cont.innerHTML = V[sec](s); $$(".barra button").forEach(b => b.dataset.ir === sec ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); $("#volver").hidden = sec === "agenda"; $(".cab .logo").hidden = sec !== "agenda"; scrollTo(0, arriba ? 0 : y);
   if (sec === "avisos" && s.avisos.some(v => !v.visto)) { D.cambia(q => q.avisos.forEach(v => v.visto = true)); globo(D.leer()); } else globo(s);
   if (sec === "agenda") $("#fecha").onchange = x => { if (x.target.value) { dia = x.target.value; pinta(1); } };
   if (sec === "caja") $(".sg", cont).addEventListener("click", x => { const b = x.target.closest("button"); if (b) { rango = b.dataset.v; pinta(); $(`.sg [data-v=${rango}]`, cont).focus({ preventScroll: true }); } });

@@ -80,7 +80,9 @@ https://cachobarber.pages.dev y el panel en `/agenda`. Blanco, negro y dorado co
 - Ideas ofrecidas y sin hacer: seña con Mercado Pago, ficha de cada cliente, botón "Estoy atrasado", música original para la web.
 
 ## Via Padel + Bar
-Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, el panel en `viapadel/panel.html`. Azul cancha, amarillo pelota y coral para el bar; letra Tilt Warp en los títulos.
+Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, el panel en `viapadel/panel.html`. Fondo blanco y tinta casi negra; el azul de la cancha es solo para lo que se toca y el amarillo solo para la pelota que marca la hora. Una sola letra, Archivo, con los números más angostos (clase `h`); Tilt Warp queda para el nombre del club y el nombre en la paleta.
+
+**Que se vea profesional.** Mati sintió que la primera versión delataba a una IA: un color fuerte distinto por sección, todo en cajas con borde, la misma receta en cada pantalla y un objeto suelto en el medio de cada foto. No volver a eso: renglones con líneas finas en vez de tarjetas, cada sección ordenada según lo suyo, y fotos con una situación, no con un objeto solo y centrado.
 
 **Todo tiene que verse real.** Mati lo pidió: nada de 3D con pinta de dibujo. Las escenas se filman con Blender (`taller/viapadel/filmar/`) y la web muestra esas fotos y videos. Cuando lleguen fotos reales del club, van en lugar de estas.
 
@@ -92,9 +94,10 @@ Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, 
 **Probar** (desde `taller/viapadel/`): `node srv.mjs` levanta la web en `localhost:8791`, `./probar.sh` corre todo y termina en `TODO BIEN` (un minuto y medio), `node cap.cjs w_caps 390 745 1 "inicio=#inicio" "agenda=panel.html"` saca capturas, `node video.cjs salida.mp4` graba un recorrido por la web para mostrar.
 
 **Filmar** (desde `taller/viapadel/filmar/`): hace falta Python con `pip install bpy numpy pillow`.
-- `python filmar.py <toma> <carpeta> <ancho> <muestras> [cuadros] [foto|vuelo|llega]`. Tomas: `entrada`, `inicio`, `dia`, `falta`, `torneos`, `cuenta`, `birra`, `gaseosa`, `picada`, `icono`, `pelotita`.
+- `python filmar.py <toma> <carpeta> <ancho> <muestras> [cuadros] [foto|vuelo]`. Tomas: `entrada`, `inicio`, `dia`, `falta`, `torneos`, `cuenta`, `birra`, `gaseosa`, `picada`, `icono`, `pelotita`.
 - Las fotos van a `fotos/`, los videos a `vuelos/` y `entrada/`; `python armar.py <carpeta> ../../../viapadel/img` los pasa a la web. `python prueba.py` saca un objeto suelto para mirarlo rápido.
-- `puntos.json` dice dónde cae cada paleta y el nombre en la foto: si cambia la cámara, copiar esos números a `js/escena.js`.
+- `puntos.json` dice dónde cae el nombre en la foto de la paleta: si cambia la cámara, copiar esos números a `BANDA` en `js/escena.js`.
+- La cancha de día se filma desde adentro, a la altura de los ojos, con cielo. Las fotos del bar son la misma mesa mirada desde tres lugares.
 
 **Lo que falta para mostrarla y entregarla**
 - Proyecto de Cloudflare Pages con `viapadel/` como raíz.
