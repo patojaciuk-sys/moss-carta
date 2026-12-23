@@ -1,0 +1,8 @@
+{
+  "name": "taller-viapadel",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "opentype.js": "^1.3.4"
+  }
+}

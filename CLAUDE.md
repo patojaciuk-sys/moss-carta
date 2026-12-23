@@ -40,6 +40,8 @@ Usar siempre la skill `webs-pro`, que ordena a las demás (diseño, animación, 
 | `cacho/` | **Cacho Barber**, turnos con panel | `cachobarber` |
 | `cacho-reloj/` | Reloj que manda los recordatorios cada 10 minutos | Worker `cacho-reloj` |
 | `taller/cacho/` | Piezas para editar y pruebas de Cacho Barber | no se publica aparte |
+| `viapadel/` | **Via Padel + Bar**, propuesta con reservas, falta uno, torneos, bar y panel | falta crear el proyecto |
+| `taller/viapadel/` | Escenas filmadas, capturas y pruebas de Via Padel | no se publica aparte |
 
 Cada push a `main` publica todos los proyectos; tarda entre 60 y 100 segundos. Estado: `gh api repos/patojaciuk-sys/moss-carta/commits/<sha>/check-runs`.
 
@@ -76,3 +78,25 @@ https://cachobarber.pages.dev y el panel en `/agenda`. Blanco, negro y dorado co
 - Pasar a la agenda los turnos ya dados, para que no se pisen con el sistema anterior.
 - Probar en un iPhone.
 - Ideas ofrecidas y sin hacer: seña con Mercado Pago, ficha de cada cliente, botón "Estoy atrasado", música original para la web.
+
+## Via Padel + Bar
+Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, el panel en `viapadel/panel.html`. Azul cancha, amarillo pelota y coral para el bar; letra Tilt Warp en los títulos.
+
+**Todo tiene que verse real.** Mati lo pidió: nada de 3D con pinta de dibujo. Las escenas se filman con Blender (`taller/viapadel/filmar/`) y la web muestra esas fotos y videos. Cuando lleguen fotos reales del club, van en lugar de estas.
+
+- Se edita directo, no se genera nada: `js/logica.js` (reglas, precios de ejemplo y carta), `js/datos.js` (dónde se guarda), `js/comun.js` (hojas y formularios), `js/web.js`, `js/panel.js` y `js/escena.js` (fotos con profundidad, vuelos y luz según la hora).
+- Los datos de la muestra quedan en el celular de cada uno. La web y el panel los comparten solo en el mismo celular. Para la versión real falta el servidor: cambiar `js/datos.js` y sumar `functions/` y D1 como en `cacho/`.
+- Al cambiar un archivo de `js/` o `css/`, subirle el `?v=` en todos los lugares donde se lo llama.
+- Horas, precios, carta, torneos y jugadores son inventados. `OFICIAL = true` en `js/logica.js` saca la tira.
+
+**Probar** (desde `taller/viapadel/`): `node srv.mjs` levanta la web en `localhost:8791`, `./probar.sh` corre todo y termina en `TODO BIEN` (un minuto y medio), `node cap.cjs w_caps 390 745 1 "inicio=#inicio" "agenda=panel.html"` saca capturas.
+
+**Filmar** (desde `taller/viapadel/filmar/`): hace falta Python con `pip install bpy numpy pillow`.
+- `python filmar.py <toma> <carpeta> <ancho> <muestras> [cuadros] [foto|vuelo|llega]`. Tomas: `entrada`, `inicio`, `dia`, `falta`, `torneos`, `cuenta`, `birra`, `gaseosa`, `picada`, `icono`.
+- Las fotos van a `fotos/`, los videos a `vuelos/` y `entrada/`; `python armar.py <carpeta> ../../../viapadel/img` los pasa a la web. `python prueba.py` saca un objeto suelto para mirarlo rápido.
+- `puntos.json` dice dónde cae cada paleta y el nombre en la foto: si cambia la cámara, copiar esos números a `js/escena.js`.
+
+**Lo que falta para mostrarla y entregarla**
+- Proyecto de Cloudflare Pages con `viapadel/` como raíz.
+- Del dueño: logo, fotos de la cancha y del bar, precio, horario, carta, torneos, cómo se cancela y los datos para `legal.html`.
+- Probar en un iPhone de verdad.

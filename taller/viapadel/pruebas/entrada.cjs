@@ -1,0 +1,11 @@
+// la entrada: se ve, se saltea, no se repite y no traba nada si falla
+const { corre, ok } = require('./base.cjs');
+corre('entrada', async ({ nueva, x, b }) => {
+  const ve = p => p.evaluate(() => { const e = document.querySelector('#entrada'), v = document.querySelector('#pelicula'); return { tapa: !e.hidden && !e.classList.contains('sube'), t: v.currentTime, panel: !document.body.classList.contains('entrando') }; });
+  let p = await nueva(''); await p.waitForTimeout(1500); let v = await ve(p); ok(v.tapa && v.t > 0, 'arranca sola', v); await p.waitForFunction(() => document.querySelector('#entrada').hidden, null, { timeout: 20000 }); v = await ve(p); ok(v.panel, 'termina y queda la web', v); await p.reload(); await p.waitForTimeout(400); ok((await ve(p)).panel, 'no se repite al volver'); await p.click('#marca'); await p.waitForTimeout(700); ok((await ve(p)).tapa, 'tocando el nombre se ve de nuevo'); await p.mouse.click(200, 300); await p.waitForTimeout(500); ok((await ve(p)).panel, 'un toque la saltea'); await p.close();
+  const y = async (n, op, f) => { const c = await b.newContext({ viewport: { width: 390, height: 745 }, ...op }), g = await c.newPage(); g.on('pageerror', e => ok(false, n, e.message)); await f?.(g, c); await g.goto(require('./base.cjs').U); return [g, c]; };
+  let [g, c] = await y('sin video', {}, g => g.route('**/entrada.mp4', r => r.abort())); await g.waitForTimeout(4600); ok((await ve(g)).panel, 'si el video no llega, entra igual'); await c.close();
+  [g, c] = await y('no deja reproducir', {}, g => g.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new Error('NotAllowed')); })); await g.waitForTimeout(900); ok((await ve(g)).panel, 'si el celular no deja reproducir, entra igual'); await c.close();
+  [g, c] = await y('menos movimiento', { reducedMotion: 'reduce' }); await g.waitForTimeout(600); ok((await ve(g)).panel, 'con menos movimiento no hay entrada'); await c.close();
+  [g, c] = await y('sin WebGL', {}, g => g.addInitScript(() => { sessionStorage.vpEntro = 1; HTMLCanvasElement.prototype.getContext = () => null; })); await g.waitForTimeout(1200); ok(await g.evaluate(() => { const f = document.querySelector('#foto'); return !f.hidden && f.naturalWidth > 100; }), 'sin WebGL queda la foto'); await c.close();
+}, { entrada: 1, con3d: 1 });
