@@ -47,7 +47,7 @@ export function sol(k, m) {
 export function luzDe(k, m, dura = 90) { const a = sol(k, m).e, b = sol(k, m + dura).e; return a < -1 && b < 2 ? "con luces" : b < 1 && a > b ? "cae el sol" : a < 6 && b > a ? "sale el sol" : a > 48 ? "sol fuerte" : "con sol"; }
 
 /* ---------- turnos ---------- */
-const GENTE = ["Tomás", "Lauti", "Bruno", "Facu", "Santi", "Joaco", "Mateo", "Nico", "Rama", "Agus", "Valen", "Cami", "Gino", "Franco", "Lucía", "Benja", "Juli", "Mica", "Pili", "Euge"];
+const ELLOS = ["Tomás", "Lauti", "Bruno", "Facu", "Santi", "Joaco", "Mateo", "Nico", "Rama", "Gino", "Franco", "Benja"], ELLAS = ["Agus", "Valen", "Cami", "Lucía", "Juli", "Mica", "Pili", "Euge", "Sofi", "Caro", "Flor", "Meli"];
 export function azar(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 export const lugares = a => { const o = []; for (let m = a.desde; m + a.dura <= a.hasta; m += a.dura) o.push(m); return o; };
 /* Agenda de ejemplo: siempre igual para un mismo día, así la web y el panel coinciden */
@@ -56,9 +56,9 @@ function ejemplos(k, s) {
   const lejos = Math.max(0, (fecha(k) - fecha(hoy())) / 864e5), finde = fecha(k).getDay() % 6 === 0, o = [];
   for (const m of lugares(s.ajustes)) {
     const p = (m >= 1080 ? .86 : m >= 930 ? .55 : m < 660 ? .3 : .22) + (finde ? .16 : 0) - Math.min(lejos, 13) * .036; if (azar(k + "|" + m) >= p) continue;
-    const g = i => GENTE[Math.floor(azar(m + "g" + i + k) * GENTE.length)], jug = []; for (let i = 0; jug.length < 4; i++) if (!jug.includes(g(i))) jug.push(g(i));
+    const rama = RAMAS[Math.floor(azar(k + "r" + m) * 3)], jug = []; for (let i = 0; jug.length < 4; i++) { const l = rama === "Damas" || rama === "Mixto" && jug.length % 2 ? ELLAS : ELLOS, q = l[Math.floor(azar(m + "g" + i + k) * l.length)]; if (!jug.includes(q)) jug.push(q); }
     const r = azar(k + "f" + m), faltan = lejos < 6 && r < .26 ? 1 : lejos < 6 && r < .34 ? 2 : 0; jug.length = 4 - faltan;
-    o.push({ id: "ej" + k + m, k, m, nombre: jug[0], jug, faltan, nivel: NIVELES[Math.floor(azar(m + "n" + k) * 5)], rama: RAMAS[Math.floor(azar(k + "r" + m) * 3)], pago: k < hoy() || k === hoy() && m + 90 < minutos() ? (azar(k + "p" + m) < .55 ? "transferencia" : "efectivo") : null, precio: s.ajustes.precio, ej: true });
+    o.push({ id: "ej" + k + m, k, m, nombre: jug[0], jug, faltan, nivel: NIVELES[Math.floor(azar(m + "n" + k) * 5)], rama, pago: k < hoy() || k === hoy() && m + 90 < minutos() ? (azar(k + "p" + m) < .55 ? "transferencia" : "efectivo") : null, precio: s.ajustes.precio, ej: true });
   }
   return o.filter(t => !s.borrados.includes(t.id)).map(t => (s.pagosEj || {})[t.id] ? { ...t, pago: s.pagosEj[t.id] } : t).map(t => s.sumados[t.id] ? { ...t, jug: t.jug.concat(s.sumados[t.id]), faltan: Math.max(0, t.faltan - s.sumados[t.id].length) } : t);
 }
