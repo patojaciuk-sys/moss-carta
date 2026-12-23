@@ -40,7 +40,7 @@ Usar siempre la skill `webs-pro`, que ordena a las demás (diseño, animación, 
 | `cacho/` | **Cacho Barber**, turnos con panel | `cachobarber` |
 | `cacho-reloj/` | Reloj que manda los recordatorios cada 10 minutos | Worker `cacho-reloj` |
 | `taller/cacho/` | Piezas para editar y pruebas de Cacho Barber | no se publica aparte |
-| `viapadel/` | **Via Padel + Bar**, propuesta con reservas, falta uno, torneos, bar y panel | falta crear el proyecto |
+| `viapadel/` | **Via Padel + Bar**, propuesta con reservas, falta uno, torneos, bar y panel | `viapadel` |
 | `taller/viapadel/` | Escenas filmadas, capturas y pruebas de Via Padel | no se publica aparte |
 
 Cada push a `main` publica todos los proyectos; tarda entre 60 y 100 segundos. Estado: `gh api repos/patojaciuk-sys/moss-carta/commits/<sha>/check-runs`.
@@ -80,7 +80,7 @@ https://cachobarber.pages.dev y el panel en `/agenda`. Blanco, negro y dorado co
 - Ideas ofrecidas y sin hacer: seña con Mercado Pago, ficha de cada cliente, botón "Estoy atrasado", música original para la web.
 
 ## Via Padel + Bar
-Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, el panel en `viapadel/panel.html`. Fondo blanco y tinta casi negra; el azul de la cancha es solo para lo que se toca y el amarillo solo para la pelota que marca la hora. Una sola letra, Archivo, con los números más angostos (clase `h`); Tilt Warp queda para el nombre del club y el nombre en la paleta.
+Propuesta para mostrarle al club (Hermano Fernando 162). https://viapadel.pages.dev y el panel en `/panel`. La web en `viapadel/`, el panel en `viapadel/panel.html`. Fondo blanco y tinta casi negra; el azul de la cancha es solo para lo que se toca y el amarillo solo para la pelota que marca la hora. Una sola letra, Archivo, con los números más angostos (clase `h`); Tilt Warp queda para el nombre del club y el nombre en la paleta.
 
 **Que se vea profesional.** Mati sintió que la primera versión delataba a una IA: un color fuerte distinto por sección, todo en cajas con borde, la misma receta en cada pantalla y un objeto suelto en el medio de cada foto. No volver a eso: renglones con líneas finas en vez de tarjetas, cada sección ordenada según lo suyo, y fotos con una situación, no con un objeto solo y centrado.
 
@@ -103,7 +103,6 @@ Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, 
 - La cancha de día se filma desde adentro, a la altura de los ojos, con cielo. Las fotos del bar son la misma mesa mirada desde tres lugares.
 
 **Lo que falta para mostrarla y entregarla**
-- Proyecto de Cloudflare Pages con `viapadel/` como raíz.
-- Con la dirección ya definida, poner completa la de `og:image` en `index.html`: sin eso WhatsApp no muestra la foto al compartir el link.
+- Si se le pone un dominio propio, cambiar `og:url` y `og:image` en `index.html`: van con la dirección completa, si no WhatsApp no muestra la foto al compartir el link.
 - Del dueño: logo, fotos de la cancha y del bar, precio, horario, carta, torneos, cómo se cancela y los datos para `legal.html`.
 - Probar en un iPhone de verdad.
