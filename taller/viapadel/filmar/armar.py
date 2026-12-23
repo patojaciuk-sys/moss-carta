@@ -14,7 +14,7 @@ def foto(p):
     if n.endswith('-hondo'): Image.open(p).convert('L').save(f'{a}/{n}.webp', quality=82, method=6)
     else: rev(p, f'{tmp}/{n}.png'); Image.open(f'{tmp}/{n}.png').save(f'{a}/{n}.webp', quality=80 if n.startswith('dia') else 84, method=6)
     return n, os.path.getsize(f'{a}/{n}.webp') // 1024
-if 'entrada' in que: video('entrada', de + '/entrada', 720, 25)
+if 'entrada' in que: video('entrada', de + '/entrada', 720, 28)
 if 'fotos' in que:
     with ThreadPoolExecutor(3) as e: l = list(e.map(foto, sorted(x for x in glob.glob(de + '/fotos/*.png') if 'icono' not in x and 'pelotita' not in x)))
     print(len(l), 'fotos,', sum(k for _, k in l), 'KB. La más pesada:', max(l, key=lambda x: x[1], default=None))
