@@ -106,7 +106,8 @@ if toma_ == 'dia':   # la misma cancha con el sol de cada hora; 16 = anochece, 1
     h = round(ancho * .6 / 2) * 2
     for i in ([17] if modo == 'vuelo' else lista(18)):
         e, a = SOL[min(i, 15)]
-        if i < 16: lugar_noche(False); cielo(e, a, .055 if e > 6 else .08); ex = .3 if e > 20 else mez(3.2, .3, (max(0, e + 1) / 21) ** .7)
+        if i < 16: lugar_noche(False); cielo(e, a + 98, mez(.026, .055, suave(5, 40, e)) if e > 5 else .05); q = min(1., e / 30); ex = .6 + .78 * min(4., math.log2(4.3 / max(.2, (1.2 + 3.2 * max(0., q) ** .6) * math.sin(math.radians(max(1., e)))))) + (1.8 if e < 0 else 0)   # la cámara mira al sur: el sol va de costado y nunca pega de frente
+       
         else: lugar_noche(True); ex = .2; cielo(0, 0, 3.2 if i == 16 else 1., noche=[(.10, .05, .045), (.035, .04, .09), (.010, .018, .055)] if i == 16 else NOCHE)
         pelota((-1.4, -3.2, .043), 2000); cerco(); paleta((2.3, 9.80, .30), (math.radians(9), 0, .1), **COLORES[1]); paleta((2.75, 9.80, .30), (math.radians(9), 0, -.08), **COLORES[0]); barra()
         cam = camara((-17.8, -5.2, 7.7), (.1, .1, .3), 47); revela(ancho, h, mu, ex)
