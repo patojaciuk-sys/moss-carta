@@ -89,7 +89,7 @@ Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, 
 - Al cambiar un archivo de `js/` o `css/`, subirle el `?v=` en todos los lugares donde se lo llama.
 - Horas, precios, carta, torneos y jugadores son inventados. `OFICIAL = true` en `js/logica.js` saca la tira.
 
-**Probar** (desde `taller/viapadel/`): `node srv.mjs` levanta la web en `localhost:8791`, `./probar.sh` corre todo y termina en `TODO BIEN` (un minuto y medio), `node cap.cjs w_caps 390 745 1 "inicio=#inicio" "agenda=panel.html"` saca capturas.
+**Probar** (desde `taller/viapadel/`): `node srv.mjs` levanta la web en `localhost:8791`, `./probar.sh` corre todo y termina en `TODO BIEN` (un minuto y medio), `node cap.cjs w_caps 390 745 1 "inicio=#inicio" "agenda=panel.html"` saca capturas, `node video.cjs salida.mp4` graba un recorrido por la web para mostrar.
 
 **Filmar** (desde `taller/viapadel/filmar/`): hace falta Python con `pip install bpy numpy pillow`.
 - `python filmar.py <toma> <carpeta> <ancho> <muestras> [cuadros] [foto|vuelo|llega]`. Tomas: `entrada`, `inicio`, `dia`, `falta`, `torneos`, `cuenta`, `birra`, `gaseosa`, `picada`, `icono`, `pelotita`.
