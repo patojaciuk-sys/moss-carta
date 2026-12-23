@@ -66,7 +66,7 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
   const SALE = [1.059, -.055, .258], SALE_R = [1.064, -.058, .361]; let sale = null;
   function despega(n) { // el vuelo arranca justo encima de la foto y enseguida toma su encuadre; si no, el cartel se ve doble
     sale?.cancel(); sale = null; if (act?.t !== TOMA.inicio) return; const [x, y, w, h] = cubre(act), E = vis.w / w, A = vis.h / h, r = n === "v-reservar" ? 5 / 3 : 1.25, e = Math.max(vis.w, vis.h * r), [px0, py0] = peli.style.objectPosition.split(" ").map(q => parseFloat(q) / 100), [k, dx, dy] = n === "v-reservar" ? SALE_R : SALE;
-    const s0 = k * E / e, s = Math.max(1, s0), tx = Math.max(vis.w * (1 - s), Math.min(0, (dx - x) * E - s0 * (vis.w - e) * px0 + (s0 - s) * vis.w / 2)), ty = dy * E - y * A - s0 * (vis.h - e / r) * py0 + (s0 - s) * vis.h * .15; /* nunca más angosto que la pantalla */ sale = peli.animate([{ transform: `translate(${tx}px,${ty}px) scale(${s})` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.45,0,.2,1)" });
+    const s0 = k * E / e, s = Math.max(1, s0), tx = Math.max(vis.w * (1 - s), Math.min(0, (dx - x) * E - s0 * (vis.w - e) * px0 + (s0 - s) * vis.w / 2)), ty = dy * E - y * A - s0 * (vis.h - e / r) * py0 + (s0 - s) * vis.h * .15; /* nunca más angosto que la pantalla */ sale = peli.animate([{ transform: `translate(${tx}px,${ty}px) scale(${s})` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.45,0,.2,1)" });
   }
   async function pinta(d, z) { const yo = ++turno; cola = []; try { const o = await arma(...cual()); if (yo === turno && (sig || act)?.n !== o.n) va(o, d, z); } catch { /* sin señal: queda la foto anterior */ } }
   /* pasa una toma filmada por encima; abajo ya espera la foto con el mismo encuadre */

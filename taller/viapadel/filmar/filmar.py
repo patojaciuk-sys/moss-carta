@@ -96,14 +96,17 @@ def vuelo(n, cam, h, cuadros, medio, expo=.2, cada=None):
     for f in lista(cuadros):
         r = f'{dire}/{n}/{f:04d}.png'
         if os.path.exists(r): continue
-        s.frame_set(f); s.view_settings.exposure = mez(.2, expo, pose(f)[2]); cada and cada(f); toma(r); print(n, f, flush=True)
+        s.frame_set(f); s.view_settings.exposure = mez(.2, expo, pose(f)[2]); cada and cada(f)
+        for o in LUCES: o.visible_glossy = o.visible_transmission = f > 8   # de lejos se veían como un cartel blanco en el vidrio
+        toma(r); print(n, f, flush=True)
 modo = sys.argv[6] if len(sys.argv) > 6 else 'foto'   # foto | vuelo
 def cierre(n, h, cam, cerca, lejos, medio, cuadros=18, expo=.2):
     if modo == 'foto': foto(n, h, expo); hondo(n, h, cerca, lejos)
     else: vuelo(n, cam, h, cuadros, medio, expo)
 
+LUCES = []
 def luz(p, a, en, t, c=(1, .82, .6)):
-    l = D.lights.new('k', 'AREA'); l.energy = en; l.size = t; l.color = c; o = pone(D.objects.new('k', l)); o.location = p; o.rotation_euler = (Vector(p) - Vector(a)).to_track_quat('Z', 'Y').to_euler(); return o
+    l = D.lights.new('k', 'AREA'); l.energy = en; l.size = t; l.color = c; o = pone(D.objects.new('k', l)); o.location = p; o.rotation_euler = (Vector(p) - Vector(a)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False; LUCES.append(o); return o
 if toma_ == 'dia':   # la cancha desde adentro, a la altura de los ojos, con el sol de cada hora; 16 = anochece, 17 = de noche con las torres
     h = round(ancho * .6 / 2) * 2
     for i in ([17] if modo == 'vuelo' else lista(18)):
