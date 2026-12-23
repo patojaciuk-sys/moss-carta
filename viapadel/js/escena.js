@@ -62,16 +62,22 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
   let turno = 0;
   /* la filmación se recorta igual que la foto, así el paso de una a otra no salta */
   const encuadra = ({ c, r = 1.25 }) => { const e = Math.max(vis.w, vis.h * r), w = vis.w / e, h = vis.h / (e / r), p = (c, s) => s > .999 ? 50 : Math.max(0, Math.min(1 - s, c - s / 2)) / (1 - s) * 100; return p(c[0], w).toFixed(2) + "% " + p(c[1], h).toFixed(2) + "%"; };
+  /* dónde cae el primer cuadro de cada vuelo sobre la foto del inicio: ancho, izquierda y arriba, en anchos de foto */
+  const SALE = [1.059, -.055, .258], SALE_R = [1.064, -.058, .361]; let sale = null;
+  function despega(n) { // el vuelo arranca justo encima de la foto y enseguida toma su encuadre; si no, el cartel se ve doble
+    sale?.cancel(); sale = null; if (act?.t !== TOMA.inicio) return; const [x, y, w, h] = cubre(act), E = vis.w / w, A = vis.h / h, r = n === "v-reservar" ? 5 / 3 : 1.25, e = Math.max(vis.w, vis.h * r), [px0, py0] = peli.style.objectPosition.split(" ").map(q => parseFloat(q) / 100), [k, dx, dy] = n === "v-reservar" ? SALE_R : SALE;
+    const s0 = k * E / e, s = Math.max(1, s0), tx = Math.max(vis.w * (1 - s), Math.min(0, (dx - x) * E - s0 * (vis.w - e) * px0 + (s0 - s) * vis.w / 2)), ty = dy * E - y * A - s0 * (vis.h - e / r) * py0 + (s0 - s) * vis.h * .15; /* nunca más angosto que la pantalla */ sale = peli.animate([{ transform: `translate(${tx}px,${ty}px) scale(${s})` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.45,0,.2,1)" });
+  }
   async function pinta(d, z) { const yo = ++turno; cola = []; try { const o = await arma(...cual()); if (yo === turno && (sig || act)?.n !== o.n) va(o, d, z); } catch { /* sin señal: queda la foto anterior */ } }
   /* pasa una toma filmada por encima; abajo ya espera la foto con el mismo encuadre */
   const caja = arriba => Object.assign(peli.style, { left: vis.x + "px", width: vis.w + "px", top: (arriba ? 0 : vis.y) + "px", height: (arriba ? vis.y + vis.h : vis.h) + "px" });
-  const corta = () => { vuela = false; luego = null; peli.pause(); peli.onended = null; peli.classList.remove("on"); };
+  const corta = () => { vuela = false; luego = null; peli.pause(); peli.onended = null; peli.classList.remove("on"); sale?.cancel(); };
   async function pasa(n, de = 0) {
     const yo = ++turno, [t] = cual(); cola = []; if (quieto || tapado || !listas[n]) { if (!quieto) rollo(n); return pinta(.5, 1); }
     vuela = true; const listo = arma(...cual()).catch(() => null), fin = () => { vuela = false; peli.classList.remove("on"); const l = luego; luego = null; if (l) hora(...l); };
     caja(TOMA[t].arriba); peli.style.objectPosition = TOMA[t].arriba ? "50% 0" : encuadra(TOMA[t]); if (peli.src !== listas[n]) peli.src = listas[n]; if (de) peli.currentTime = de;
     peli.onended = async () => { const o = await listo; if (yo !== turno) return; if (o) { sig = null; act = o; vivo.v = vivo.d = 0; dibuja(); mueve(); } requestAnimationFrame(fin); };
-    try { if (!de) peli.currentTime = 0; await peli.play(); if (yo === turno) peli.classList.add("on"); } catch { if (yo === turno) { fin(); pinta(.5, 1); } }
+    try { if (!de) peli.currentTime = 0; await peli.play(); if (yo === turno) { despega(n); peli.classList.add("on"); } } catch { if (yo === turno) { fin(); pinta(.5, 1); } }
   }
   const cualSol = (e, a) => { if (e <= -9) return 17; if (e <= -3.5) return 16; let i = 0, m = 1e9; SOL.forEach(([x, y], k) => { const d = Math.abs(x - e) + ((y > 180) !== (a > 180) ? 60 : 0); if (d < m) { m = d; i = k; } }); return i; };
   /* la luz de la hora elegida: el sol se corre de una foto a la otra, como en cámara rápida */

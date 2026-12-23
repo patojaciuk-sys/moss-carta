@@ -24,7 +24,7 @@ if 'marca' in que:   # ícono de la web y la imagen que se ve al compartir el li
     rev(de + '/fotos/icono.png', tmp + '/icono.png'); i = Image.open(tmp + '/icono.png').convert('RGB'); L = i.width
     c = i.crop((round(L * .13), round(L * .13), round(L * .87), round(L * .87)))
     for n, im, t in (('app-512', c, 512), ('app-192', c, 192), ('icono', c, 64), ('app-512-m', i, 512)): im.resize((t, t), Image.LANCZOS).quantize(200, dither=Image.Dither.FLOYDSTEINBERG).save(f'{a}/{n}.png', optimize=True)
-    p = Image.open(de + '/fotos/pelotita.png'); p.crop(p.getbbox()).resize((72, 72), Image.LANCZOS).save(f'{a}/pelotita.webp', quality=88, method=6)
+    p = Image.open(de + '/fotos/pelotita.png'); p = p.crop(p.getbbox()).resize((72, 72), Image.LANCZOS); *c, m = p.split(); c = [x.point(lambda v: round(255 * min(1, v / 255 * 1.38) ** .8)) for x in c]; Image.merge('RGBA', (*c, m)).save(f'{a}/pelotita.webp', quality=88, method=6)
     rev(de + '/fotos/inicio.png', tmp + '/inicio.png'); f = Image.open(tmp + '/inicio.png').convert('RGB'); h = round(f.width * 630 / 1200); y = round(f.width * .435 - h / 2)
     f.crop((0, y, f.width, y + h)).resize((1200, 630), Image.LANCZOS).save(f'{a}/compartir.jpg', quality=84, optimize=True, progressive=True)
 shutil.rmtree(tmp)

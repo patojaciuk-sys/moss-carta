@@ -6,7 +6,7 @@ body.prop-si{--cab:calc(84px + var(--sat))}
 .marca{font:400 20px/1 "Tilt Warp",TiltR,sans-serif!important;gap:6px!important;white-space:nowrap}.marca i{font-style:normal;color:#ff8a6b}
 .cab .mia{font-size:15.5px}.cab .mia[aria-current]{color:var(--pelota)}
 #escena,#vuelo,#foto{position:fixed;left:0;top:var(--cab);width:100%;height:37dvh;display:block;z-index:0}
-#escena{touch-action:pan-y;cursor:grab}#escena:active{cursor:grabbing}#vuelo{object-fit:cover;opacity:0;pointer-events:none}#vuelo.on{opacity:1;transition:opacity .13s linear}
+#escena{touch-action:pan-y;cursor:grab}#escena:active{cursor:grabbing}#vuelo{object-fit:cover;transform-origin:0 0;opacity:0;pointer-events:none}#vuelo.on{opacity:1;transition:opacity .05s linear}
 #foto{object-fit:cover;object-position:50% 30%}#foto[hidden]{display:none}
 
 .piso{position:relative;z-index:1;min-height:100dvh;padding:calc(var(--cab) + var(--escena,max(37dvh,190px))) 0 0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
@@ -65,7 +65,7 @@ body.prop-si{--cab:calc(84px + var(--sat))}
 .horas button.pa{background:var(--humo);color:#5f6994;cursor:default}
 .horas button:focus-visible{outline-offset:-5px;z-index:2}
 .horas .rel{background:var(--humo)}
-#pel{position:absolute;left:0;top:0;width:18px;height:18px;background:url(../img/pelotita.webp) center/contain no-repeat;z-index:3;pointer-events:none}@media (max-width:350px){#pel{width:13px;height:13px}}
+#pel{position:absolute;left:0;top:0;width:18px;height:18px;background:url(../img/pelotita.webp) center/contain no-repeat;z-index:3;pointer-events:none;border-radius:50%;box-shadow:0 0 3px #0a1240a6}@media (max-width:350px){#pel{width:13px;height:13px}}
 .pie{position:sticky;bottom:calc(var(--barra) + 10px);z-index:3}
 .pie .bt{box-shadow:0 8px 24px #0a124047}
 .vacio{padding:18px;border:2px dashed currentColor;border-radius:12px;font-weight:550}
