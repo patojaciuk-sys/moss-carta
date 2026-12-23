@@ -17,7 +17,7 @@ Usar siempre la skill `webs-pro`, que ordena a las demás (diseño, animación, 
 ### Lo que Mati siempre pide
 - Pensada para el celular: casi todos entran desde Instagram.
 - Organizada por secciones con barra abajo, no una página larga. Poca información y ningún texto de relleno.
-- Botones grandes y a la vista. "Mi cuenta" siempre arriba y un botón Volver.
+- Botones grandes, fáciles de ver y de usar: que parezcan botones y digan con palabras qué hacen. Nada de links finitos, botones gris clarito ni dibujos solos. "Mi cuenta" siempre arriba y un botón Volver.
 - Fotos reales del local y de sus clientes, nítidas. Nada de dibujos en lugar de fotos.
 - Que no parezca hecha con IA ni una plantilla: cada local con su estilo y sus colores.
 - Una entrada corta con el logo, que se saltea con un toque.
@@ -86,12 +86,15 @@ Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, 
 
 **Todo tiene que verse real.** Mati lo pidió: nada de 3D con pinta de dibujo. Las escenas se filman con Blender (`taller/viapadel/filmar/`) y la web muestra esas fotos y videos. Cuando lleguen fotos reales del club, van en lugar de estas.
 
-- Se edita directo, no se genera nada: `js/logica.js` (reglas, precios de ejemplo y carta), `js/datos.js` (dónde se guarda), `js/comun.js` (hojas y formularios), `js/web.js`, `js/panel.js` y `js/escena.js` (fotos con profundidad, vuelos y luz según la hora).
+- **Botones** (en `css/estilo.css`): azul lleno para lo principal y para lo elegido, borde azul o celeste para lo demás, rojo para borrar, de 48 o más. En la agenda los turnos van en tonos claros, así el azul lleno es siempre un botón.
+- **Panel** (`panel.html`): Agenda, Pedidos, Clientes, Torneos, Caja y Ajustes. Está ordenado como el de El Nuevo Andén, que es el que Mati quiere de modelo, con los colores y la letra de Via Padel.
+- Las reservas de la web entran sin confirmar y el dueño las acepta en Pedidos (se apaga en Ajustes). Las parejas que se anotan a un torneo también.
+- Se edita directo, no se genera nada: `js/logica.js` (reglas, precios de ejemplo y carta), `js/datos.js` (dónde se guarda), `js/comun.js` (hojas y formularios), `js/torneos.js` (zonas, llave, tablas y marcador, para la web y el panel), `js/web.js`, `js/panel.js`, `js/panel-torneos.js` y `js/escena.js` (fotos con profundidad, vuelos y luz según la hora).
 - Los datos de la muestra quedan en el celular de cada uno. La web y el panel los comparten solo en el mismo celular. Para la versión real falta el servidor: cambiar `js/datos.js` y sumar `functions/` y D1 como en `cacho/`.
 - Al cambiar un archivo de `js/` o `css/`, subirle el `?v=` en todos los lugares donde se lo llama.
 - Horas, precios, carta, torneos y jugadores son inventados. `OFICIAL = true` en `js/logica.js` saca la tira.
 
-**Probar** (desde `taller/viapadel/`): `node srv.mjs` levanta la web en `localhost:8791`, `./probar.sh` corre todo y termina en `TODO BIEN` (un minuto y medio), `node cap.cjs w_caps 390 745 1 "inicio=#inicio" "agenda=panel.html"` saca capturas, `node video.cjs salida.mp4` graba un recorrido por la web para mostrar.
+**Probar** (desde `taller/viapadel/`): `node srv.mjs` levanta la web en `localhost:8791`, `./probar.sh` corre todo y termina en `TODO BIEN` (un minuto y medio; `node pruebas/torneos.cjs` corre una sola), `node cap.cjs w_caps 390 745 1 "inicio=#inicio" "agenda=panel.html"` saca capturas, `node video.cjs salida.mp4` graba un recorrido por la web para mostrar.
 
 **Filmar** (desde `taller/viapadel/filmar/`): hace falta Python con `pip install bpy numpy pillow`.
 - `python filmar.py <toma> <carpeta> <ancho> <muestras> [cuadros] [foto|vuelo]`. Tomas: `entrada`, `inicio`, `dia`, `falta`, `torneos`, `cuenta`, `birra`, `gaseosa`, `picada`, `icono`, `pelotita`.

@@ -6,15 +6,12 @@ export const CLUB = {
   mapa: "https://www.google.com/maps/search/?api=1&query=Via+Padel+Bar+Hermano+Fernando+162+Marcos+Juarez",
 };
 /* De ejemplo hasta que el dueño pase los suyos: precio, horario y carta. Se cambian desde el panel. */
-export const BASE = { precio: 28000, desde: 480, hasta: 1470, dura: 90, cerrado: [] };
+export const BASE = { precio: 28000, desde: 480, hasta: 1470, dura: 90, cerrado: [], confirma: true, antes: 0, valle: { on: false, p: 20, h: [] } };
+export const PAGOS = [["efectivo", "Efectivo"], ["transferencia", "Transferencia"], ["mp", "Mercado Pago"]];
 export const CARTA = [
   { id: "cerveza", n: "Cerveza", obj: "birra", l: [["pinta-rubia", "Pinta rubia", 5500], ["pinta-roja", "Pinta roja", 5800], ["balde", "Balde de porrones", 19000]] },
   { id: "sin", n: "Sin alcohol", obj: "gaseosa", l: [["agua", "Agua", 2200], ["gaseosa", "Gaseosa en lata", 2800], ["energizante", "Isotónica", 3200]] },
   { id: "comida", n: "Para comer", obj: "picada", l: [["picada", "Picada para cuatro", 24000], ["burger", "Hamburguesa completa", 9800], ["papas", "Papas con cheddar", 7500]] },
-];
-export const TORNEOS = [
-  { id: "ej-verano", n: "Torneo de verano", cat: "7ma caballeros", dias: 18, cupo: 16, van: 9, precio: 30000, ej: true },
-  { id: "ej-mixto", n: "Mixto nocturno", cat: "Suma 13", dias: 32, cupo: 12, van: 4, precio: 26000, ej: true },
 ];
 export const NIVELES = ["8va", "7ma", "6ta", "5ta", "4ta", "3ra"], RAMAS = ["Mixto", "Damas", "Caballeros"];
 
@@ -47,23 +44,33 @@ export function sol(k, m) {
 export function luzDe(k, m, dura = 90) { const a = sol(k, m).e, b = sol(k, m + dura).e; return a < -1 && b < 2 ? "con luces" : b < 1 && a > b ? "cae el sol" : a < 6 && b > a ? "sale el sol" : a > 48 ? "sol fuerte" : "con sol"; }
 
 /* ---------- turnos ---------- */
+/* la hora valle descuenta solo en las horas que marca el dueño */
+export const enValle = (s, m) => s.ajustes.valle.on && s.ajustes.valle.h.includes(m);
+export const precioDe = (s, m) => enValle(s, m) ? Math.round(s.ajustes.precio * (1 - s.ajustes.valle.p / 100) / 100) * 100 : s.ajustes.precio;
+const conPago = (t, v) => !v ? t : v === "no" ? { ...t, pago: null } : typeof v === "string" ? { ...t, pago: v } : { ...t, pago: v.como, cob: v.monto };
+export const cobrado = t => t.cob ?? t.precio;
 const ELLOS = ["Tomás", "Lauti", "Bruno", "Facu", "Santi", "Joaco", "Mateo", "Nico", "Rama", "Gino", "Franco", "Benja"], ELLAS = ["Agus", "Valen", "Cami", "Lucía", "Juli", "Mica", "Pili", "Euge", "Sofi", "Caro", "Flor", "Meli"];
 export function azar(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 export const lugares = a => { const o = []; for (let m = a.desde; m + a.dura <= a.hasta; m += a.dura) o.push(m); return o; };
 /* Agenda de ejemplo: siempre igual para un mismo día, así la web y el panel coinciden */
 function ejemplos(k, s) {
-  if (!s.ejemplo || k < mas(hoy(), -7)) return [];
+  if (!s.ejemplo || k < mas(hoy(), -60)) return [];
   const lejos = Math.max(0, (fecha(k) - fecha(hoy())) / 864e5), finde = fecha(k).getDay() % 6 === 0, o = [];
   for (const m of lugares(s.ajustes)) {
     const p = (m >= 1080 ? .86 : m >= 930 ? .55 : m < 660 ? .3 : .22) + (finde ? .16 : 0) - Math.min(lejos, 13) * .036; if (azar(k + "|" + m) >= p) continue;
     const rama = RAMAS[Math.floor(azar(k + "r" + m) * 3)], jug = []; for (let i = 0; jug.length < 4; i++) { const l = rama === "Damas" || rama === "Mixto" && jug.length % 2 ? ELLAS : ELLOS, q = l[Math.floor(azar(m + "g" + i + k) * l.length)]; if (!jug.includes(q)) jug.push(q); }
     const r = azar(k + "f" + m), faltan = lejos < 6 && r < .26 ? 1 : lejos < 6 && r < .34 ? 2 : 0; jug.length = 4 - faltan;
-    o.push({ id: "ej" + k + m, k, m, nombre: jug[0], jug, faltan, nivel: NIVELES[Math.floor(azar(m + "n" + k) * 5)], rama, pago: k < hoy() || k === hoy() && m + 90 < minutos() ? (azar(k + "p" + m) < .55 ? "transferencia" : "efectivo") : null, precio: s.ajustes.precio, ej: true });
+    const id = "ej" + k + m, pasado = k < hoy() || k === hoy() && m + s.ajustes.dura < minutos(), q = azar(k + "p" + m);
+    o.push({ id, k, m, nombre: jug[0] + " " + "RGMPSB"[Math.floor(azar(m + "i" + k) ** 2 * 6)] + ".", jug, faltan, nivel: NIVELES[Math.floor(azar(m + "n" + k) * 5)], rama, pago: pasado ? (q < .5 ? "transferencia" : q < .72 ? "mp" : "efectivo") : null, precio: precioDe(s, m), ej: true, web: true, pend: !!s.ajustes.confirma && !pasado && lejos < 7 && azar(k + "c" + m) < .15 && !s.confirmados.includes(id) && !s.pagosEj[id] });
   }
-  return o.filter(t => !s.borrados.includes(t.id)).map(t => (s.pagosEj || {})[t.id] ? { ...t, pago: s.pagosEj[t.id] } : t).map(t => s.sumados[t.id] ? { ...t, jug: t.jug.concat(s.sumados[t.id]), faltan: Math.max(0, t.faltan - s.sumados[t.id].length) } : t);
+  return o.filter(t => !s.borrados.includes(t.id)).map(t => conPago(t, s.pagosEj[t.id])).map(t => s.sumados[t.id] ? { ...t, jug: t.jug.concat(s.sumados[t.id]), faltan: Math.max(0, t.faltan - s.sumados[t.id].length) } : t);
 }
+/* los partidos de torneo con horario ocupan la cancha solos */
+const deTorneo = (k, s) => s.torneos.filter(t => s.ejemplo || !t.ej).flatMap(t => t.partidos.filter(p => p.k === k && p.ocupa).map(p => ({ id: t.id + "/" + p.id, k, m: p.m, dura: p.dura || s.ajustes.dura, bloqueo: true, torneo: t.id, partido: p.id, motivo: t.n })));
 export function delDia(k, s) {
-  const dow = fecha(k).getDay(), re = s.turnos.filter(t => t.k === k).concat(s.fijos.filter(f => f.dow === dow && k >= f.desde && !f.saltos.includes(k)).map(f => ({ id: f.id + "@" + k, k, m: f.m, nombre: f.nombre, tel: f.tel, jug: [f.nombre], faltan: 0, fijo: f.id, precio: s.ajustes.precio, pago: (s.pagosFijos || {})[f.id + "@" + k] || null })), s.bloqueos.filter(b => b.k === k).map(b => ({ ...b, bloqueo: true })));
+  const dow = fecha(k).getDay(), re = s.turnos.filter(t => t.k === k)
+    .concat(s.fijos.filter(f => f.dow === dow && k >= f.desde && !f.saltos.includes(k)).map(f => conPago({ id: f.id + "@" + k, k, m: f.m, nombre: f.nombre, tel: f.tel, jug: [f.nombre], faltan: 0, fijo: f.id, precio: precioDe(s, f.m), pago: null }, s.pagosFijos[f.id + "@" + k])))
+    .concat(s.bloqueos.filter(b => b.k === k).map(b => ({ ...b, bloqueo: true })), deTorneo(k, s));
   return re.concat(ejemplos(k, s).filter(t => !re.some(r => pisa(r, t.m, s)))).sort((a, b) => a.m - b.m);
 }
 export const cierra = (k, s) => s.cerrados.includes(k) || s.ajustes.cerrado.includes(fecha(k).getDay());
@@ -79,3 +86,20 @@ export function telWa(t) {   // 3472 15 123456, 03472..., +54 9 3472... => forma
   if (n.length === 12) n = n.replace(/^(\d{2,4})15(\d{6,8})$/, (x, a, b) => a.length + b.length === 10 ? a + b : x); return n.length === 10 ? "549" + n : null;
 }
 export const wa = (tel, txt) => "https://wa.me/" + (tel || "") + (txt ? "?text=" + encodeURIComponent(txt) : "");
+
+/* ---------- lo que el panel suma de todos lados ---------- */
+/* de ejemplo: dos que esperan una hora de mañana, una ocupada y otra que ya se liberó */
+export function esperas(s) {
+  const k = mas(hoy(), 1), l = s.ejemplo && !cierra(k, s) ? delDia(k, s).filter(t => t.ej && t.m > 1000).slice(0, 1).map(t => ({ id: "ejE1" + k, k, m: t.m, nombre: "Gino R.", ej: true })).concat(libres(k, s).slice(-1).map(m => ({ id: "ejE2" + k, k, m, nombre: "Caro M.", ej: true }))) : [];
+  return s.espera.concat(l.filter(e => !s.borrados.includes(e.id))).filter(e => cuando(e) > ahora()).sort((a, b) => cuando(a) - cuando(b)).map(e => ({ ...e, libre: libres(e.k, s).includes(e.m) }));
+}
+/* cuántos abrieron la web, cuántos empezaron a reservar y cuántos reservaron ese día */
+export function visitas(s, k) {
+  const w = s.web[k] || {}, o = { v: w.v || 0, e: w.e || 0, r: w.r || 0 }; if (!s.ejemplo || k < mas(hoy(), -60)) return o;
+  const f = k === hoy() ? Math.max(.1, minutos() / 1440) : 1, v = Math.round((34 + azar(k + "v") * 38 + (fecha(k).getDay() % 6 ? 0 : 16)) * f), e = Math.round(v * (.24 + azar(k + "z") * .12)); return { v: o.v + v, e: o.e + e, r: o.r + Math.round(e * (.42 + azar(k + "y") * .2)) };
+}
+export function clientes(s) {
+  const M = new Map(), h = hoy(), a = ahora(), mira = t => { if (t.bloqueo) return; const c = t.tel && telWa(t.tel) || "n:" + t.nombre.trim().toLowerCase(), q = M.get(c) || { id: c, nombre: t.nombre, tel: t.tel || "", n: 0, gasto: 0, ult: "", prox: null, desde: t.k, ej: true }; if (cuando(t) <= a) { q.n++; if (t.k >= q.ult) { q.ult = t.k; q.nombre = t.nombre; } } else if (!q.prox || cuando(t) < cuando(q.prox)) q.prox = { k: t.k, m: t.m }; if (t.k < q.desde) q.desde = t.k; if (t.pago) q.gasto += cobrado(t); if (!t.ej) q.ej = false; if (t.fijo) q.fijo = t.fijo; M.set(c, q); };
+  s.turnos.filter(t => t.k < mas(h, -60)).forEach(mira); for (let i = -60; i <= 14; i++) { const k = mas(h, i); if (!cierra(k, s)) delDia(k, s).forEach(mira); }
+  return [...M.values()];
+}
