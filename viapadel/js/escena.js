@@ -25,7 +25,7 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
   const sube = (im, t = g.createTexture()) => { g.activeTexture(g.TEXTURE7); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
   const cache = {}; const trae = n => cache[n] ||= (async () => { const im = new Image(); im.decoding = "async"; im.src = ruta + n + ".webp"; await im.decode(); return { t: sube(im), w: im.naturalWidth, h: im.naturalHeight }; })().catch(e => { delete cache[n]; throw e; });
   const cine = {}, listas = {}; const rollo = n => cine[n] ||= fetch(ruta + n + ".mp4").then(r => r.ok ? r.blob() : Promise.reject(new Error(n))).then(b => listas[n] = URL.createObjectURL(b)).catch(() => { delete cine[n]; return null; });
-  let vis = { x: 0, y: 0, w: 390, h: 300 }, dpr = 1, act = null, sig = null, tm = 0, u = 0, dur = .5, zoom = 0, pide = 0, parado = true, tapado = false, ult = 0, sec = "", horaI = 17, jug = 3, plato = "birra", oyen = null, letras = null, letrasT = null, cola = [], desde = 0, vuela = false, luego = null;
+  let vis = { x: 0, y: 0, w: 390, h: 300 }, dpr = 1, act = null, sig = null, tm = 0, u = 0, dur = .5, zoom = 0, pide = 0, parado = true, tapado = false, ult = 0, sec = "", horaI = 17, jug = 3, plato = "birra", oyen = null, letras = null, letrasT = null, cola = [], desde = 0, vuela = false, luego = null, tope = 2.5, lentos = 0, vistos = 0;
   /* "vivo" es el vaivén de la cámara: a los segundos se queda quieta y deja de gastar batería */
   const px = muelle(0, 7), py = muelle(0, 7), ix = muelle(0, 5), vivo = muelle(0, 1.3);
   const cubre = (o, z = 1) => { // qué pedazo de la foto entra en la parte visible
@@ -46,10 +46,14 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
   function cuadro(t) {
-    pide = 0; const dt = Math.min(.05, (t - ult) / 1000 || .016); ult = t; tm += dt; vivo.a = tm - desde < 7 ? 1 : 0; for (const m of [px, py, ix, vivo]) m.paso(dt);
+    pide = 0; const real = t - ult, dt = Math.min(.05, real / 1000 || .016); ult = t;
+    /* si el celular no llega a tiempo, baja la definición antes que perder fluidez */
+    if (real > 0 && real < 200) { vistos++; if (real > 24) lentos++; if (vistos === 40) { if (lentos > 16 && tope > 1) { tope = tope > 1.6 ? 1.6 : 1; talla(); } vistos = lentos = 0; } }
+    tm += dt; vivo.a = tm - desde < 7 ? 1 : 0; for (const m of [px, py, ix, vivo]) m.paso(dt);
     if (sig) { u += dt / dur; if (u >= 1) { act = sig; sig = null; const s = cola.shift(); s ? va(...s) : 0; } }
     dibuja(); oyen?.(); const calmo = tm - desde > 7 && [px, py, ix, vivo].every(m => Math.abs(m.v - m.a) < .003 && Math.abs(m.d) < .003); if (!parado && !tapado && (sig || !quieto && !calmo)) pide = requestAnimationFrame(cuadro);
   }
+  function talla() { dpr = Math.min(tope, devicePixelRatio || 1); const w = Math.round(vis.w * dpr), h = Math.round(vis.h * dpr); if (lienzo.width === w && lienzo.height === h) return false; lienzo.width = w; lienzo.height = h; g.viewport(0, 0, w, h); dibuja(); return true; }
   const mueve = igual => { if (!igual) desde = tm; if (!pide && !tapado && !parado) { ult = performance.now(); pide = requestAnimationFrame(cuadro); } };
   function va(o, d = .5, z = 0) { if (!act || quieto && !act) { act = o; mueve(); return dibuja(); } if (sig) { act = sig; } sig = o; u = 0; dur = quieto ? .22 : d; zoom = quieto ? 0 : z; mueve(); }
   const arma = async (n, foto) => { const t = TOMA[n], [im, ho] = await Promise.all([trae(foto || t.f), trae(t.h + "-hondo")]); return { t, im, ho, n: foto || t.f }; };
@@ -84,7 +88,7 @@ export function crear({ lienzo, peli, quieto, ruta = "img/" }) {
     adelanta() { if (saver) return; const l = quieto ? [] : Object.values(VUELO), f = ["dia17", "dia-hondo", "falta3", "falta-hondo", "torneos", "torneos-hondo", "birra", "birra-hondo", "cuenta", "cuenta-hondo"]; (async () => { for (const x of f) await trae(x).catch(() => { }); for (const x of l) await rollo(x); })(); },
     /* antes de abrir el bar o de confirmar, se trae lo que va a hacer falta */
     prepara(...l) { if (!saver) for (const x of l) quieto || rollo(x); },
-    ventana(v) { vis = { ...v, w: Math.max(80, v.w), h: Math.max(60, v.h) }; dpr = Math.min(2.5, devicePixelRatio || 1); for (const q of [lienzo, peli]) if (q === lienzo || !vuela) Object.assign(q.style, { left: vis.x + "px", top: vis.y + "px", width: vis.w + "px", height: vis.h + "px" }); const w = Math.round(vis.w * dpr), h = Math.round(vis.h * dpr); if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; g.viewport(0, 0, w, h); dibuja(); oyen?.(); } },
+    ventana(v) { vis = { ...v, w: Math.max(80, v.w), h: Math.max(60, v.h) }; for (const q of [lienzo, peli]) if (q === lienzo || !vuela) Object.assign(q.style, { left: vis.x + "px", top: vis.y + "px", width: vis.w + "px", height: vis.h + "px" }); if (talla()) oyen?.(); },
     ver(n, luzN) {
       if (n === sec) return; const de = sec, [e, a] = luzN || [-20, 250]; sec = n; px.a = py.a = 0; corta();
       const v = de === "inicio" && VUELO[n], toma = v && listas[v] && !quieto && (n !== "bar" || plato === "birra") && (n !== "falta" || jug === 3);

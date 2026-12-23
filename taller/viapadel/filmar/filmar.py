@@ -7,7 +7,7 @@ cuales = sys.argv[5] if len(sys.argv) > 5 else None; os.makedirs(dire, exist_ok=
 suave = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(max(0., min(1., (x - a) / (b - a)))); mas_suave = lambda a, b, x: (lambda t: t ** 3 * (t * (6 * t - 15) + 10))(max(0., min(1., (x - a) / (b - a)))); mez = lambda a, b, t: a + (b - a) * t; mezv = lambda a, b, t: Vector(a).lerp(Vector(b), t)
 NOCHE = [(.012, .022, .06), (.005, .011, .04), (.0015, .004, .018)]
 # encuadre final de la entrada = encuadre del inicio
-FIN = dict(p=(1.2, -5.3, 3.15), a=(.5, 10.3, -2.5), mm=45.5)
+FIN = dict(p=(1.2, -5.3, 3.15), a=(.585, 10.3, -2.5), mm=44.2)
 
 def lugar_noche(prendido=True, arb=True):
     limpia(); cesped(); cancha(); L, N = cartel(); arboles() if arb else 0; T = torres((1, 1, .5, .5) if prendido else (0,) * 4); cielo(0, 0, 1, noche=NOCHE)
@@ -49,9 +49,10 @@ if toma_ == 'entrada':
     for f in range(-1, n + 2):
         t = f / FPS; q = real(t); pb = Vector(antes(q)) if q < 0 else Vector(V_[min(len(V_) - 1, int(q * 960))]); clave(b, f, pb, (q * -26, q * 7, .5 + q * 4))
         for o, v, o0 in granos: u = max(0, q); z = .009 + v.z * u - 4.905 * u * u; clave(o, f, (P0.x + o0.x + v.x * u, P0.y + o0.y + v.y * u, z if q > 0 and z > .002 else -.5))
-        c = mas_suave(1.0, 3.85, t); bajo = Vector((.115 - .02 * t, -4.70 + .03 * t, .062 + .008 * t)); alto = Vector(FIN['p']); p = bajo.lerp(alto, c); p.y -= math.sin(c * math.pi) * .55; p.x += math.sin(c * math.pi) * .1
-        mira0 = Vector((P0.x + .004, P0.y, .058)); sig = Vector((pb.x * .5, min(pb.y, 8), min(pb.z * .8 + .1, 1.6))); m = mira0.lerp(sig, suave(TI + .02, TI + .55, t) * .8).lerp(Vector(FIN['a']), mas_suave(1.5, 3.75, t))
-        clave(cam, f, p, (m - p).to_track_quat('-Z', 'Y').to_euler()); cam.data.lens = mez(43, FIN['mm'], c); cam.data.keyframe_insert('lens', frame=f)
+        c = mas_suave(1.0, 3.85, t); abre = suave(3.1, 4.3, t)   # al final abre un poco para que entre todo el cartel
+        bajo = Vector((.115 - .02 * t, -4.70 + .03 * t, .062 + .008 * t)); alto = Vector(FIN['p']); p = bajo.lerp(alto, c); p.y -= math.sin(c * math.pi) * .55; p.x += math.sin(c * math.pi) * .1
+        mira0 = Vector((P0.x + .004, P0.y, .058)); sig = Vector((pb.x * .5, min(pb.y, 8), min(pb.z * .8 + .1, 1.6))); m = mira0.lerp(sig, suave(TI + .02, TI + .55, t) * .8).lerp(mezv((.5, 10.3, -2.5), FIN['a'], abre), mas_suave(1.5, 3.75, t))
+        clave(cam, f, p, (m - p).to_track_quat('-Z', 'Y').to_euler()); cam.data.lens = mez(43, mez(45.5, FIN['mm'], abre), c); cam.data.keyframe_insert('lens', frame=f)
         fo = mez((pb - p).length if t < 2.1 else 14, 14, suave(1.4, 2.1, t)); cam.data.dof.focus_distance = max(.1, fo); cam.data.dof.keyframe_insert('focus_distance', frame=f); cam.data.dof.aperture_fstop = mez(5., 9, suave(1.1, 2.6, t)); cam.data.dof.keyframe_insert('aperture_fstop', frame=f)
     # cámara sin vueltas raras entre cuadros
     def cada(f):
@@ -116,7 +117,7 @@ if toma_ == 'falta':   # cuatro paletas apoyadas en la red; se filma con 1, 2, 3
     lugar_noche(); h = round(ancho * .8 / 2) * 2; X = (-.63, -.21, .21, .63); P = []
     for i, x in enumerate(X): P.append(paleta((x, -.085, .322), (math.radians(-12), math.radians((-3, 2, -1.5, 4)[i]), math.radians((4, -3, 5, -6)[i])), **COLORES[i]))
     pelota((-.40, -.42, .043), 16000); pelota((.98, -.18, .043), 8000); l = D.lights.new('k', 'AREA'); l.energy = 34; l.size = .5; l.color = (1, .9, .78); o = pone(D.objects.new('k', l)); o.location = (-2.3, -1.5, 1.9); o.rotation_euler = (o.location - Vector((0, 0, .3))).to_track_quat('Z', 'Y').to_euler()
-    cam = camara((.12, -2.5, .46), (.03, -.08, .31), 48, 2.44, 3.2); anota('falta', [(x, -.03, .505) for x in X])
+    cam = camara((.12, -2.5, .46), (.03, -.08, .31), 45, 2.44, 3.2); anota('falta', [(x, -.03, .505) for x in X])
     if modo == 'vuelo':
         for q in P[3:]:
             for c in q.children_recursive: c.hide_render = True
@@ -153,3 +154,6 @@ if toma_ == 'inicio':   # último cuadro de la entrada en grande, solo la parte 
 if toma_ == 'icono':   # la pelota sobre el césped, para el ícono
     lugar_noche(False); pelota((0, -7.02, .0445), 26000); l = D.lights.new('k', 'AREA'); l.energy = 10; l.size = .5; l.color = (1, .95, .86); o = pone(D.objects.new('k', l)); o.location = (-.45, -7.35, .6); o.rotation_euler = (o.location - Vector((0, -7.02, .04))).to_track_quat('Z', 'Y').to_euler()
     camara((.10, -7.30, .30), (.004, -7.02, .040), 88, .40, 8); revela(ancho, ancho, mu, .5); toma(f'{dire}/icono.png')
+if toma_ == 'pelotita':   # la pelota sola y sin fondo: pica sobre la hora elegida
+    limpia(); pelota((0, 0, 0), 9000); cielo(0, 0, 1, noche=[(.30, .36, .5), (.22, .26, .36), (.05, .06, .10)]); l = D.lights.new('k', 'AREA'); l.energy = 1.5; l.size = .3; l.color = (1, .96, .9); o = pone(D.objects.new('k', l)); o.location = (-.22, -.28, .34); o.rotation_euler = o.location.to_track_quat('Z', 'Y').to_euler()
+    camara((0, -.5, .16), (0, 0, 0), 215, .5, 16); revela(ancho, ancho, mu, .2); r = bpy.context.scene.render; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; toma(f'{dire}/pelotita.png')

@@ -65,7 +65,7 @@ body.prop-si{--cab:calc(84px + var(--sat))}
 .horas button.pa{background:var(--humo);color:#5f6994;cursor:default}
 .horas button:focus-visible{outline-offset:-5px;z-index:2}
 .horas .rel{background:var(--humo)}
-#pel{position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:var(--noche);z-index:3;pointer-events:none}
+#pel{position:absolute;left:0;top:0;width:18px;height:18px;background:url(../img/pelotita.webp) center/contain no-repeat;z-index:3;pointer-events:none}@media (max-width:350px){#pel{width:13px;height:13px}}
 .pie{position:sticky;bottom:calc(var(--barra) + 10px);z-index:3}
 .pie .bt{box-shadow:0 8px 24px #0a124047}
 .vacio{padding:18px;border:2px dashed currentColor;border-radius:12px;font-weight:550}

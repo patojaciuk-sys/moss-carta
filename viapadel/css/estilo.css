@@ -20,7 +20,7 @@ h1,h2,h3,.tw{font-family:"Tilt Warp",TiltR,sans-serif;font-weight:400;line-heigh
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ---------- botones: se hunden hacia donde apoyás el dedo ---------- */
-.bt{--f:var(--pelota);--t:var(--noche);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:9px 20px;border-radius:12px;background:var(--f);color:var(--t);font:400 20px/1.12 "Tilt Warp",TiltR,sans-serif;text-align:center;text-decoration:none;transition:transform .2s var(--out),background-color .16s ease,opacity .16s ease}
+.bt{text-wrap:balance;--f:var(--pelota);--t:var(--noche);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:9px 20px;border-radius:12px;background:var(--f);color:var(--t);font:400 20px/1.12 "Tilt Warp",TiltR,sans-serif;text-align:center;text-decoration:none;transition:transform .2s var(--out),background-color .16s ease,opacity .16s ease}
 .bt small{display:block;font:500 14px/1.25 Archivo,ArchivoR,sans-serif;margin-top:3px;letter-spacing:0}
 .bt.n{--f:var(--noche);--t:#fff}.bt.az{--f:var(--azul);--t:#fff}
 .bt.li{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit;font-size:17px;min-height:52px}

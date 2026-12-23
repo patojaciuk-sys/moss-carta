@@ -92,7 +92,7 @@ Propuesta para mostrarle al club (Hermano Fernando 162). La web en `viapadel/`, 
 **Probar** (desde `taller/viapadel/`): `node srv.mjs` levanta la web en `localhost:8791`, `./probar.sh` corre todo y termina en `TODO BIEN` (un minuto y medio), `node cap.cjs w_caps 390 745 1 "inicio=#inicio" "agenda=panel.html"` saca capturas.
 
 **Filmar** (desde `taller/viapadel/filmar/`): hace falta Python con `pip install bpy numpy pillow`.
-- `python filmar.py <toma> <carpeta> <ancho> <muestras> [cuadros] [foto|vuelo|llega]`. Tomas: `entrada`, `inicio`, `dia`, `falta`, `torneos`, `cuenta`, `birra`, `gaseosa`, `picada`, `icono`.
+- `python filmar.py <toma> <carpeta> <ancho> <muestras> [cuadros] [foto|vuelo|llega]`. Tomas: `entrada`, `inicio`, `dia`, `falta`, `torneos`, `cuenta`, `birra`, `gaseosa`, `picada`, `icono`, `pelotita`.
 - Las fotos van a `fotos/`, los videos a `vuelos/` y `entrada/`; `python armar.py <carpeta> ../../../viapadel/img` los pasa a la web. `python prueba.py` saca un objeto suelto para mirarlo rápido.
 - `puntos.json` dice dónde cae cada paleta y el nombre en la foto: si cambia la cámara, copiar esos números a `js/escena.js`.
 

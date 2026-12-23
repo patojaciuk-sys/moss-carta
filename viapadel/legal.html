@@ -10,12 +10,14 @@
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/tilt-warp.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilo.css?v=1">
 <style>
-html{background:#fff}
+/* página de lectura: si la letra tarda, se queda la del celular y el texto no salta */
+@font-face{font-family:ArchivoL;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-display:optional}
+html{background:#fff}body{font-family:ArchivoL,ArchivoR,Arial,sans-serif}
 .prop{background:var(--pelota);font-size:13px;font-weight:650;text-align:center;padding:calc(4px + var(--sat)) 12px 4px}
 header{background:var(--noche);color:#fff;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;--foco:var(--pelota)}
 header a{min-height:46px;padding:0 12px;display:flex;align-items:center;gap:8px;font-weight:600;text-decoration:none;border-radius:10px}
 main{max-width:660px;margin:0 auto;padding:26px 20px calc(48px + var(--sab));font-size:17px;line-height:1.5}
-h1{font-size:32px}h2{font-size:22px;margin:32px 0 8px}p+p,ul{margin-top:10px}ul{padding-left:20px}li{margin-top:7px}li::marker{color:var(--azul)}main a{font-weight:600;text-underline-offset:.2em}
+h1{font-size:32px}h2{font-size:22px;margin:32px 0 8px}p+p,ul{margin-top:10px}ul{padding-left:20px}li{margin-top:7px}ul+p{margin-top:16px}main a[href*="wa.me"]{white-space:nowrap}li::marker{color:var(--azul)}main a{font-weight:600;text-underline-offset:.2em}
 .dos{margin-top:14px}.fal{background:var(--humo);border-radius:12px;padding:14px 16px;margin-top:12px}
 @media (max-width:420px){.dos{grid-template-columns:1fr}}
 </style>

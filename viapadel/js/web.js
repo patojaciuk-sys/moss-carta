@@ -15,7 +15,7 @@ const primerLibre = (s, n = 3) => { const o = []; for (let i = 0; i < 14 && o.le
 const V = {
   inicio(s) {
     const h = L.libres(L.hoy(), s).length, p = primerLibre(s), f = L.partidos(s)[0], k = p[0]?.k, n = k ? L.libres(k, s).length : 0;
-    const t = !k ? "Pronto abrimos más turnos" : h ? (h === 1 ? "Hoy queda un turno" : `Hoy quedan ${h} turnos`) : k === L.mas(L.hoy(), 1) ? (n === 1 ? "Mañana queda un turno" : `Mañana hay ${n} turnos libres`) : `${nombreDia(k)} hay lugar`;
+    const t = !k ? "Pronto abrimos más turnos" : h ? (h === 1 ? "Hoy queda un turno" : `Hoy quedan ${h}\u00a0turnos`) : k === L.mas(L.hoy(), 1) ? (n === 1 ? "Mañana queda un turno" : `Mañana hay ${n}\u00a0turnos libres`) : `${nombreDia(k)} hay lugar`;
     return `<h1 class="gira">${t}</h1>
       <div class="tres">${p.map(x => `<button data-k="${x.k}" data-m="${x.m}"><b class="num">${hora(x.m)}</b>${p.every(q => q.k === k) ? L.luzDe(x.k, x.m) : nombreDia(x.k, 1)}</button>`).join("")}</div>
       <button class="bt" data-ir="reservar">Reservar la cancha</button>
@@ -101,8 +101,8 @@ function resumen(s = D.leer()) {
 /* la pelotita pica de una hora a la otra */
 function rueda(desde) {
   const p = $("#pel"), b = $(".horas [aria-checked=true]"); if (!p) return; if (!b) { p.hidden = true; return; }
-  const c = q => [q.offsetLeft + q.offsetWidth - 21, q.offsetTop + 6], [x, y] = c(b); p.hidden = false; p.style.transform = `translate(${x}px,${y}px)`; if (!desde || quieto) return;
-  const [a, z] = c(desde), alto = Math.min(z, y) - 26 - Math.abs(a - x) * .08, f = []; for (let i = 0; i <= 14; i++) { const t = i / 14, u = 1 - t; f.push({ transform: `translate(${a + (x - a) * t}px,${u * u * z + 2 * u * t * (2 * alto - (z + y) / 2) + t * t * y}px)` }); }
+  p.hidden = false; const w = p.offsetWidth + 3, c = q => [q.offsetLeft + q.offsetWidth - w, q.offsetTop + 3], [x, y] = c(b); p.style.transform = `translate(${x}px,${y}px)`; if (!desde || quieto) return;
+  const [a, z] = c(desde), alto = Math.min(z, y) - 26 - Math.abs(a - x) * .08, f = []; for (let i = 0; i <= 14; i++) { const t = i / 14, u = 1 - t; f.push({ transform: `translate(${a + (x - a) * t}px,${u * u * z + 2 * u * t * (2 * alto - (z + y) / 2) + t * t * y}px) rotate(${Math.sign(x - a || 1) * 400 * t - Math.sign(x - a || 1) * 400}deg)` }); }
   p.getAnimations().forEach(k => k.cancel()); p.animate(f, { duration: 340, easing: "linear" });
 }
 /* las tarjetas giran en 3D según qué tan lejos están del centro */
