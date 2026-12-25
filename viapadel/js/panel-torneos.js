@@ -1,8 +1,8 @@
 /* Torneos en el panel: crearlos, aceptar parejas, sortear, poner horarios y cargar resultados. */
-import * as L from "./logica.js?v=3";
-import * as D from "./datos.js?v=3";
-import * as T from "./torneos.js?v=3";
-import { $, $$, ico, hoja, abre, cierra, aviso, cabeza, formu, sg } from "./comun.js?v=3";
+import * as L from "./logica.js?v=4";
+import * as D from "./datos.js?v=4";
+import * as T from "./torneos.js?v=4";
+import { $, $$, ico, hoja, abre, cierra, aviso, cabeza, formu, sg } from "./comun.js?v=4";
 const { esc, pesos, hora, hoy, mas, diaLargo, CLUB } = L; let X = {}, sub = "";
 export const arma = x => { X = x; };
 const tor = (s, id) => s.torneos.find(t => t.id === id), num = v => +String(v).replace(/[^\d]/g, "") || 0;

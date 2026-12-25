@@ -1,0 +1,2 @@
+// saca viapadel/img/compartir.jpg (con la web levantada: node ../srv.mjs)
+const { chromium } = require('playwright'), path = require('path'); (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto((process.env.URL || 'http://localhost:8791/') + '_t/fotos/compartir.html'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400); await p.screenshot({ path: path.join(__dirname, '../../../viapadel/img/compartir.jpg'), type: 'jpeg', quality: 84 }); await b.close(); })();

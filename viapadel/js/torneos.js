@@ -1,5 +1,5 @@
 /* Torneos de pádel: zonas, llave, resultados por sets y tablas. Lo usan la web y el panel. */
-import { D3, fecha, hora, esc } from "./logica.js?v=3";
+import { D3, fecha, hora, esc } from "./logica.js?v=4";
 export const FORMAS = { zonas: "Zonas y llave", liga: "Todos contra todos", llave: "Eliminación directa" };
 export const ESTADOS = { inscripcion: "Inscripción abierta", juego: "En juego", fin: "Terminado" };
 export const parejas = (s, id) => s.inscriptos.filter(i => i.torneo === id && i.est === "si");

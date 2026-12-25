@@ -1,9 +1,9 @@
 /* Panel del dueño: agenda, pedidos, clientes, torneos, caja y ajustes. */
-import * as L from "./logica.js?v=3";
-import * as D from "./datos.js?v=3";
-import * as T from "./torneos.js?v=3";
-import * as TP from "./panel-torneos.js?v=3";
-import { $, $$, ico, hoja, abre, cierra, aviso, cabeza, formu, sg, hunde, quieto } from "./comun.js?v=3";
+import * as L from "./logica.js?v=4";
+import * as D from "./datos.js?v=4";
+import * as T from "./torneos.js?v=4";
+import * as TP from "./panel-torneos.js?v=4";
+import { $, $$, ico, hoja, abre, cierra, aviso, cabeza, formu, sg, hunde, quieto } from "./comun.js?v=4";
 const { hora, pesos, esc, nombreDia, diaLargo, enFrase, hoy, mas, CLUB, cobrado } = L, cont = $("#cont");
 const SECC = { agenda: "Agenda", pedidos: "Pedidos", clientes: "Clientes", torneos: "Torneos", caja: "Caja", ajustes: "Ajustes" };
 let sec = "", idt = "", dia = hoy(), rango = "hoy", vistos = 0, todo = false, filtro = "todos", busca = "", cuantos = 40, sucio = false;

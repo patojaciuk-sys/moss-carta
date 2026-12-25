@@ -1,23 +1,30 @@
-/* La web del cliente: arriba la cancha filmada, abajo una hoja blanca. Cada sección ordena lo suyo a su manera. */
+/* La web del cliente: arriba la foto, abajo una hoja blanca. Cada sección ordena lo suyo a su manera. */
 html{background:#0b0f16}
-#escena,#vuelo,#foto{position:fixed;left:0;top:var(--cab);width:100%;height:30dvh;display:block;z-index:0}
-#escena{touch-action:pan-y;cursor:grab}#escena:active{cursor:grabbing}#vuelo{object-fit:cover;box-shadow:0 -160px 0 #010f29;transform-origin:0 0;opacity:0;pointer-events:none}#vuelo.on{opacity:1;transition:opacity .05s linear}
-#foto{object-fit:cover;object-position:50% 40%}#foto[hidden]{display:none}
+#escena,#foto{position:fixed;left:0;top:var(--cab);width:100%;height:30dvh;display:block;z-index:0}
+#escena{touch-action:pan-y;cursor:grab}#escena:active{cursor:grabbing}
+#foto{object-fit:cover;object-position:50% 50%}#foto[hidden]{display:none}
 
 /* alto de la foto según lo que haya para hacer abajo */
-.piso{--alto:30dvh;position:relative;z-index:1;min-height:100dvh;padding:calc(var(--cab) + var(--alto)) 0 0;display:flex;flex-direction:column;pointer-events:none}
-.piso:has([data-s=inicio]){--alto:clamp(210px,100dvh - 392px,54dvh);padding-top:var(--alto)}
+.piso{--alto:30dvh;--tope:calc(var(--cab) + var(--alto));position:relative;z-index:1;min-height:100dvh;padding:var(--tope) 0 0;display:flex;flex-direction:column;pointer-events:none}
+.piso:has([data-s=inicio]){--alto:clamp(210px,100dvh - 432px,54dvh);--tope:var(--alto)}
 .piso:has([data-s=reservar]){--alto:clamp(96px,100dvh - 540px,34dvh)}
 .piso:has([data-s=falta]),.piso:has([data-s=torneos]){--alto:clamp(130px,29dvh,320px)}
 .piso:has([data-s=bar]){--alto:clamp(130px,32dvh,340px)}
-.piso:has([data-s=cuenta]){--alto:clamp(150px,34dvh,360px)}
+.piso:has([data-s=cuenta]){--alto:clamp(110px,100dvh - 560px,34dvh)}
 #panel{pointer-events:auto;position:relative;flex:1;background:#fff;padding:20px var(--m) calc(var(--barra) + 24px);transform-origin:50% 0;transition:transform .62s var(--cajon)}
 #cont{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 h1{font-size:28px}
 #cont.entra{animation:entra .32s var(--out)}
 @keyframes entra{from{opacity:0;transform:translateY(12px)}}
 
-/* en el inicio la foto llega hasta arriba y el nombre del club es el cartel de la foto */
+/* el nombre del club va sobre la foto, apoyado en la hoja, y sube con ella */
+.nombre{position:absolute;left:var(--m);top:calc(var(--tope) - 12px);translate:0 -100%;color:#fff;font:400 clamp(36px,12.4vw,52px)/.9 "Tilt Warp",TiltR,sans-serif;pointer-events:none}
+.nombre small{display:block;font-size:.6em;line-height:1.1}
+.nombre::before{content:"";position:absolute;z-index:-1;left:calc(var(--m)*-1);width:100vw;bottom:-12px;height:170px;background:linear-gradient(#0b0f1600,#0b0f16a6)}
+.mues{position:absolute;right:10px;top:var(--tope);translate:0 -100%;display:grid;place-items:end;min-height:48px;padding:0 0 9px 12px;pointer-events:auto;text-decoration:none}
+.mues span{padding:3px 8px;border-radius:5px;background:#12171f;color:#fff;font-size:12.5px;line-height:1.35}
+
+/* en el inicio la foto llega hasta arriba y lo de arriba va encima */
 .cab .logo{padding:0 12px;font:400 19px/1 "Tilt Warp",TiltR,sans-serif}
 @media (max-width:899px){#marca{display:none}}@media (min-width:900px){.cab .dir{display:none}}
 body.libre .cab{background:linear-gradient(#0b0f16b3,#0b0f1600);border-color:transparent;color:#fff;--foco:#fff}body.libre .cab :is(button,a){background:#0b0f16b3;color:#fff;box-shadow:inset 0 0 0 1px #ffffff80}
@@ -26,10 +33,16 @@ body.libre .cab{background:linear-gradient(#0b0f16b3,#0b0f1600);border-color:tra
 /* ---------- inicio ---------- */
 .prox{border-top:1px solid var(--linea)}
 .prox button{display:grid;grid-template-columns:70px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left;border-bottom:1px solid var(--linea);transition:background-color .16s ease}
-.prox .h{font-size:23px}.info .ico{width:23px;height:23px;stroke-width:2.1;color:var(--azul)}
+.prox .h{font-size:23px}.prox .g{line-height:1.22}.prox small{display:block;font-size:14px}.prox button{min-height:56px}.info .ico{width:23px;height:23px;stroke-width:2.1;color:var(--azul)}
 .info{border-top:1px solid var(--linea);margin-top:6px}
 .info>*{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 0;border-bottom:1px solid var(--linea);text-align:left;text-decoration:none;line-height:1.3;transition:background-color .16s ease}
 .info span:first-child{color:var(--gris);font-size:15px}.info span:nth-child(2){font-weight:500}
+@media (max-width:599px) and (max-height:610px){.prox button:nth-child(3){display:none}}   /* celular bajito: que entre el botón de reservar */
+/* lo que sigue más abajo en el inicio: una foto y lo próximo que hay */
+.ban{display:grid;gap:12px;margin-top:18px}.ban>img{display:block;width:calc(100% + var(--m)*2);max-width:none;height:auto;aspect-ratio:3/2;object-fit:cover;margin:0 calc(var(--m)*-1) 4px;background:#0b0f16}
+.ban h2{font-size:24px}
+.ban.lado{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 18px}.ban.lado>img{grid-column:2;grid-row:1;width:calc(100% + var(--m));margin:0 calc(var(--m)*-1) 0 0;aspect-ratio:4/5}.ban.lado>div{grid-column:1;grid-row:1;align-self:center;display:grid;gap:8px}.ban.lado>.bt{grid-column:1/-1}
+.fe{color:var(--gris)}.fe b{display:block;font-size:64px;line-height:.9;letter-spacing:-.03em;color:var(--tinta)}
 .lk{display:flex;flex-wrap:wrap;gap:10px}.lk>*{flex:1 1 auto}
 @media (hover:hover) and (pointer:fine){.prox button:hover,.info>*:hover{background:var(--humo)}.horas [data-hora]:not([aria-checked=true]):hover{background:#d3e0fb}}
 
@@ -61,7 +74,7 @@ body.libre .cab{background:linear-gradient(#0b0f16b3,#0b0f1600);border-color:tra
 .filas{border-top:1px solid var(--linea)}
 .par{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--linea)}
 .par .cu{line-height:1.2;font-size:14px;color:var(--gris)}.par .cu b{display:block;font-size:24px;line-height:1.15;color:var(--tinta)}
-.par h2{font-size:17px;letter-spacing:-.005em}.par p{font-size:15px;line-height:1.35;color:var(--gris);margin-top:2px;overflow-wrap:anywhere}
+.par :is(h2,h3){font-size:17px;letter-spacing:-.005em}.par p{font-size:15px;line-height:1.35;color:var(--gris);margin-top:2px;overflow-wrap:anywhere}
 .tor{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 10px;padding:18px 0;border-bottom:1px solid var(--linea)}
 .tor .cu{line-height:1.2;font-size:15px;color:var(--gris)}.tor .cu b{display:block;font-size:44px;line-height:.95;color:var(--tinta);letter-spacing:-.03em;margin-bottom:3px}
 .tor h2{font-size:20px}.tor p{margin-top:4px;color:var(--gris)}.tor p b{color:var(--tinta)}.tor .bt{margin-top:14px}
@@ -79,28 +92,39 @@ body.libre .cab{background:linear-gradient(#0b0f16b3,#0b0f1600);border-color:tra
 .acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.acc .bt{min-height:48px;font-size:16px;padding:8px}
 .ok{display:grid;gap:12px}
 
-/* ---------- entrada ---------- */
-#entrada{position:fixed;inset:0;z-index:40;background:#02030c;cursor:pointer;transition:opacity .3s ease}
-#entrada.sube{z-index:0;pointer-events:none}#entrada.fuera{opacity:0}
-/* siempre a todo el ancho, igual que la foto que queda después; abajo se funde con el fondo */
-#pelicula{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:720/1476;-webkit-mask-image:linear-gradient(#000 88%,#0000);mask-image:linear-gradient(#000 88%,#0000)}
-#entrada button{position:absolute;left:50%;bottom:calc(26px + var(--sab));transform:translateX(-50%);color:#fff;font-weight:600;font-size:16px;min-height:50px;padding:0 26px;border-radius:8px;background:#0b0f1699;box-shadow:inset 0 0 0 1.5px #fffc;transition:opacity .2s ease}#entrada.sube button{opacity:0}
-#carga{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:2px solid #ffffff2e;border-top-color:#fff;animation:gira3 .7s linear infinite}
-.lista #carga{display:none}@keyframes gira3{to{transform:rotate(1turn)}}
+/* ---------- entrada: se prenden las luces de la cancha y sube la hoja ---------- */
+#entrada{position:fixed;inset:0;z-index:40;cursor:pointer}#entrada.fuera{pointer-events:none}
+#entrada button{position:absolute;left:50%;bottom:calc(26px + var(--sab));transform:translateX(-50%);color:#fff;font-weight:600;font-size:16px;min-height:50px;padding:0 26px;border-radius:8px;background:#0b0f1699;box-shadow:inset 0 0 0 1.5px #fffc;transition:opacity .2s ease}#entrada.fuera button{opacity:0}
+/* en el celular la foto arranca en el medio de la pantalla, con los bordes perdidos en lo oscuro, y sube con la hoja */
+@property --filo{syntax:"<color>";inherits:true;initial-value:#000}
+@media (max-width:899px) and (min-height:521px){
+  #escena,.nombre{transition:transform .62s var(--cajon),--filo .5s ease}
+  body:has(#entrada:not([hidden])) #escena{-webkit-mask-image:linear-gradient(var(--filo),#000 16%,#000 78%,var(--filo));mask-image:linear-gradient(var(--filo),#000 16%,#000 78%,var(--filo))}
+  body.entrando #escena{--filo:#0000}body.entrando :is(#escena,.nombre){transform:translateY(21dvh)}
+}
+body.entrando .nombre{opacity:.14}body.entrando .nombre.luz{animation:luces 1.2s linear both}
+@keyframes luces{0%,13%{opacity:.14}16%{opacity:.75}21%{opacity:.2}32%{opacity:.22}34%{opacity:.9}39%{opacity:.34}50%{opacity:.4}53%,100%{opacity:1}}
 body.entrando{overflow:hidden}
+body.entrando .mues{opacity:0}.mues{transition:opacity .3s ease}
 body.entrando .prop,body.entrando .cab{transform:translateY(-110%)}
-body.entrando .barra{transform:translateY(110%)}
+body.entrando .barra{transform:translateY(calc(110% + 46px))}
 body.entrando #panel{transform:perspective(900px) translateY(105%) rotateX(-24deg)}
+
+/* ---------- la indicación de que abajo sigue: arriba de la barra, solo hasta que se baja ---------- */
+.barra .sigue{position:absolute;left:0;right:0;bottom:100%;width:100%;height:48px;padding:8px 10px 0;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:600;font-size:clamp(14px,3.9vw,15.5px);color:var(--azul);background:linear-gradient(#fff0,#ffffffe8 34%,#fff 60%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
+.barra .sigue.si{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease}
+.barra .sigue .ico{width:21px;height:21px;stroke-width:2.3;rotate:90deg}
+@media (prefers-reduced-motion:no-preference){.sigue.si .ico{animation:baja 1.5s ease-in-out infinite}@keyframes baja{0%,100%{translate:0 -3px}50%{translate:0 4px}}}
 .prop,.cab,.barra{transition:transform .5s var(--cajon),background-color .2s ease}
 
-/* ---------- compu: cancha a la izquierda, hoja a la derecha ---------- */
-@media (min-width:900px){
-  .piso,.piso:has([data-s]){padding-top:var(--cab);width:460px;margin-left:auto}
-  #panel,#panel[data-s=reservar]{border-left:1px solid var(--linea);padding:28px 28px calc(var(--barra) + 24px)}
-  .barra{left:auto;width:460px;border-left:1px solid var(--linea)}#pelicula{width:calc(100% - 460px)}#escena,#vuelo,#foto{width:calc(100% - 460px);height:calc(100% - var(--cab))}
+/* ---------- compu y celular acostado: foto a la izquierda, hoja a la derecha ---------- */
+:root{--pan:460px}@media (max-width:899px){:root{--pan:56vw}}
+@media (min-width:900px),(min-width:600px) and (max-height:520px){
+  .piso,.piso:has([data-s]){padding-top:var(--cab);width:var(--pan);margin-left:auto}
+  #panel,#panel[data-s=reservar]{--m:28px;border-left:1px solid var(--linea);padding:28px var(--m) calc(var(--barra) + 24px)}
+  .barra{left:auto;width:var(--pan);border-left:1px solid var(--linea)}#escena,#foto{width:calc(100% - var(--pan));height:calc(100% - var(--cab))}
+  .nombre{position:fixed;left:clamp(18px,2.6vw,40px);top:auto;bottom:clamp(16px,2.6vw,36px);translate:none;font-size:clamp(34px,6.4vw,92px)}.nombre::before{width:calc(100vw - var(--pan));left:calc(clamp(18px,2.6vw,40px)*-1);bottom:calc(clamp(16px,2.6vw,36px)*-1);height:300px}
+  .mues{position:fixed;right:calc(var(--pan) + 10px);top:auto;bottom:0;translate:none}
   .cab .logo{font-size:22px}.cab{padding-left:14px;padding-right:14px}
-  .dias{margin:0 -28px;padding:0 20px}
 }
-/* celular acostado */
-@media (max-height:520px) and (max-width:899px){.piso,.piso:has([data-s]){--alto:150px}}
-@media (prefers-reduced-motion:reduce){#carga{animation:none!important}}
+@media (min-width:600px) and (max-height:520px) and (max-width:899px){#panel,#panel[data-s=reservar]{--m:18px;padding-top:18px}}

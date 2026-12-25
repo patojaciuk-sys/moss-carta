@@ -1,0 +1,12 @@
+{
+ "inicio": {"original": "praca.jpg", "recorte": [0.1, 0.24, 1, 0.95], "ancho": 1600, "calidad": 80},
+ "dia-sol": {"original": "tucan.jpg", "ancho": 1000, "calidad": 54},
+ "dia-tarde": {"original": "partido.jpg", "ancho": 1100, "calidad": 72},
+ "dia-noche": {"original": "azul.jpg", "recorte": [0, 0.14, 1, 1], "ancho": 1100, "calidad": 78},
+ "falta": {"original": "raquetas.jpg", "calidad": 78},
+ "torneos": {"original": "court12.jpg", "contraste": 1.14, "calidad": 78},
+ "cuenta": {"original": "esplanada.jpg", "recorte": [0, 0.12, 1, 1], "calidad": 80},
+ "birra": {"original": "001a87e0f33e2914.jpg", "recorte": [0.058, 0, 0.936, 0.86]},
+ "gaseosa": {"original": "53cedbad888a7f6a.jpg", "recorte": [0.15, 0, 1, 1]},
+ "picada": {"original": "01e137dcfd6a0e0e.jpg"}
+}

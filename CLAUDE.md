@@ -41,7 +41,7 @@ Usar siempre la skill `webs-pro`, que ordena a las demás (diseño, animación, 
 | `cacho-reloj/` | Reloj que manda los recordatorios cada 10 minutos | Worker `cacho-reloj` |
 | `taller/cacho/` | Piezas para editar y pruebas de Cacho Barber | no se publica aparte |
 | `viapadel/` | **Via Padel + Bar**, propuesta con reservas, falta uno, torneos, bar y panel | `viapadel` |
-| `taller/viapadel/` | Escenas filmadas, capturas y pruebas de Via Padel | no se publica aparte |
+| `taller/viapadel/` | Fotos, capturas y pruebas de Via Padel | no se publica aparte |
 
 Cada push a `main` publica todos los proyectos; tarda entre 60 y 100 segundos. Estado: `gh api repos/patojaciuk-sys/moss-carta/commits/<sha>/check-runs`.
 
@@ -84,27 +84,27 @@ https://cachobarber.pages.dev y el panel en `/agenda`. Blanco, negro y dorado co
 - Ideas ofrecidas y sin hacer: seña con Mercado Pago, ficha de cada cliente, botón "Estoy atrasado", música original para la web.
 
 ## Via Padel + Bar
-Propuesta para mostrarle al club (Hermano Fernando 162). https://viapadel.pages.dev y el panel en `/panel`. La web en `viapadel/`, el panel en `viapadel/panel.html`. Fondo blanco y tinta casi negra; el azul de la cancha es solo para lo que se toca y el amarillo solo para la pelota que marca la hora. Una sola letra, Archivo, con los números más angostos (clase `h`); Tilt Warp queda para el nombre del club y el nombre en la paleta.
+Propuesta para mostrarle al club (Hermano Fernando 162). https://viapadel.pages.dev y el panel en `/panel`. La web en `viapadel/`, el panel en `viapadel/panel.html`. Fondo blanco y tinta casi negra; el azul de la cancha es solo para lo que se toca y el amarillo solo para la pelota que marca la hora. Una sola letra, Archivo, con los números más angostos (clase `h`); Tilt Warp queda para el nombre del club.
 
 **Que se vea profesional.** Mati sintió que la primera versión delataba a una IA: un color fuerte distinto por sección, todo en cajas con borde, la misma receta en cada pantalla y un objeto suelto en el medio de cada foto. No volver a eso: renglones con líneas finas en vez de tarjetas, cada sección ordenada según lo suyo, y fotos con una situación, no con un objeto solo y centrado.
 
-**Todo tiene que verse real.** Mati lo pidió: nada de 3D con pinta de dibujo. Las escenas se filman con Blender (`taller/viapadel/filmar/`) y la web muestra esas fotos y videos. Cuando lleguen fotos reales del club, van en lugar de estas.
+**Todo con fotos reales.** Mati lo pidió: nada hecho por computadora. En diciembre de 2026 se cambiaron las escenas de Blender por fotos de verdad, libres y con su autor en `legal.html#fotos`. No son del club: cada una lleva el cartelito "Foto de muestra". Cuando el club pase las suyas, van en su lugar con el mismo nombre de archivo.
 
+- **Fotos** (`viapadel/fotos/`): `inicio`, `dia-sol`, `dia-tarde`, `dia-noche` (reservar, según el sol de la hora elegida), `falta`, `torneos`, `cuenta`, `birra`, `gaseosa` y `picada`. Cada una va con su `-hondo.webp`, un mapa en grises de qué está cerca y qué lejos, para que la cámara se mueva de verdad al arrastrar el dedo. Se arman con `python taller/viapadel/fotos/armar.py <originales> <modelos>`; recortes y pesos en `fotos.json`, y el punto que siempre se tiene que ver en `TOMA` de `js/escena.js`.
+- **Entrada:** se prenden las luces de la cancha y sube la hoja, dos segundos, con Saltear. Una vez por visita.
+- **Indicación de deslizar** (`#sigue`, arriba de la barra): dice qué hay más abajo en cada sección. Solo aparece si de verdad queda algo tapado, y se va al bajar.
+- En la compu y con el celular acostado, la foto va a la izquierda y la hoja a la derecha.
 - **Botones** (en `css/estilo.css`): azul lleno para lo principal y para lo elegido, borde azul o celeste para lo demás, rojo para borrar, de 48 o más. En la agenda los turnos van en tonos claros, así el azul lleno es siempre un botón.
 - **Panel** (`panel.html`): Agenda, Pedidos, Clientes, Torneos, Caja y Ajustes. Está ordenado como el de El Nuevo Andén, que es el que Mati quiere de modelo, con los colores y la letra de Via Padel.
 - Las reservas de la web entran sin confirmar y el dueño las acepta en Pedidos (se apaga en Ajustes). Las parejas que se anotan a un torneo también.
-- Se edita directo, no se genera nada: `js/logica.js` (reglas, precios de ejemplo y carta), `js/datos.js` (dónde se guarda), `js/comun.js` (hojas y formularios), `js/torneos.js` (zonas, llave, tablas y marcador, para la web y el panel), `js/web.js`, `js/panel.js`, `js/panel-torneos.js` y `js/escena.js` (fotos con profundidad, vuelos y luz según la hora).
+- Se edita directo, no se genera nada: `js/logica.js` (reglas, precios de ejemplo y carta), `js/datos.js` (dónde se guarda), `js/comun.js` (hojas y formularios), `js/torneos.js` (zonas, llave, tablas y marcador, para la web y el panel), `js/web.js`, `js/panel.js`, `js/panel-torneos.js` y `js/escena.js` (fotos con profundidad y luces de la cancha).
 - Los datos de la muestra quedan en el celular de cada uno. La web y el panel los comparten solo en el mismo celular. Para la versión real falta el servidor: cambiar `js/datos.js` y sumar `functions/` y D1 como en `cacho/`.
 - Al cambiar un archivo de `js/` o `css/`, subirle el `?v=` en todos los lugares donde se lo llama.
 - Horas, precios, carta, torneos y jugadores son inventados. `OFICIAL = true` en `js/logica.js` saca la tira.
 
 **Probar** (desde `taller/viapadel/`): `node srv.mjs` levanta la web en `localhost:8791`, `./probar.sh` corre todo y termina en `TODO BIEN` (un minuto y medio; `node pruebas/torneos.cjs` corre una sola), `node cap.cjs w_caps 390 745 1 "inicio=#inicio" "agenda=panel.html"` saca capturas, `node video.cjs salida.mp4` graba un recorrido por la web para mostrar.
 
-**Filmar** (desde `taller/viapadel/filmar/`): hace falta Python con `pip install bpy numpy pillow`.
-- `python filmar.py <toma> <carpeta> <ancho> <muestras> [cuadros] [foto|vuelo]`. Tomas: `entrada`, `inicio`, `dia`, `falta`, `torneos`, `cuenta`, `birra`, `gaseosa`, `picada`, `icono`, `pelotita`.
-- Las fotos van a `fotos/`, los videos a `vuelos/` y `entrada/`; `python armar.py <carpeta> ../../../viapadel/img` los pasa a la web. `python prueba.py` saca un objeto suelto para mirarlo rápido.
-- `puntos.json` dice dónde cae el nombre en la foto de la paleta: si cambia la cámara, copiar esos números a `BANDA` en `js/escena.js`.
-- La cancha de día se filma desde adentro, a la altura de los ojos, con cielo. Las fotos del bar son la misma mesa mirada desde tres lugares.
+**Fotos** (desde `taller/viapadel/fotos/`): `armar.py` necesita `pip install onnxruntime pillow numpy` y el modelo Depth Anything V2 small en `depth_anything_v2_vits_dynamic.onnx`. `node compartir.cjs` saca la imagen que se ve al compartir el link. Lo de `taller/viapadel/filmar/` (Blender) ya no se usa.
 
 **Lo que falta para mostrarla y entregarla**
 - Si se le pone un dominio propio, cambiar `og:url` y `og:image` en `index.html`: van con la dirección completa, si no WhatsApp no muestra la foto al compartir el link.
