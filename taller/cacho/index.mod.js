@@ -129,7 +129,8 @@ const DS = () => [1, 2, 3, 4, 5, 6, 0].filter(d => C.horario(d).on);
 const losDias = d => C.DIAS[d] + (d % 6 ? "" : "s");
 function pintarFijo() {
   $("#gana").innerHTML = [`Pagás ${C.pesos(C.precio("fijo"))} en vez de ${C.pesos(C.precio("corte"))}`, "Todas las semanas, mismo día y hora", "Un corte gratis en el mes de tu cumpleaños"].map(t => `<li>${ico("ok")}${t}</li>`).join("");
-  if (st.dow == null) st.dow = C.fecha(C.hoy()).getDay();
+  // mientras nadie eligió un día, abre en el primero que tenga lugar, empezando por hoy
+  if (st.dow == null || st.solo) { const o = DS(), i = Math.max(0, o.indexOf(C.fecha(C.hoy()).getDay())), v = [...o.slice(i), ...o.slice(0, i)]; st.solo = true; st.dow = (S ? v.find(d => C.libresFijo(d).horas.length) : null) ?? v[0]; }
   if (!DS().includes(st.dow)) st.dow = DS()[0];
   $("#sem").style.gridTemplateColumns = `repeat(${DS().length},1fr)`;
   $("#sem").innerHTML = DS().map(d => `<button data-dow="${d}" aria-pressed="${d === st.dow}">${C.DIAS3[d]}</button>`).join("");
@@ -177,7 +178,7 @@ function pintarCuenta() {
   $("#cta").innerHTML = `<div class="cols"><div>
     ${of.length || px.length || Y.fijos.length || Y.espera.length ? `<div class="ops">${of.map(o => fila("/turno?o=" + o.id, `Se liberó ${C.nombreDia(o.k).toLowerCase()} ${C.hora(o.m)}`, "Tocá para quedártelo")).join("")}${px.map(p => fila("/turno?c=" + p.id, `${C.nombreDia(p.k)}, ${laHora(p)}`, deCorte(p) + conQuien(p) + (p.conf ? ". Confirmado" : ""))).join("")}${Y.fijos.map(f => `<button class="op" data-mifijo="${f.id}"><span>Todos los ${losDias(f.dow)}, ${C.hora(f.m)}<br><small>Turno fijo</small></span>${ico("der")}</button>`).join("")}${Y.espera.filter(e => e.estado === "espera").map(e => `<div class="op"><span>${C.nombreDia(e.k)}, ${fr[e.franja]}<br><small>En lista de espera</small></span></div>`).join("")}</div>` : `<p class="dato" style="margin-top:0">No tenés turnos pedidos.</p>`}
     ${px.length ? "" : `<a class="bt r lleno" style="margin-top:14px" href="#reservar">${ico("cal")}Reservar turno</a>`}
-    ${Y.antes.length ? `<h3 class="sec">Repetir un corte</h3><div class="ops">${Y.antes.filter((a, i, l) => l.findIndex(b => b.serv === a.serv && b.corte === a.corte) === i).slice(0, 3).map(a => `<button class="op" data-repetir="${a.id}"><span>${deCorte(a)}<br><small>${C.fecha(a.k).getDate()} de ${C.MESES[C.fecha(a.k).getMonth()]}</small></span><b style="text-decoration:underline">Repetir</b></button>`).join("")}</div>` : ""}
+    ${Y.antes.length ? `<h3 class="sec">Repetir un corte</h3><div class="ops">${Y.antes.filter((a, i, l) => l.findIndex(b => b.serv === a.serv && b.corte === a.corte) === i).slice(0, 3).map(a => `<button class="op" data-repetir="${a.id}"><span>${deCorte(a)}<br><small>${C.fecha(a.k).getDate()} de ${C.MESES[C.fecha(a.k).getMonth()]}</small></span><b class="lb">Repetir</b></button>`).join("")}</div>` : ""}
     ${Y.pedidos.length ? `<h3 class="sec">Apartado para vos</h3>${filasPedidos(Y.pedidos)}` : ""}${Y.curso ? `<h3 class="sec">Curso de barbería</h3><p>Estás anotado. Cacho te escribe por WhatsApp.</p>` : ""}</div>
     <div>${t ? sellos(Math.min(Y.sellos, t.cada), t) : ""}${av === "si" ? `<button class="bt b2 lleno" style="margin-top:14px" data-avisos>${ico("campana")}Avisarme acá</button><p class="chico" style="margin-top:8px">El día antes de tu turno y si se libera un lugar.</p>` : ""}
     <div class="dosln" style="margin-top:14px"><button class="ln" data-otro>Salir de mi cuenta</button><button class="ln" data-borrar>Borrar mis datos</button></div></div></div>`;
@@ -213,7 +214,7 @@ function enviar(f, fn) {
 /* un renglón por persona: qué se hace y cuánto sale. "Cambiar" abre los otros servicios ahí mismo */
 function renglon(id, quien, serv, extra) {
   const s = C.servicio(serv);
-  return `<div class="ops" data-reng="${id}"><button type="button" class="op"><span>${quien ? `<small>${quien}</small><br>` : ""}${s.n}${extra ? ` <small>${extra}</small>` : ""}</span><b class="num">${C.pesos(C.precio(s.id))}</b><span style="text-decoration:underline;font-size:15px">Cambiar</span></button>
+  return `<div class="ops" data-reng="${id}"><button type="button" class="op"><span>${quien ? `<small>${quien}</small><br>` : ""}${s.n}${extra ? ` <small>${extra}</small>` : ""}</span><b class="num">${C.pesos(C.precio(s.id))}</b><span class="lb">Cambiar</span></button>
     <div class="ops" role="radiogroup" aria-label="Servicio" hidden>${C.SERV.map(x => `<button type="button" class="op" role="radio" aria-checked="${x.id === serv}" data-hs="${x.id}"><span>${x.n}</span><b class="num">${C.pesos(C.precio(x.id))}</b></button>`).join("")}</div></div>`;
 }
 function hojaTurno(k, m) {
@@ -253,7 +254,7 @@ function listo(r) {
     ${pr.length ? `<div><h3 class="sec" style="margin:4px 0 8px">¿Te apartamos algo?</h3><div class="mini">${pr.map(p => `<button data-llevo="${p.id}">${fotoProd(p)}<b>${C.esc(p.nombre)}</b><span class="num">${C.pesos(p.precio)}</span></button>`).join("")}</div></div>` : ""}
     <div class="dosln">${d.getDay() && !r.con ? `<button class="ln" id="af">Dejarlo fijo todas las semanas</button>` : ""}<a class="ln" href="/turno?c=${r.id}">Cambiar o cancelar</a></div>`);
   $("#ag").onclick = () => calendario(r, s.n);
-  const af = $("#af"); if (af) af.onclick = () => { st.dow = d.getDay(); hoja.close(); location.hash = "#fijo"; pintar(); };
+  const af = $("#af"); if (af) af.onclick = () => { st.dow = d.getDay(); st.solo = false; hoja.close(); location.hash = "#fijo"; pintar(); };
   $$("[data-llevo]", hoja).forEach(b => b.onclick = () => conBoton(b, async () => { const y = yo(); try { await api("apartar", { prod: b.dataset.llevo, turno: r.id, nombre: y.nombre, tel: y.tel }); $("span:last-child", b).textContent = "Apartado"; b.classList.add("ya"); b.onclick = null; todo(); } catch (e) { avisar(e.message); } }));
 }
 function hojaEspera(k) {
@@ -286,7 +287,7 @@ function calendario(r, n, semanal) {
 function hojaCancelar(tipo) {
   const baja = tipo === "baja", mios = Y ? (baja ? Y.fijos : Y.prox.filter(vale).concat(Y.fijos)) : [];
   abrir(`${cab(baja ? "Baja de servicio" : "Cancelar turno")}
-    ${mios.length ? `<div class="ops">${mios.map(t => `<button class="op" data-anular="${t.id}"><span>${t.dow != null ? "Fijo, " + C.DIAS[t.dow] : C.nombreDia(t.k)}, ${laHora(t)}</span><b style="text-decoration:underline">${t.dow != null ? "Dar de baja" : "Cancelar"}</b></button>`).join("")}</div><p>¿No está acá? Ponelo con el código.</p>` : `<p>${baja ? "Das de baja tu turno fijo cuando quieras, sin costo." : "Cancelás cuando quieras, sin costo."} Poné el código que te dimos al reservar.</p>`}
+    ${mios.length ? `<div class="ops">${mios.map(t => `<button class="op" data-anular="${t.id}"><span>${t.dow != null ? "Fijo, " + C.DIAS[t.dow] : C.nombreDia(t.k)}, ${laHora(t)}</span><b class="lb">${t.dow != null ? "Dar de baja" : "Cancelar"}</b></button>`).join("")}</div><p>¿No está acá? Ponelo con el código.</p>` : `<p>${baja ? "Das de baja tu turno fijo cuando quieras, sin costo." : "Cancelás cuando quieras, sin costo."} Poné el código que te dimos al reservar.</p>`}
     <form class="ops" id="fc" novalidate style="gap:14px"><label class="cp">Código<input name="cod" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${baja ? "FJ-123456" : "CB-123456"}" maxlength="12"><span class="er" hidden></span></label><button class="bt lleno">${baja ? "Dar de baja" : "Cancelar turno"}</button></form>
     <a class="ln" style="justify-self:center" target="_blank" rel="noopener" href="${C.waLink(C.TEL, baja ? "Hola Cacho, quiero dar de baja mi turno fijo." : "Hola Cacho, quiero cancelar mi turno.")}">No tengo el código</a>`);
   $("#fc").onsubmit = e => { e.preventDefault(); const i = e.target.cod, b = $("button", e.target); conBoton(b, async () => { try { await anular(i.value.trim().toUpperCase()); } catch (x) { const s = i.nextElementSibling; s.textContent = x.message; s.hidden = false; i.setAttribute("aria-invalid", true); i.focus(); } }); };
@@ -328,7 +329,7 @@ document.addEventListener("click", async e => {
   else if ("borrar" in d) abrir(`${cab("Borrar mis datos")}<p>Se borran tu nombre, tu número y tus sellos. Si tenés turnos pedidos, se cancelan. No tiene vuelta.</p><button class="bt lleno" data-borraya>Borrar todo</button><button class="ln" style="justify-self:center" data-cerrar>Mejor no</button>`);
   else if ("borraya" in d) conBoton(b, async () => { try { await api("borrar-cuenta", {}); guardar("cacho_yo", null); guardar("cacho_cuenta", null); Y = null; hoja.close(); location.hash = "#inicio"; avisar("Listo, borramos tus datos"); cargar(); } catch (x) { avisar(x.message); } });
   else if ("sincorte" in d) { st.corte = null; pintarReservar(); }
-  else if (d.dow) { st.dow = +d.dow; pintarFijo(); $(`[data-dow="${d.dow}"]`).focus({ preventScroll: true }); }
+  else if (d.dow) { st.dow = +d.dow; st.solo = false; pintarFijo(); $(`[data-dow="${d.dow}"]`).focus({ preventScroll: true }); }
   else if (d.fm) hojaFijo(+d.fm);
   else if ("cerrar" in d) hoja.close();
   else if (d.cancelar) hojaCancelar(d.cancelar);
@@ -336,7 +337,7 @@ document.addEventListener("click", async e => {
 });
 $("#waCurso").href = C.waLink(C.TEL, "Hola Cacho! Quiero saber por el próximo curso de barbería uno a uno.");
 $("#waLocal").href = C.waLink(C.TEL, "Hola Cacho! Te escribo desde la web.");
-if (C.OFICIAL) { $("#tira").remove(); $('meta[name="robots"]').remove(); }
+if (C.OFICIAL) { $("#tira").remove(); document.documentElement.style.setProperty("--tira", "0px"); $('meta[name="robots"]').remove(); }
 const q0 = new URLSearchParams(location.search);
 ir(location.hash.slice(1), true);
 cargar(window.__web && window.__web.then(r => r.ok ? r.json() : Promise.reject(r))).then(() => { if (C.OFICIAL) datosGoogle(); }); cargarY();

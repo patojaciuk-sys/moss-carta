@@ -38,7 +38,10 @@ h1,h2,h3,.disp{font-family:Anybody,AnybodyR,sans-serif;font-style:italic;font-st
 .bt:active{transform:scale(.975)}
 .bt:disabled{cursor:default;color:#d6cdbd}.bt:disabled::before{background:#3a342a;box-shadow:none}
 .bt[aria-busy=true]{cursor:progress}
-.ln{font-weight:500;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:underline}
+/* acción secundaria: botón con borde. El tono medio se ve igual sobre lo oscuro y sobre las tarjetas claras */
+.ln,.lb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:6px 15px;border-radius:12px;background:#a3998321;box-shadow:inset 0 0 0 1.5px #9a8f78;font-weight:600;font-size:15.5px;line-height:1.2;text-align:center;text-decoration:none;transition:transform .16s var(--out)}
+.op .ln,.op .lb{flex:none;max-width:48%;font-size:15px}.op .lb{min-height:40px}.ln:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.ln:hover{background:#a399833d}}
 @media (hover:hover) and (pointer:fine){.bt:not(.b2):not(.g):hover::before{box-shadow:inset 0 1.5px 0 #fff,0 6px 40px #d9a441a6}.bt.b2:hover::before{background:#ffffff26}}
 /* Hoja (reservar, cancelar, etc.) */
 dialog{border:0;padding:0;color:var(--led);background:#17130d;box-shadow:inset 0 2px 0 #f3d68c73;width:min(480px,100%);max-width:none;max-height:min(92dvh,760px);margin:auto auto 0;border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain}
@@ -71,8 +74,8 @@ a.op{text-decoration:none}.op>.ico:last-child{margin-left:auto}.op b+.ico{margin
 .aviso.si{transform:translate(-50%,0);opacity:1}
 /* con una hoja abierta el aviso sale arriba, para no tapar los botones */
 dialog .aviso{bottom:auto;top:16px}dialog .aviso:not(.si){transform:translate(-50%,-24px)}
-.tira{background:#000;color:#d6cdbd;font-size:clamp(11px,3.5vw,12px);line-height:1.3;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
-.tira a{flex:none;min-height:30px;display:inline-flex;align-items:center;padding:0 4px;color:#fff;font-weight:600}
+.tira{background:#000;color:#d6cdbd;font-size:13px;line-height:1.25;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}.tira:has(a){min-height:46px}
+.tira a{flex:none;min-height:38px;display:inline-flex;align-items:center;padding:0 13px;border-radius:10px;box-shadow:inset 0 0 0 1.5px #ffffff80;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
 /* encabezado: igual en la web, en el turno y en los términos */
 .arr{display:flex;align-items:center;gap:10px}
 .arr .marca{display:block;padding:12px 0}.arr .marca img{width:112px;height:auto;aspect-ratio:1190/282;filter:invert(1)}
