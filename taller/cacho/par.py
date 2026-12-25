@@ -6,7 +6,11 @@ with sync_playwright() as p:
     g=mk(); er=[]; g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:m.type=='error' and er.append(m.text)); n=[0]
     def S(q,nm): q.wait_for_timeout(450); q.screenshot(path=f'w_{P}{nm}.png')
     g.goto('http://localhost:8790/#reservar'); g.wait_for_selector('#horas button'); S(g,'1'); g.tap('[data-dos="1"]'); S(g,'2')
-    d=g.locator('#dias .dia:not([disabled])'); d.nth(min(2,d.count()-1)).tap(); g.wait_for_timeout(200); g.locator('#horas .horas button').nth(1).tap(); S(g,'3')
+    d=g.locator('#dias .dia:not([disabled])'); hs=g.locator('#horas .horas button')
+    for i in range(min(2,d.count()-1),d.count()):   # el primer día, desde el tercero, que tenga más de una hora para ir de a dos
+        d.nth(i).tap(); g.wait_for_timeout(200)
+        if hs.count()>1: break
+    hs.nth(1).tap(); S(g,'3')
     g.tap('[data-reng="2"] .op >> nth=0'); S(g,'4'); g.locator('[data-reng="2"] [data-hs=barba2]').tap(); g.wait_for_timeout(100)
     g.tap('#ft .bt.lleno'); S(g,'5'); print('errores marcados', g.locator('#ft .er:not([hidden])').all_inner_texts())
     g.fill('[name=nombre]','Mati Uno'); g.fill('[name=tel]','3472 555901'); g.fill('[name=otro]','Bruno Dos'); g.tap('#ft .bt.lleno'); g.wait_for_selector('.cuando'); S(g,'6')

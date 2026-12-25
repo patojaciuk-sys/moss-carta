@@ -91,7 +91,8 @@ export function crear(leer) {
   function delDia(k, s = leer()) {
     const dow = fecha(k).getDay();
     const fijos = s.fijos.filter(f => f.dow === dow && k >= f.desde && !(f.saltos || []).includes(k)).map(f => ({ id: f.id + "@" + k, k, m: f.m, nombre: f.nombre, tel: f.tel, serv: "fijo", fijo: f.id, cumple: f.cumple === fecha(k).getMonth() + 1 }));
-    const reales = s.turnos.filter(t => t.k === k).concat(fijos), usados = new Set(reales.map(t => t.m));
+    /* el lugar de un fijo no lo ocupa nunca un cliente de ejemplo: si esa semana lo libera, queda libre de verdad */
+    const reales = s.turnos.filter(t => t.k === k).concat(fijos), usados = new Set(reales.map(t => t.m).concat(s.fijos.filter(f => f.dow === dow && k >= f.desde).map(f => f.m)));
     return reales.concat(ejemplos(k, s).filter(t => !usados.has(t.m))).sort((a, b) => a.m - b.m);
   }
   const feriado = (k, s) => FERIADO.includes(k.slice(5)) && !(s.abiertos || []).includes(k);

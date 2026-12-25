@@ -1,4 +1,4 @@
-import { crear } from "/js/logica.js?v=7";
+import { crear } from "/js/logica.js?v=8";
 import { api, conBoton, estadoAvisos, pedirAvisos, yo } from "/js/red.js?v=8";
 const $ = s => document.querySelector(s), m = $("#m"), q = new URLSearchParams(location.search); let W = null, T = null, av = "no";
 const C = crear(() => W || { turnos: [], fijos: [], ocup: {} }), ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;

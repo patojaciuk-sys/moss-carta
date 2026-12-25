@@ -56,12 +56,16 @@ https://cachobarber.pages.dev y el panel en `/agenda`. Blanco, negro y dorado co
 - Se editan directo: `cacho/js/` (estilo, reglas de turnos, conexión, zoom), `cacho/legal.html` y `cacho/functions/` (servidor)
 - Al cambiar un archivo de `cacho/js/` hay que subirle el número `?v=` en todos los lugares donde se lo llama.
 
+**Portada:** debajo de la primera pantalla sigue `#sus` (sus cortes, turno fijo, el local y el curso, con fotos reales). La indicación para deslizar es `#sigue`, pegada a la barra de abajo; su texto cambia según la sección (`SIGUE` en `index.mod.js`) y solo aparece si de verdad hay más para ver.
+
+**Tienda:** la gorra y la remera son fotos de muestra de un banco libre, con su crédito en `legal.html`. Al cargar productos de verdad desde el panel, las muestras y el crédito se van solos.
+
 **Probar** (desde `taller/cacho/`, en Linux o Mac):
 - `./instalar.sh` una vez; `./srv.sh limpio` levanta la web en `localhost:8790` con base vacía; `./srv.sh parar`
 - La contraseña que figura en las pruebas es solo de la base local; no abre nada publicado.
 - `./probar.sh` corre todo y tiene que terminar en `TODO BIEN` (unos 7 minutos). Correrlo antes de publicar algo que toque turnos, panel o datos guardados.
 - `python3 cap.py a,390,745,2,inicio` saca una captura (`w_a.png`) y `python3 mos.py v.png 3 390 745 a b c` las junta. Mirarlas siempre: hay errores que ninguna prueba ve.
-- `python3 enc.py 360x640 390x745` busca textos cortados, encimados o tapados en todas las pantallas.
+- `python3 enc.py 360x640 390x745` busca textos cortados, encimados o tapados en todas las pantallas. `enc2.py 320x568 360x640` hace lo mismo con todo cargado, solo en esos tamaños: se pueden correr varias a la vez.
 
 **Errores que ya pasaron, para no repetirlos**
 - Una respuesta cortada del servidor quedaba guardada y la web dejaba de mostrar las horas. Todo lo guardado en el celular se valida antes de usarlo (`cortada.py`).

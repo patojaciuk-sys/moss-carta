@@ -1,4 +1,4 @@
-import { crear } from "./js/logica.js?v=7";
+import { crear } from "./js/logica.js?v=8";
 import { api, conBoton, estadoAvisos, pedirAvisos, instalada, guardado, guardar, atrasCierra } from "./js/red.js?v=8";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -292,11 +292,11 @@ function pintarVuelven() {
 }
 
 /* ---------- tienda ---------- */
-const fotoProd = p => p.foto ? `<img src="/api/foto/${p.id}" width="64" height="64" alt="">` : `<span class="dib">${ico(p.dibujo || "bolsa")}</span>`;
+const fotoProd = p => p.foto || p.ej ? `<img src="${p.ej ? `img/m-${p.dibujo}.webp` : `/api/foto/${p.id}`}" width="64" height="64" alt="">` : `<span class="dib">${ico("foto")}</span>`;
 function pintarTienda() {
   const ej = S.productos.some(p => p.ej);
   $("#p-tienda").innerHTML = `${S.pedidos.length ? `<h2 class="sec">Apartado, para entregar</h2><div class="lista">${S.pedidos.map(p => { const t = p.turno && S.turnos.find(x => x.id === p.turno); return `<div class="caja ${nuevos.has(p.id) ? "nuevo" : ""}"><b>${C.esc(p.que)}</b>, ${C.pesos(p.precio)}<br>${C.esc(p.nombre)}${p.nuevo ? SIMB : ""}${t ? `, viene ${C.nombreDia(t.k).toLowerCase()} ${C.hora(t.m)}` : ""}<div class="ops" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="bt lleno" style="padding:0 10px;font-size:16.5px" data-entr="${p.id}">Entregado</button><button class="bt b2 lleno" style="padding:0 10px;font-size:16.5px" data-suel="${p.id}">No lo lleva</button></div></div>`; }).join("")}</div>` : ""}
-    <h2 class="sec">Lo que vendés</h2>${ej ? `<p class="nota" style="margin:0 0 10px">Estos dos son de ejemplo. Se van solos cuando cargues el primero.</p>` : S.productos.length ? "" : `<p class="nota" style="margin:0 0 10px">Todavía no cargaste nada. Mientras esté vacío, la tienda no se ve en la web.</p>`}
+    <h2 class="sec">Lo que vendés</h2>${ej ? `<p class="nota" style="margin:0 0 10px">Estos dos son de muestra. Se van solos cuando cargues el primero.</p>` : S.productos.length ? "" : `<p class="nota" style="margin:0 0 10px">Todavía no cargaste nada. Mientras esté vacío, la tienda no se ve en la web.</p>`}
     <div class="lista num">${S.productos.map(p => `<button class="t pdr" ${p.ej ? "disabled" : `data-prod="${p.id}"`}>${fotoProd(p)}<span class="n">${C.esc(p.nombre)}<small>${p.stock ? `${p.stock} en stock` : "Agotado"}</small></span><span class="p">${C.pesos(p.precio)}</span></button>`).join("")}</div><button class="bt lleno" style="margin-top:14px" data-prod="nuevo">${ico("mas")}Cargar un producto</button>`;
 }
 /* achica la foto en el celular antes de subirla */

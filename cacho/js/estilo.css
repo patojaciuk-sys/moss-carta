@@ -71,7 +71,7 @@ a.op{text-decoration:none}.op>.ico:last-child{margin-left:auto}.op b+.ico{margin
 .aviso.si{transform:translate(-50%,0);opacity:1}
 /* con una hoja abierta el aviso sale arriba, para no tapar los botones */
 dialog .aviso{bottom:auto;top:16px}dialog .aviso:not(.si){transform:translate(-50%,-24px)}
-.tira{background:#000;color:#d6cdbd;font-size:12px;line-height:1.3;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
+.tira{background:#000;color:#d6cdbd;font-size:clamp(11px,3.5vw,12px);line-height:1.3;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
 .tira a{flex:none;min-height:30px;display:inline-flex;align-items:center;padding:0 4px;color:#fff;font-weight:600}
 /* encabezado: igual en la web, en el turno y en los términos */
 .arr{display:flex;align-items:center;gap:10px}

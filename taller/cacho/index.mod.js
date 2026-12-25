@@ -1,4 +1,4 @@
-import { crear } from "./js/logica.js?v=7";
+import { crear } from "./js/logica.js?v=8";
 import { yo, setYo, guardado, guardar, api, estadoAvisos, pedirAvisos, conBoton, atrasCierra } from "./js/red.js?v=8";
 const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,8 +36,13 @@ function ir(v, primera) {
   if (ruta.at(-2) === v) ruta.pop(); else if (ruta.at(-1) !== v) ruta.push(v);
   if (!primera) scrollTo(0, 0);
   if (v === "cuenta" && !primera) cargarY();
-  pintar(); mirar();
+  pintar(); mirar(); if (v === "cortes") pista.scrollLeft = st.ci * pista.clientWidth;
 }
+/* "Deslizá": aparece arriba de la barra cuando queda algo más abajo y se va apenas la persona desliza */
+const SIGUE = { inicio: "Deslizá: sus cortes, el local y más", cortes: "Deslizá para reservar", reservar: "Deslizá: abajo están los horarios", tienda: "Deslizá para ver más", fijo: "Deslizá para elegir la hora", cuenta: "Deslizá para ver tu tarjeta" }, bSigue = $("#sigue");
+function sigue() { const h = document.documentElement.scrollHeight - innerHeight - scrollY, si = scrollY < 14 && h > 26; if (si && bSigue.firstChild.textContent !== SIGUE[actual]) bSigue.firstChild.textContent = SIGUE[actual]; bSigue.classList.toggle("si", si); }
+bSigue.onclick = () => { const a = actual === "inicio" ? $("#sus").getBoundingClientRect().top + scrollY - 70 : scrollY + innerHeight * .7; scrollTo({ top: a, behavior: quieto ? "auto" : "smooth" }); };
+addEventListener("scroll", sigue, { passive: true }); new ResizeObserver(sigue).observe($("#main")); addEventListener("resize", sigue);
 /* compartir: abre el menú del celular; donde no existe (varios navegadores dentro de Instagram) copia el link */
 $("#compartir").onclick = async () => {
   const url = location.origin + "/";
@@ -61,7 +66,7 @@ function igual(u) {
   return ds.find(d => C.fecha(d.k).getDay() === dow) || ds[0] || null;
 }
 function pintarInicio() {
-  const y = yo(), of = Y && Y.ofertas[0], p = Y && Y.prox.find(vale), u = Y && !p && Y.antes[0], r = S && u && igual(u);
+  pintarSus(); const y = yo(), of = Y && Y.ofertas[0], p = Y && Y.prox.find(vale), u = Y && !p && Y.antes[0], r = S && u && igual(u);
   $("#mio").innerHTML = of ? `<a class="mio" href="/turno?o=${of.id}">${ico("campana")}<span>Se liberó ${C.nombreDia(of.k).toLowerCase()} ${C.hora(of.m)}<small>Tocá para quedártelo</small></span>${ico("der")}</a>`
     : p ? `<a class="mio" href="/turno?c=${p.id}">${ico("cal")}<span>${p.con ? `${C.nombreDia(p.k)}, ${laHora(p)}` : `Tu turno: ${C.nombreDia(p.k).toLowerCase()} ${C.hora(p.m)}`}<small>${p.con ? `Tus turnos con ${C.esc(p.con.split(" ")[0])}${p.conf ? ". Confirmados" : ""}` : p.conf ? "Confirmado" : deCorte(p)}</small></span>${ico("der")}</a>`
     : r ? `<button class="mio" data-repetir="${u.id}">${ico("deshacer")}<span>Repetir tu último corte<small>${deCorte(u)}, ${C.nombreDia(r.k).toLowerCase()} ${C.hora(r.m)}</small></span>${ico("der")}</button>` : "";
@@ -69,17 +74,22 @@ function pintarInicio() {
   $("#libTxt").textContent = fallo ? "No pudimos cargar los horarios" : "Estos están libres, tocá uno";
   $("#tres").innerHTML = fallo ? `<button class="bt lleno" style="grid-column:1/-1" data-otravez>Probar de nuevo</button>` : S ? ds.map(t => `<button class="hr" data-t="${t.k}|${t.m}"><span>${C.nombreDia(t.k, 1)}</span><b class="num">${C.hora(t.m)}</b></button>`).join("") : `<i class="hr esq"></i>`.repeat(3);
 }
+/* más abajo: tres cortes grandes (los de la web o los que ponga Cacho), el lugar fijo, el local y el curso */
+function pintarSus() {
+  const f = JSON.stringify(S && S.fotos || {}); if (pintarSus.v !== f) { pintarSus.v = f; $("#tris").innerHTML = ["burst", "mid", "buzz"].map(k => `<button data-ver="${k}"><span class="fo"><img src="${dib(k)}" ${fotoDe("c-" + k) ? "" : `style="--f:${FOCO[k]}%${k === "burst" ? ";--h:20%" : ""}"`} width="900" height="1090" alt="${C.CORTES[k]} hecho por Cacho" loading="lazy"></span><b>${C.CORTES[k]}</b></button>`).join(""); }
+  $("#fijoTxt").textContent = `Pagás ${C.pesos(C.precio("fijo"))} en vez de ${C.pesos(C.precio("corte"))}.`; $("#horTxt").innerHTML = C.textoHorario().replace(/\. (?=[A-ZÁÉÍÓÚ])/g, ".<br>");
+}
 const fotoDe = d => S && S.fotos && S.fotos[d];
 { const f = id => { const x = C.FAMOSOS.find(y => y.id === id); return `<a href="${x.link}" target="_blank" rel="noopener">${id === "chino" ? "El Chino (Q'Lokura)" : x.n}</a>`; }; $("#corto").innerHTML = `Le cortó a ${f("chino")} y a ${f("fran")}`; }
 const GOOGLE = "https://www.google.com/maps/search/?api=1&query=CACHO%20BARBER%20Marcos%20Ju%C3%A1rez&query_place_id=ChIJBa2vYwB_yZUR0Qe1z-NuvCA";
 /* ---------- reservar ---------- */
-const FRANJAS = [["Mañana", m => m < 780], ["Tarde", m => m >= 780 && m < 1140], ["Noche", m => m >= 1140]];
+const FRANJAS = [["A la mañana", m => m < 780], ["A la tarde", m => m >= 780 && m < 1140], ["A la noche", m => m >= 1140]];   // "Mañana" solo es el día que sigue
 /* día completo en el que todavía se puede esperar un lugar */
 const espera = k => !C.cierra(k) && C.lugares(C.fecha(k).getDay()).some(m => k > C.hoy() || m > C.minutos() + 60);
 /* mañana, tarde o noche: se ve una por vez y no hace falta bajar */
 function porFranja(l, boton) {
   const fs = FRANJAS.map(([n, q], i) => ({ n, i, a: l.filter(q) })).filter(f => f.a.length), f = fs.find(x => x.i === st.fj) || fs[0];
-  return `${fs.length > 1 ? `<div class="pest">${fs.map(x => `<button data-fj="${x.i}" aria-pressed="${x === f}">${x.n}<small>${x.a.length}</small></button>`).join("")}</div>` : ""}<div class="horas num">${f.a.map(boton).join("")}</div>`;
+  return `${fs.length > 1 ? `<div class="pest">${fs.map(x => `<button data-fj="${x.i}" aria-pressed="${x === f}">${x.n}<small>${x.a.length} ${x.a.length === 1 ? "libre" : "libres"}</small></button>`).join("")}</div>` : ""}<div class="horas num">${f.a.map(boton).join("")}</div>`;
 }
 function pintarReservar() {
   const libres = k => st.dos ? C.libresDos(k) : C.libres(k);
@@ -129,17 +139,17 @@ function pintarFijo() {
 }
 
 /* ---------- tienda ---------- */
-const DIBUJO = { gorra: "gorra", remera: "remera" };
-const fotoProd = p => p.foto ? `<img data-z src="/api/foto/${p.id}" width="600" height="600" alt="${C.esc(p.nombre)}" loading="lazy">` : `<span class="dib">${ico(DIBUJO[p.dibujo] || "bolsa")}</span>`;
+/* los dos de muestra llevan fotos reales de una gorra y una remera lisas; si Cacho carga algo sin foto, va el nombre en grande */
+const fotoProd = p => p.foto || p.ej ? `<img data-z src="${p.ej ? `img/m-${p.dibujo}.webp` : `/api/foto/${p.id}`}" width="680" height="607" alt="${C.esc(p.nombre)}" loading="lazy">` : `<span class="dib">${C.esc(p.nombre)}</span>`;
 function pintarTienda() {
   $$("[data-tt]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tt === st.tt)); $("#tRopa").hidden = st.tt !== "ropa"; $("#tCurso").hidden = st.tt !== "curso"; pintarCurso();
-  const l = S ? S.productos : [], mios = Y ? Y.pedidos : [];
-  $("#prods").innerHTML = l.map(p => `<article class="prod">${fotoProd(p)}<h3>${C.esc(p.nombre)}</h3><p class="num"><b>${C.pesos(p.precio)}</b>${p.ej ? "<small>Ejemplo</small>" : p.stock < 1 ? "<small>Agotado</small>" : p.stock < 3 ? `<small>${p.stock === 1 ? "Queda 1" : "Quedan " + p.stock}</small>` : ""}</p>${p.detalle ? `<p class="chico">${C.esc(p.detalle)}</p>` : ""}<button class="bt lleno" data-prod="${p.id}" ${p.stock < 1 ? "disabled" : ""}>Apartar</button></article>`).join("") || (S ? `<p class="dato">Por ahora no hay nada cargado.</p>` : "");
+  const l = S ? S.productos : [], mios = Y ? Y.pedidos : []; $("#tNota").textContent = l.some(p => p.ej) ? "De muestra. Acá Cacho pone sus gorras y su ropa: las apartás y las pagás en el local." : "Lo apartás acá y lo pagás en el local.";
+  $("#prods").innerHTML = l.map(p => `<article class="prod">${fotoProd(p)}<h3>${C.esc(p.nombre)}</h3><p class="num"><b>${C.pesos(p.precio)}</b>${p.ej ? "<small>De muestra</small>" : p.stock < 1 ? "<small>Agotado</small>" : p.stock < 3 ? `<small>${p.stock === 1 ? "Queda 1" : "Quedan " + p.stock}</small>` : ""}</p>${p.detalle ? `<p class="chico">${C.esc(p.detalle)}</p>` : ""}<button class="bt lleno" data-prod="${p.id}" ${p.stock < 1 ? "disabled" : ""}>Apartar</button></article>`).join("") || (S ? `<p class="dato">Por ahora no hay nada cargado.</p>` : "");
   $("#apart").innerHTML = mios.length ? `<h3 class="sec">Lo que tenés apartado</h3>${filasPedidos(mios)}` : "";
 }
 const filasPedidos = l => `<div class="ops">${l.map(p => `<div class="op"><span>${C.esc(p.que)}<br><small>${C.pesos(p.precio)}, pagás en el local</small></span><button class="ln" style="margin-left:auto" data-soltar="${p.id}">Ya no lo quiero</button></div>`).join("")}</div>`;
 function hojaProd(id) {
-  const p = S.productos.find(x => x.id === id); if (!p) return; if (p.ej) return avisar("Es de ejemplo. Cacho carga los suyos desde el panel.");
+  const p = S.productos.find(x => x.id === id); if (!p) return; if (p.ej) return avisar("Es de muestra. Cacho carga los suyos desde el panel.");
   abrir(`${cab("Apartar " + C.esc(p.nombre))}<form class="ops" id="fp" novalidate style="gap:14px"><p>Te lo guarda Cacho. Lo pagás en el local: <b class="num">${C.pesos(p.precio)}</b>.</p>${campos(yo())}<p class="er g" hidden></p><button class="bt lleno">Apartar</button>${legal}</form>`);
   enviar($("#fp"), async v => { await api("apartar", { prod: id, ...v }); setYo(v); await todo(); hoja.close(); pintar(); avisar(`Listo. ${p.nombre}, a tu nombre`); });
 }
@@ -297,6 +307,7 @@ function seguro(b, t) { if (b.dataset.ok) return true; b.dataset.ok = 1; b.textC
 /* ---------- toques ---------- */
 document.addEventListener("click", async e => {
   const b = e.target.closest("button,[data-t]"); if (!b) return; const d = b.dataset;
+  if (d.ver) { st.ci = CL.indexOf(d.ver); location.hash = "#cortes"; return; }
   if (d.ci) return pista.scrollTo({ left: +d.ci * pista.clientWidth, behavior: quieto ? "auto" : "smooth" });
   if (d.fj) { st.fj = +d.fj; return pintar(); }
   if (d.tt) { st.tt = d.tt; return pintar(); }

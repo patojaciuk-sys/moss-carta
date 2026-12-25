@@ -16,7 +16,7 @@ const ent = (v, a, b) => { const n = Math.round(Number(v)); if (!(n >= a && n <=
 const PUSH_OK = /^https:\/\/([\w-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
 const RESENA = "https://search.google.com/local/writereview?placeid=ChIJBa2vYwB_yZUR0Qe1z-NuvCA";
 const AJUSTES = { precios: {}, horario: {}, cerrados: [], abiertos: [], libres: [], ejemplo: true, historias: [], escritos: {}, conocidos: [], tarjeta: { on: true, cada: 10, premio: "Un corte gratis" }, curso: null };
-const TIENDA_EJ = [{ id: "ej-gorra", nombre: "Gorra Cacho Barber", precio: 18000, stock: 6, dibujo: "gorra", ej: 1 }, { id: "ej-remera", nombre: "Remera Cacho Barber", precio: 22000, stock: 4, dibujo: "remera", ej: 1 }];
+const TIENDA_EJ = [{ id: "ej-gorra", nombre: "Gorra negra", precio: 18000, stock: 6, dibujo: "gorra", ej: 1 }, { id: "ej-remera", nombre: "Remera negra", precio: 22000, stock: 4, dibujo: "remera", ej: 1 }];
 const cursoEj = () => { let k = L.mas(L.hoy(), 35); while (L.fecha(k).getDay() !== 1) k = L.mas(k, 1); return { on: true, inicio: k, cupos: 4, ej: 1 }; };
 
 export async function onRequest(ctx) {

@@ -17,10 +17,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icono.png"><link rel="apple-touch-icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="img/cacho-frente-640.webp" imagesrcset="img/cacho-frente-640.webp 640w, img/cacho-frente.webp 1080w" imagesizes="(min-width:640px) 640px, 100vw" fetchpriority="high">
+<link rel="preload" as="image" href="img/cacho-espejo.webp" fetchpriority="high">
 <link rel="manifest" href="app.webmanifest">
-<link rel="modulepreload" href="js/logica.js?v=7"><link rel="modulepreload" href="js/red.js?v=8">
-<link rel="stylesheet" href="js/estilo.css?v=12">
+<link rel="modulepreload" href="js/logica.js?v=8"><link rel="modulepreload" href="js/red.js?v=8">
+<link rel="stylesheet" href="js/estilo.css?v=13">
 <style>
 html,body{overflow-x:clip}
 :root{--bar:66px}
@@ -68,7 +68,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .entrando .hero h1,.entrando #corto{animation:iq .34s 2.1s ease-out both}@keyframes iq{from{opacity:0}}.musica{position:absolute;right:16px;top:58px;display:flex;align-items:center;gap:7px;min-height:42px;padding:0 15px 0 12px;border-radius:99px;background:#0a0806b3;box-shadow:inset 0 0 0 1.5px #f3d68c66;font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;transition:opacity .4s ease,transform .16s var(--out)}.musica .ico{width:20px;height:20px;color:var(--oro)}.musica:active{transform:scale(.97)}
 .entrando .musica{opacity:0}.entrando #logo{opacity:0}.entrando .carita{opacity:0;transform:scale(.9)}
 .eninicio header .marca{visibility:hidden}
-.hero-t{position:relative;z-index:4;padding-top:calc(var(--foto) + 4px);padding-bottom:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.hero-t{position:relative;z-index:4;padding-top:calc(var(--foto) + 4px);padding-bottom:62px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 /* títulos: del blanco al dorado */
 .hero h1 span,.pant>h2,.tit h2{color:#fff;background:linear-gradient(100deg,#fff 22%,#f6dd97 66%,#d9a441);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.06em .1em .08em 0;margin-block:-.06em -.08em}
 .hero h1{font-size:min(7vw,38px);font-stretch:132%;letter-spacing:-.03em;filter:drop-shadow(0 2px 10px #0a0806)}
@@ -81,8 +81,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .hr b{font-family:Anybody,AnybodyR,sans-serif;font-style:italic;font-stretch:125%;font-weight:800;font-size:clamp(19px,5.6vw,23px);letter-spacing:-.02em}
 .hr:active{transform:scale(.96)}
 .pares{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pares a,.pares button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:var(--r);background:#ffffff14;font-weight:600;font-size:15px;text-decoration:none;transition:transform .16s var(--out)}.pares button{grid-column:1/-1}.pares>:active{transform:scale(.97)}
-.pares .ico{color:var(--oro)}
+.pares a,.comp{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:var(--r);background:#ffffff14;font-weight:600;font-size:15px;text-decoration:none;transition:transform .16s var(--out)}.comp{width:100%}.pares>:active,.comp:active{transform:scale(.97)}
+.pares .ico,.comp .ico{color:var(--oro)}
 .mio{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 14px;border-radius:var(--r);background:#fbf8f1;color:var(--tinta);font-weight:600;font-size:16.5px;line-height:1.3;text-align:left;text-decoration:none;transition:transform .16s var(--out)}
 .mio:active{transform:scale(.985)}.mio small{display:block;font-weight:400;font-size:14px;color:#6b6250}.mio>.ico:last-child{margin-left:auto}#mio:empty{display:none}
 .hero:has(#mio:not(:empty)){--foto:clamp(184px,calc(100svh - 580px),400px)}
@@ -90,6 +90,39 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .pie{background:#0a0806;color:var(--gris);font-size:13px;padding:2px 0 calc(var(--bar) + 12px + var(--sab))}
 .pie .cont{display:flex;flex-wrap:wrap;gap:0 18px}
 .pie a,.pie button{min-height:42px;display:inline-flex;align-items:center;text-decoration:underline}
+
+/* más abajo en el inicio: sus fotos, a todo el ancho y con pocas palabras */
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:62px;z-index:3;pointer-events:none;background:linear-gradient(180deg,#0a080600,#0a0806)}
+.sus{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:22px 26px}
+.sus h2{font-size:clamp(25px,7vw,34px)}
+.s-cor{display:grid;gap:12px}.s-cor h2{white-space:nowrap;font-size:min(6.9vw,31px);font-stretch:128%}
+.tris{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tris button{position:relative;overflow:hidden;border-radius:14px;aspect-ratio:.92;background:#221b11;transition:transform .16s var(--out)}.tris button:first-child{grid-column:1/-1;aspect-ratio:1.02}
+.tris button:active{transform:scale(.98)}
+/* cada foto va en su propio marco: al acercarse no empuja nada */
+.fo{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.tris img{width:100%;height:100%;object-fit:cover;object-position:var(--h,50%) var(--f,40%)}
+.tris b{position:absolute;inset:auto 0 0;padding:34px 14px 11px;text-align:left;font:italic 850 clamp(17px,4.9vw,21px)/1 Anybody,AnybodyR,sans-serif;font-stretch:130%;letter-spacing:-.02em;color:#fff;background:linear-gradient(0deg,#0a0806d9,#0a080600)}.tris button:first-child b{font-size:clamp(23px,7vw,34px)}
+.ban{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:#17130d;display:grid;align-items:end;min-height:clamp(330px,96vw,430px)}
+.ban>.fo{z-index:-2}.ban img{width:100%;height:100%;object-fit:cover}
+.ban::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,#0a0806f2 8%,#0a0806b3 38%,#0a080600 72%)}
+.ban>div{padding:18px 16px 16px;display:grid;gap:8px;justify-items:start}.ban h2{color:#fff;text-shadow:0 2px 14px #0a0806}.ban p{color:#f1e8d6;font-weight:500;text-shadow:0 1px 8px #0a0806}.ban .bt{min-height:52px;margin-top:4px}
+/* en esta foto Cacho está abajo: el texto va arriba, sobre el techo, y no le tapa la cara */
+.s-fij{aspect-ratio:520/660;align-items:stretch}.s-fij img{object-position:50% 100%}.s-fij::before{background:linear-gradient(180deg,#0a0806f2 6%,#0a0806bd 30%,#0a080600 56%),linear-gradient(0deg,#0a0806cc,#0a080600 24%)}.s-fij>div{grid-template-rows:auto auto 1fr}.s-fij .bt{align-self:end}.s-fij h2{max-width:9em}
+.s-loc img{object-position:70% 50%}.s-loc p{font-size:clamp(13.5px,4.2vw,16px)}
+.s-cur{background:radial-gradient(80% 90% at 74% 40%,#b57c22,#b57c2200),radial-gradient(70% 90% at 10% 100%,#8a5f16,#8a5f1600),#17130d;min-height:clamp(380px,108vw,450px)}.s-cur img{position:absolute;right:0;top:6px;width:auto;height:auto;max-width:84%}.s-cur::before{background:linear-gradient(0deg,#0a0806 14%,#0a0806b3 34%,#0a080600 52%)}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.tris img,.ban:not(.s-cur) img{animation:acerca linear both;animation-timeline:view();animation-range:entry 0% cover 60%}@keyframes acerca{from{scale:1.14}}}}
+/* indicación para deslizar: está cuando queda algo más abajo y se va apenas se desliza */
+.sigue{position:absolute;left:0;right:0;bottom:100%;width:100%;height:58px;padding:14px 16px 0;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;font-weight:600;font-size:clamp(13.5px,3.95vw,15.5px);color:var(--oroc);background:linear-gradient(180deg,#0a080600,#0a0806eb 32%,#0a0806 60%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
+.sigue.si{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease}
+.sigue .ico{width:24px;height:24px;stroke-width:2.6;rotate:90deg}
+@media (prefers-reduced-motion:no-preference){.sigue.si .ico{animation:baja 1.5s ease-in-out infinite}@keyframes baja{0%,100%{translate:0 -3px}50%{translate:0 4px}}}
+.entrando .sigue{opacity:0}
+@media (min-width:900px){
+ .sus{width:min(1080px,100%);grid-template-columns:1.12fr 1fr 1fr;gap:20px;padding-block:44px 40px}
+ .s-cor{grid-row:1/3}.s-fij,.s-loc{min-height:0;aspect-ratio:auto;height:420px}.s-fij{grid-column:2}.s-loc{grid-column:3}.s-cur{grid-column:2/4;min-height:300px}.s-cur>div{align-self:center}.s-cur img{top:auto;right:10px;bottom:0;height:95%;max-width:none}.s-cur h2{max-width:8em}.s-cur::before{display:none}.ban p{font-size:15px}
+ .sus .comp{grid-column:1/-1;width:min(420px,100%);margin-inline:auto}.sus h2{font-size:29px}.tris b{font-size:18px}.tris button:first-child b{font-size:28px}
+}
 
 /* cortes: una foto grande por corte, se pasa de costado o se toca la chica */
 #v-cortes .cont{gap:12px;padding-top:0}
@@ -125,6 +158,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .gracias h3{font:italic 850 clamp(19px,5.7vw,23px)/1.1 Anybody,AnybodyR,sans-serif;font-stretch:122%;letter-spacing:-.03em;color:#fff}.gracias p{color:#fbf3df;max-width:31ch}.gracias .bt{margin-top:4px}
 .gracias .bt::before{background:var(--bl);box-shadow:none}.gracias .bt{color:var(--tinta)}
 .pest small{font-weight:500;opacity:.75;margin-left:3px}
+.fr .pest button{min-height:54px;font-size:clamp(13px,3.75vw,15.5px);line-height:1.25;padding:0 2px}.fr .pest small{display:block;margin:0;font-size:13px}
 #horas,#fhoras{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .tit{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-block:-6px}.tit h2{min-width:0}
 .quiero{display:flex;align-items:center;gap:8px;background:var(--suave);border-radius:var(--r);padding:4px 0 4px 4px;font-weight:600;font-size:14px;line-height:1.15;max-width:44vw}
@@ -143,7 +177,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 #apart:not(:empty){margin-bottom:22px}
 .prods{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
 .prod{display:grid;gap:2px;align-content:start;grid-template-rows:auto auto 1fr}.prod h3{font:600 16px/1.3 Poppins,PoppinsR,sans-serif;letter-spacing:0;margin-top:8px}.prod p{display:flex;gap:8px;align-items:baseline}.prod small{color:var(--gris)}.prod .bt{min-height:48px;font-size:16px;padding:0 10px;margin-top:8px}
-.prod>img,.dib{width:100%;height:auto;aspect-ratio:1.12;object-fit:cover;border-radius:14px;background:#221b11;color:var(--oroc)}.dib{display:grid;place-items:center}.dib .ico{width:46%;height:46%;stroke-width:1.1}
+.prod>img,.dib{width:100%;height:auto;aspect-ratio:1.12;object-fit:cover;border-radius:14px;background:#221b11;color:var(--oroc)}.dib{display:grid;place-items:center;padding:12px;text-align:center;font:italic 850 20px/1.1 Anybody,AnybodyR,sans-serif;font-stretch:120%;overflow:hidden;overflow-wrap:anywhere}
 .mini{display:flex;gap:10px;overflow-x:auto;margin-inline:-22px;padding:0 22px 4px;scrollbar-width:none}.mini button{flex:none;width:118px;text-align:left;font-size:14px;line-height:1.3;display:grid;gap:3px;align-content:start}.mini img,.mini .dib{width:118px;height:118px;border-radius:8px;object-fit:cover}.mini b{font-weight:600}.mini .ya{font-weight:600;color:var(--gris)}
 .curso{display:grid;gap:12px}
 .curso>div:first-child{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:radial-gradient(80% 90% at 74% 40%,#b57c22,#b57c2200),radial-gradient(70% 90% at 10% 100%,#8a5f16,#8a5f1600),#17130d;min-height:clamp(150px,25svh,260px)}
@@ -168,7 +202,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 .tarj li.pr{color:var(--oroc)}.tarj .pr .h path{stroke:var(--oroc);stroke-dasharray:7 6}.tarj li.pr.ya{color:var(--tinta)}
 @media (max-width:420px){body:not(.eninicio) header .marca img{width:88px}}
 @media (max-width:359px){.serv .op b small{display:none}.bt{font-size:16.5px;padding:0 16px}.barra a{font-size:11.4px}.barra .cta{font-size:13px}.horas button{font-size:16.5px}}
-@media (min-width:600px){.visor{margin-inline:0;border-radius:18px;overflow:hidden}}
+@media (min-width:600px){.visor{margin-inline:0;border-radius:18px;overflow:hidden}.pista img{height:clamp(270px,calc(100svh - 386px),640px)}}
 
 /* entrada: aparece el logo, se vuelve dorado y un corte de navaja abre la web */
 %INTROCSS%
@@ -204,8 +238,15 @@ window.__web=fetch("/api/web");window.__web.catch(function(){});
         <a class="bt r lleno" href="#reservar"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>Reservar turno</a>
         <p class="libre" id="libTxt">Estos están libres</p>
         <div class="tres" id="tres"></div>
-        <div class="pares"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Cacho+Barber%2C+Av.+Belgrano+1525%2C+Marcos+Ju%C3%A1rez"><svg class="ico" aria-hidden="true"><use href="#i-ir"/></svg>Cómo llegar</a><a target="_blank" rel="noopener" id="waLocal"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>Consultar</a><button id="compartir"><svg class="ico" aria-hidden="true"><use href="#i-comp"/></svg>Compartir este link</button></div>
+        <div class="pares"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Cacho+Barber%2C+Av.+Belgrano+1525%2C+Marcos+Ju%C3%A1rez"><svg class="ico" aria-hidden="true"><use href="#i-ir"/></svg>Cómo llegar</a><a target="_blank" rel="noopener" id="waLocal"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>Consultar</a></div>
       </div>
+    </div>
+    <div class="sus cont" id="sus">
+      <section class="s-cor"><h2>Así corta Cacho</h2><div class="tris" id="tris"></div><a class="bt b2 lleno" href="#cortes">Ver todos los cortes</a></section>
+      <section class="ban s-fij"><span class="fo"><img data-z src="img/trono-v.webp" width="520" height="694" alt="Cacho en el sillón de su barbería" loading="lazy"></span><div><h2>Tu lugar, todas las semanas</h2><p id="fijoTxt"></p><a class="bt" href="#fijo">Quiero turno fijo</a></div></section>
+      <section class="ban s-loc"><span class="fo"><img data-z src="img/interior.webp" width="1004" height="694" alt="La barbería de Cacho por dentro" loading="lazy"></span><div><h2>Av. Belgrano 1525</h2><p id="horTxt"></p><a class="bt b2" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Cacho+Barber%2C+Av.+Belgrano+1525%2C+Marcos+Ju%C3%A1rez">Cómo llegar</a></div></section>
+      <section class="ban s-cur"><span class="fo"><img data-z src="img/serio.webp" width="580" height="576" alt="Cacho de perfil" loading="lazy"></span><div><h2>Aprendé con Cacho</h2><p>Clases uno a uno, desde cero</p><a class="bt" href="#curso">Ver el curso</a></div></section>
+      <button class="comp" id="compartir"><svg class="ico" aria-hidden="true"><use href="#i-comp"/></svg>Compartir este link</button>
     </div>
     <footer class="pie"><div class="cont"><button data-cancelar="arrepentimiento">Botón de arrepentimiento</button><button data-cancelar="baja">Botón de baja</button><a href="legal.html">Términos y privacidad</a></div></footer>
   </section>
@@ -221,19 +262,19 @@ window.__web=fetch("/api/web");window.__web.catch(function(){});
     <div class="serv" id="serv" role="radiogroup" aria-label="Servicio"></div>
     <div class="pest" role="group" aria-label="Cuántos van"><button data-dos="0" aria-pressed="true">Voy yo</button><button data-dos="1" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-dos"/></svg>Somos dos</button></div>
     <div class="dias" id="dias"></div>
-    <div id="horas" aria-live="polite"></div>
+    <div id="horas" class="fr" aria-live="polite"></div>
   </div></section>
 
   <section class="v" id="v-fijo" data-v="fijo"><div class="cont pant">
     <h2>Turno fijo</h2>
     <ul class="gana" id="gana"></ul>
     <div class="sem" id="sem"></div>
-    <div id="fhoras" aria-live="polite"></div>
+    <div id="fhoras" class="fr" aria-live="polite"></div>
   </div></section>
 
   <section class="v" id="v-tienda" data-v="tienda"><div class="cont pant">
     <div class="pest" id="ttab"><button data-tt="ropa">Gorras y ropa</button><button data-tt="curso">Curso de barbería</button></div>
-    <div id="tRopa"><p class="chico" style="margin-bottom:12px">Lo apartás acá y lo pagás en el local.</p><div id="apart"></div><div class="prods" id="prods"></div></div>
+    <div id="tRopa"><p class="chico" style="margin-bottom:12px" id="tNota">Lo apartás acá y lo pagás en el local.</p><div id="apart"></div><div class="prods" id="prods"></div></div>
     <div id="tCurso" class="curso" hidden><div><img data-z src="img/serio.webp" width="580" height="576" alt="Cacho de perfil, concentrado" loading="lazy"><h2>Aprendé con Cacho</h2></div>
       <p>Dos meses de clases uno a uno, en su barbería y desde cero.</p><div id="cursoD"></div>
       <a class="bt b2 lleno" target="_blank" rel="noopener" id="waCurso"><svg class="ico" aria-hidden="true"><use href="#i-msj"/></svg>Hacerle una pregunta</a></div>
@@ -242,7 +283,7 @@ window.__web=fetch("/api/web");window.__web.catch(function(){});
   <section class="v" id="v-cuenta" data-v="cuenta"><div class="cont pant"><h2 id="hola">Mi cuenta</h2><div id="cta"></div></div></section>
 </main>
 
-<nav class="barra" aria-label="Secciones"><div>
+<nav class="barra" aria-label="Secciones"><button class="sigue" id="sigue" tabindex="-1" aria-hidden="true"><span></span><svg class="ico" aria-hidden="true"><use href="#i-der"/></svg></button><div>
   <a href="#inicio"><svg class="ico" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a>
   <a href="#cortes"><svg class="ico" aria-hidden="true"><use href="#i-tijera"/></svg>Cortes</a>
   <a class="cta" href="#reservar"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>Reservar</a>

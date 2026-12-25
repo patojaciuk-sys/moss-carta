@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0806">
 <link rel="icon" href="img/icono.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="js/estilo.css?v=12">
+<link rel="stylesheet" href="js/estilo.css?v=13">
 <style>
 .caja{width:min(720px,100%);margin-inline:auto;padding:26px 20px 60px;background:none;border-radius:0;margin-top:0}
 h1{font-size:clamp(29px,7.6vw,48px)}
@@ -54,7 +54,8 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <p>Anotarte desde la web no tiene costo ni te compromete. El precio, los horarios y las condiciones te los da Cacho por WhatsApp antes de que pagues nada.</p>
 
   <h2>Fotos y nombres</h2>
-  <p>Las fotos y los videos son de Cacho Barber. Los nombres de clientes conocidos figuran porque Cacho lo publicó en su Instagram, con el enlace a cada publicación, y no significan que auspicien la barbería. Si salís en una foto o te nombramos y preferís que no, escribinos y lo sacamos.</p>
+  <p>Las fotos y los videos son de Cacho Barber y de sus trabajos, tomados de su Instagram: los cortes son de clientes reales, de costado o de atrás. Los nombres de clientes conocidos figuran porque Cacho lo publicó en su Instagram, con el enlace a cada publicación, y no significan que auspicien la barbería. Si salís en una foto o te nombramos y preferís que no, escribinos y lo sacamos.</p>
+  <p id="fmuestra">La gorra y la remera que se ven en la tienda son de muestra, hasta que Cacho cargue las suyas. Fotos: <a target="_blank" rel="noopener" href="https://www.flickr.com/photos/spreadshirt/4638113623">gorra</a> y <a target="_blank" rel="noopener" href="https://www.flickr.com/photos/spreadshirt/12167886604">remera</a> de Spreadshirt, recortadas, con licencia <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/2.0/deed.es">CC BY 2.0</a>.</p>
 
   <h2>Opiniones</h2>
   <p>La opinión que dejás después de tu turno la lee solo Cacho y no se publica en esta web. Las de Google están en Google.</p>
@@ -81,21 +82,19 @@ p,li{max-width:66ch}p+p,ul{margin-top:10px}ul{padding-left:20px}li+li{margin-top
   <p class="chico" style="margin-top:14px">La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
   <p id="demo"><b>Mientras esta web sea una propuesta,</b> los turnos son de prueba. Lo que cargues se borra antes de que sea la oficial.</p>
 
-  <h2>Fotos</h2>
-  <p>Las fotos son de Cacho y de sus trabajos. Los cortes se muestran sin la cara de los clientes. Si aparecés en alguna y querés que se saque, escribile y se saca.</p>
-
   <h2>Reclamos</h2>
   <p>Primero escribile a Cacho. Si no se resuelve, podés reclamar en <a target="_blank" rel="noopener" href="https://www.argentina.gob.ar/iniciar-un-reclamo-ante-defensa-de-las-y-los-consumidores">Defensa de las y los Consumidores. Para reclamos ingrese aquí</a>.</p>
 </div>
 <div class="aviso" id="aviso" role="status"></div>
 <script type="module">
-import { crear } from "./js/logica.js?v=7";
+import { crear } from "./js/logica.js?v=8";
 let s = {}; try { s = JSON.parse(localStorage.getItem("cacho_web")) || {}; } catch (e) {}
 const C = crear(() => s), h = document.getElementById("hs"); h.textContent = C.textoHorario();
 fetch("/api/web").then(r => r.json()).then(n => { s = n; h.textContent = C.textoHorario(); }).catch(() => {});
 document.getElementById("atras").onclick = e => { if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); } };
 document.getElementById("wa").href = C.waLink(C.TEL, "Hola Cacho! Tengo una consulta sobre mis datos o mi turno.");
 if (C.OFICIAL) { document.getElementById("tira").remove(); document.getElementById("demo").remove(); }
+fetch("/api/web").then(r => r.json()).then(n => { if (!n.productos.some(p => p.ej)) document.getElementById("fmuestra").remove(); }).catch(() => {});
 </script>
 </body>
 </html>

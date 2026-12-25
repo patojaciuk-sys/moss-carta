@@ -2,8 +2,8 @@ import sys
 from playwright.sync_api import sync_playwright
 A=["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]
 # por cada botón visible: ¿qué recibe el toque en su centro?
-J="""()=>{const out=[];const dlg=document.querySelector('dialog[open]');for(const e of (dlg||document).querySelectorAll('a[href],button,input,select')){const s=getComputedStyle(e);if(s.visibility=='hidden'||!e.offsetParent&&s.position!='fixed')continue;if(e.disabled||e.classList.contains('salto'))continue;
-e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;const x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);const ok=h&&(e===h||e.contains(h)||h.contains(e)&&h.tagName=='LABEL');
+J="""()=>{const out=[];const dlg=document.querySelector('dialog[open]');for(const e of (dlg||document).querySelectorAll('a[href],button,input,select')){const s=getComputedStyle(e);if(s.visibility=='hidden'||!e.offsetParent&&s.position!='fixed')continue;if(e.disabled||e.classList.contains('salto')||e.id=='sigue')continue;
+e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});dispatchEvent(new Event('scroll'));/* al deslizar, la indicación de abajo se va */const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;const x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);const ok=h&&(e===h||e.contains(h)||h.contains(e)&&h.tagName=='LABEL');
 if(!ok||r.height<40)out.push([(e.innerText||e.ariaLabel||e.name||e.id||'').trim().slice(0,28).replace(/\\n/g,' '),Math.round(r.width)+'x'+Math.round(r.height),ok?'chico':'TAPADO por '+(h?h.tagName+'#'+h.id+'.'+h.className:'nada')])}scrollTo(0,0);return out}"""
 with sync_playwright() as p:
     b=p.chromium.launch(args=A)

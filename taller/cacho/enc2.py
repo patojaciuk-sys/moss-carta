@@ -3,6 +3,7 @@ from contr import medir
 CT={}
 from playwright.sync_api import sync_playwright
 J=open('enc.js').read(); D=json.load(open('lleno.json')); TAM=[(320,568),(360,640),(390,745),(430,932),(844,390),(1366,768)]; FOTO='390x745'
+TAM=[t for t in TAM if len(sys.argv)<2 or f'{t[0]}x{t[1]}' in sys.argv[1:]]   # enc2.py 320x568 360x640: solo esos tamaños, para correr varios a la vez
 vistos={}
 with sync_playwright() as p:
     b=p.chromium.launch(); er=[]; fotos=[]
