@@ -18,7 +18,7 @@ with sync_playwright() as p:
         for v in ("hoy","fijos","avisos","tienda","plata","mas","historia","vuelven","fotos","opiniones","curso","ajustes"):
             if v in ("hoy","fijos","avisos","tienda","plata","mas"): g.click(f".barra [data-v={v}]")
             else: g.click(".barra [data-v=mas]"); g.click(f".menu [data-v={v}]")
-            g.wait_for_timeout(300); r=g.evaluate(J); print(n,"panel",v,len(r),r[:6]); d=g.evaluate("document.documentElement.scrollWidth-innerWidth"); 
+            g.wait_for_timeout(300); r=g.evaluate(J); print(n,"panel",v,len(r),r[:6]); d=g.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth");
             if d>0: print("   DESBORDA",d)
         g.close()
     b.close()
