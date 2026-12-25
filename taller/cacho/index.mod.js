@@ -348,6 +348,8 @@ if (q0.has("cuenta")) { const t = q0.get("cuenta"); history.replaceState(null, "
 function datosGoogle() { const s = document.createElement("script"); s.type = "application/ld+json"; s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BarberShop", name: "Cacho Barber", slogan: "Más que un corte, un estilo de vida", telephone: "+54 9 3472 43-9576", url: location.origin, image: location.origin + "/img/interior.webp", priceRange: "$$", hasMap: GOOGLE, address: { "@type": "PostalAddress", streetAddress: "Av. Belgrano 1525", addressLocality: "Marcos Juárez", addressRegion: "Córdoba", postalCode: "X2580", addressCountry: "AR" }, geo: { "@type": "GeoCoordinates", latitude: -32.69435, longitude: -62.11243 }, openingHoursSpecification: [0, 1, 2, 3, 4, 5, 6].filter(d => C.horario(d).on).flatMap(d => C.tramos(C.horario(d)).map(([a, b]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d], opens: C.hora(a).padStart(5, "0"), closes: C.hora(b).padStart(5, "0") }))), sameAs: ["https://www.instagram.com/cachobarber_/"] }); document.head.append(s); }
 
 /* ---------- encabezado, barra y tarjeta ---------- */
-function mirar() { $("#arriba").classList.toggle("solida", actual !== "inicio" || scrollY > 30); }
+function mirar() { const c = $("#arriba").classList; c.toggle("solida", actual !== "inicio" || scrollY > 30); c.toggle("lejos", $("#logo").getBoundingClientRect().bottom < 50); }
 addEventListener("scroll", mirar, { passive: true }); mirar();
+/* tocar la sección donde ya se está vuelve arriba */
+document.addEventListener("click", x => { const a = x.target.closest("a[href^='#']"); if (a && a.hash === "#" + actual && !x.defaultPrevented) { x.preventDefault(); scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }); } });
 
